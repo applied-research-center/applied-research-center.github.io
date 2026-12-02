@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Positions | AIRC</title>
+    <meta name="description" content="Manage AIRC research recruitment positions.">
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="min-h-screen bg-white">
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
+            <a href="./index.html" class="flex items-center gap-4 text-white hover:!text-white">
+                <img src="../assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto">
+                <span><span class="block text-lg font-bold sm:text-xl">Applied Intelligence Research Center</span><span
+                        class="mt-1 block text-sm text-white/75">Recruitment Administration</span></span>
+            </a>
+            <div class="flex items-center gap-3">
+                <a href="./index.html"
+                    class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white sm:inline-flex">Dashboard</a>
+                <button id="logoutButton" type="button"
+                    class="btn border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">Sign
+                    Out</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="airc-bg-light py-10 md:py-14">
+            <div class="airc-container">
+                <p class="airc-text-primary mb-3 text-sm font-bold uppercase tracking-widest">Recruitment Administration
+                </p>
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900 md:text-4xl">Manage Positions</h1>
+                        <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">Create research opportunities, update
+                            their details, and control when applicants can apply.</p>
+                    </div>
+                    <p class="text-sm text-gray-500">Signed in as <span id="adminName"
+                            class="font-semibold text-gray-900">Loading...</span></p>
+                </div>
+                <div id="pageMessage" class="mt-6 hidden rounded-lg border p-4 text-sm" role="status"
+                    aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section class="bg-white py-10 md:py-14">
+            <div class="airc-container">
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Recruitment positions</h2>
+                        <p class="mt-1 text-sm text-gray-600">Draft positions are not visible to applicants.</p>
+                    </div>
+                    <button id="newPositionButton" type="button"
+                        class="btn airc-bg-primary border-0 text-white hover:opacity-90">+ Add Position</button>
+                </div>
+                <div class="airc-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra">
+                            <thead>
+                                <tr>
+                                    <th>Position</th>
+                                    <th>Research area</th>
+                                    <th>Work mode</th>
+                                    <th>Status</th>
+                                    <th>Deadline</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="positionsTable">
+                                <tr>
+                                    <td colspan="6" class="py-8 text-center text-gray-500">Loading positions...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="editorSection" class="airc-bg-light hidden py-10 md:py-14">
+            <div class="airc-container max-w-4xl">
+                <div class="mb-6 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">Position editor</p>
+                        <h2 id="editorTitle" class="mt-2 text-2xl font-bold text-gray-900">Create position</h2>
+                    </div>
+                    <button id="cancelEditButton" type="button"
+                        class="btn btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">Close</button>
+                </div>
+                <form id="positionForm" class="airc-card space-y-6 p-6 md:p-8">
+                    <input id="positionId" type="hidden">
+                    <div class="grid gap-5 md:grid-cols-2">
+                        <div class="md:col-span-2"><label for="title"
+                                class="mb-2 block text-sm font-semibold text-gray-700">Position title *</label><input
+                                id="title" required maxlength="180" class="input input-bordered w-full bg-white"></div>
+                        <div><label for="slug" class="mb-2 block text-sm font-semibold text-gray-700">URL slug
+                                *</label><input id="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="180"
+                                class="input input-bordered w-full bg-white" placeholder="student-researcher-ai-ml">
+                            <p class="mt-1 text-xs text-gray-500">Lowercase letters, numbers, and hyphens only.</p>
+                        </div>
+                        <div><label for="researchArea" class="mb-2 block text-sm font-semibold text-gray-700">Research
+                                area *</label><input id="researchArea" required maxlength="250"
+                                class="input input-bordered w-full bg-white"></div>
+                        <div class="md:col-span-2"><label for="summary"
+                                class="mb-2 block text-sm font-semibold text-gray-700">Short summary *</label><textarea
+                                id="summary" required maxlength="500" rows="2"
+                                class="textarea textarea-bordered w-full bg-white"></textarea></div>
+                        <div class="md:col-span-2"><label for="description"
+                                class="mb-2 block text-sm font-semibold text-gray-700">Full description</label><textarea
+                                id="description" rows="4" class="textarea textarea-bordered w-full bg-white"></textarea>
+                        </div>
+                        <div class="md:col-span-2"><label for="eligibility"
+                                class="mb-2 block text-sm font-semibold text-gray-700">Eligibility</label><textarea
+                                id="eligibility" rows="3" class="textarea textarea-bordered w-full bg-white"></textarea>
+                        </div>
+                        <div class="md:col-span-2"><label for="responsibilities"
+                                class="mb-2 block text-sm font-semibold text-gray-700">Responsibilities</label><textarea
+                                id="responsibilities" rows="4"
+                                class="textarea textarea-bordered w-full bg-white"></textarea></div>
+                        <div class="md:col-span-2"><label for="requirements"
+                                class="mb-2 block text-sm font-semibold text-gray-700">Requirements / preferred
+                                qualifications</label><textarea id="requirements" rows="4"
+                                class="textarea textarea-bordered w-full bg-white"></textarea></div>
+                        <div><label for="studyLevel" class="mb-2 block text-sm font-semibold text-gray-700">Study
+                                level</label><input id="studyLevel" maxlength="120"
+                                class="input input-bordered w-full bg-white" placeholder="Undergraduate and Graduate">
+                        </div>
+                        <div><label for="workMode" class="mb-2 block text-sm font-semibold text-gray-700">Work
+                                mode</label><select id="workMode" class="select select-bordered w-full bg-white">
+                                <option>Remote</option>
+                                <option>Hybrid</option>
+                                <option>On-site</option>
+                                <option>Flexible</option>
+                            </select></div>
+                        <div><label for="weeklyCommitment" class="mb-2 block text-sm font-semibold text-gray-700">Weekly
+                                commitment (hours)</label><input id="weeklyCommitment" type="number" min="1" max="80"
+                                class="input input-bordered w-full bg-white" placeholder="Optional"></div>
+                        <div><label for="deadline" class="mb-2 block text-sm font-semibold text-gray-700">Application
+                                deadline</label><input id="deadline" type="datetime-local"
+                                class="input input-bordered w-full bg-white">
+                            <p class="mt-1 text-xs text-gray-500">Leave blank for no deadline.</p>
+                        </div>
+                        <div><label for="status" class="mb-2 block text-sm font-semibold text-gray-700">Publication
+                                status *</label><select id="status" required
+                                class="select select-bordered w-full bg-white">
+                                <option value="draft">Draft</option>
+                                <option value="open">Open</option>
+                                <option value="closed">Closed</option>
+                            </select></div>
+                    </div>
+                    <div class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
+                        <button id="cancelEditButtonBottom" type="button"
+                            class="btn btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">Cancel</button>
+                        <button id="savePositionButton" type="submit"
+                            class="btn airc-bg-primary border-0 px-8 text-white hover:opacity-90">Save Position</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <section class="airc-bg-primary py-10 text-white">
+        <div class="airc-container flex flex-col items-center justify-between gap-6 md:flex-row">
+            <div class="flex items-center gap-4"><img src="../assets/images/logo.png" alt="AIRC logo"
+                    class="h-12 w-auto">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Contact AIRC</h2>
+                    <p class="mt-1 text-sm text-white/85">Independent Research Center</p>
+                </div>
+            </div><a href="mailto:applied.irc@gmail.com"
+                class="rounded-lg border border-white/40 px-4 py-2.5 text-white hover:bg-white/10 hover:!text-white">applied.irc@gmail.com</a>
+        </div>
+    </section>
+    <footer class="airc-footer">
+        <div
+            class="airc-container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+            <p class="text-sm text-gray-300">© <span id="currentYear"></span> Applied Intelligence Research Center</p><a
+                href="../index.html" class="text-sm text-gray-300 hover:text-white">Back to AIRC Website</a>
+        </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+    <script type="module">
+        import { supabase } from "../assets/js/config.js";
+
+        const fields = {
+            title: "title", slug: "slug", research_area: "researchArea", summary: "summary",
+            description: "description", eligibility: "eligibility", responsibilities: "responsibilities",
+            requirements: "requirements", study_level: "studyLevel", work_mode: "workMode",
+            weekly_commitment: "weeklyCommitment", deadline: "deadline", status: "status"
+        };
+        const table = document.getElementById("positionsTable");
+        const form = document.getElementById("positionForm");
+        const editor = document.getElementById("editorSection");
+        const message = document.getElementById("pageMessage");
+        let positions = [];
+
+        function notify(text, success = false) {
+            message.textContent = text;
+            message.className = "mt-6 rounded-lg border p-4 text-sm " +
+                (success ? "border-green-200 bg-green-50 text-green-800" : "border-red-200 bg-red-50 text-red-700");
+            message.classList.remove("hidden");
+        }
+        function hideMessage() { message.classList.add("hidden"); }
+        function dateLabel(value) {
+            if (!value) return "No deadline";
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+        }
+        function statusBadge(status) {
+            const styles = { open: "badge badge-success badge-outline", closed: "badge badge-ghost", draft: "badge badge-warning badge-outline" };
+            const badge = document.createElement("span");
+            badge.className = styles[status] || "badge badge-ghost";
+            badge.textContent = status;
+            return badge;
+        }
+        function makeCell(text) {
+            const cell = document.createElement("td");
+            cell.textContent = text || "—";
+            return cell;
+        }
+        async function loadPositions() {
+            const { data, error } = await supabase.from("recruitment_positions")
+                .select("id, title, slug, research_area, summary, description, eligibility, responsibilities, requirements, study_level, work_mode, weekly_commitment, deadline, status, created_at")
+                .order("created_at", { ascending: false });
+            if (error) throw error;
+            positions = data || [];
+            if (!positions.length) {
+                const row = document.createElement("tr");
+                const cell = makeCell("No recruitment positions have been created yet.");
+                cell.colSpan = 6;
+                cell.className = "py-8 text-center text-gray-500";
+                row.append(cell);
+                table.replaceChildren(row);
+                return;
+            }
+            const rows = positions.map(position => {
+                const row = document.createElement("tr");
+                const titleCell = document.createElement("td");
+                const title = document.createElement("p");
+                title.className = "font-semibold text-gray-900";
+                title.textContent = position.title;
+                const slug = document.createElement("p");
+                slug.className = "mt-1 text-xs text-gray-500";
+                slug.textContent = position.slug;
+                titleCell.append(title, slug);
+                const statusCell = document.createElement("td");
+                statusCell.append(statusBadge(position.status));
+                const actions = document.createElement("td");
+                actions.className = "text-right";
+                const group = document.createElement("div");
+                group.className = "flex flex-wrap justify-end gap-2";
+                const edit = document.createElement("button");
+                edit.type = "button"; edit.className = "btn btn-xs border-[#5C1524] bg-white text-[#5C1524] hover:bg-[#F5EAED]";
+                edit.textContent = "Edit"; edit.addEventListener("click", () => editPosition(position));
+                const toggle = document.createElement("button");
+                toggle.type = "button"; toggle.className = "btn btn-xs btn-outline";
+                toggle.textContent = position.status === "open" ? "Close" : "Publish";
+                toggle.disabled = position.status === "open" && position.deadline && new Date(position.deadline) <= new Date();
+                toggle.addEventListener("click", () => changeStatus(position, position.status === "open" ? "closed" : "open"));
+                const remove = document.createElement("button");
+                remove.type = "button"; remove.className = "btn btn-xs btn-outline btn-error";
+                remove.textContent = "Delete"; remove.addEventListener("click", () => deletePosition(position));
+                group.append(edit, toggle, remove); actions.append(group);
+                row.append(titleCell, makeCell(position.research_area), makeCell(position.work_mode), statusCell, makeCell(dateLabel(position.deadline)), actions);
+                return row;
+            });
+            table.replaceChildren(...rows);
+        }
+        function openEditor(position = null) {
+            form.reset();
+            document.getElementById("positionId").value = position?.id || "";
+            document.getElementById("editorTitle").textContent = position ? "Edit position" : "Create position";
+            document.getElementById("savePositionButton").textContent = position ? "Save Changes" : "Save Position";
+            for (const [column, id] of Object.entries(fields)) {
+                const element = document.getElementById(id);
+                if (!position) continue;
+                let value = position[column] ?? "";
+                if (column === "deadline" && value) {
+                    const date = new Date(value);
+                    value = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                }
+                if (column === "weekly_commitment") value = value ?? "";
+                element.value = value;
+            }
+            editor.classList.remove("hidden");
+            editor.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        function editPosition(position) { openEditor(position); }
+        function closeEditor() { editor.classList.add("hidden"); form.reset(); }
+        async function savePosition(event) {
+            event.preventDefault(); hideMessage();
+            if (!form.reportValidity()) return;
+            const id = document.getElementById("positionId").value;
+            const payload = {};
+            for (const [column, elementId] of Object.entries(fields)) {
+                const raw = document.getElementById(elementId).value.trim();
+                if (column === "weekly_commitment") payload[column] = raw ? Number(raw) : null;
+                else if (column === "deadline") payload[column] = raw ? new Date(raw).toISOString() : null;
+                else payload[column] = raw || (["description", "eligibility", "responsibilities", "requirements", "study_level"].includes(column) ? null : "");
+            }
+            if (!payload.title || !payload.slug || !payload.research_area || !payload.summary) {
+                notify("Please complete the required fields."); return;
+            }
+            if (payload.weekly_commitment !== null && (!Number.isInteger(payload.weekly_commitment) || payload.weekly_commitment < 1 || payload.weekly_commitment > 80)) {
+                notify("Weekly commitment must be between 1 and 80 hours."); return;
+            }
+            if (payload.deadline && new Date(payload.deadline) <= new Date() && payload.status === "open") {
+                notify("An open position must have a future deadline or no deadline."); return;
+            }
+            payload.updated_at = new Date().toISOString();
+            const button = document.getElementById("savePositionButton");
+            button.disabled = true; button.textContent = "Saving...";
+            const result = id
+                ? await supabase.from("recruitment_positions").update(payload).eq("id", id)
+                : await supabase.from("recruitment_positions").insert(payload);
+            button.disabled = false; button.textContent = id ? "Save Changes" : "Save Position";
+            if (result.error) {
+                notify(result.error.code === "23505" ? "That URL slug is already in use. Please choose another." : `Could not save position: ${result.error.message}`);
+                return;
+            }
+            closeEditor();
+            await loadPositions();
+            notify(id ? "Position updated successfully." : "Position created successfully.", true);
+        }
+        async function changeStatus(position, status) {
+            hideMessage();
+            if (status === "open" && position.deadline && new Date(position.deadline) <= new Date()) {
+                notify("This position's deadline has passed. Edit the deadline before publishing it."); return;
+            }
+            const { error } = await supabase.from("recruitment_positions")
+                .update({ status, updated_at: new Date().toISOString() }).eq("id", position.id);
+            if (error) { notify(`Could not update position: ${error.message}`); return; }
+            await loadPositions();
+            notify(`Position status changed to ${status}.`, true);
+        }
+        async function deletePosition(position) {
+            const confirmed = window.confirm(`Delete "${position.title}"? This cannot be undone. Positions linked to applications may not be deletable.`);
+            if (!confirmed) return;
+            const { error } = await supabase.from("recruitment_positions").delete().eq("id", position.id);
+            if (error) {
+                notify(`Could not delete this position. It may already have applications linked to it. You can close it instead. Details: ${error.message}`);
+                return;
+            }
+            await loadPositions();
+            notify("Position deleted.", true);
+        }
+        async function initialize() {
+            const { data: auth, error: authError } = await supabase.auth.getUser();
+            if (authError || !auth.user) { window.location.replace("../login.html"); return; }
+            const { data: profile, error } = await supabase.from("profiles")
+                .select("full_name, email, role").eq("id", auth.user.id).single();
+            if (error || !profile) { notify("Could not verify your admin profile."); return; }
+            if (!["founder", "recruitment_admin"].includes(profile.role)) {
+                if (profile.role === "applicant") window.location.replace("../applicant-dashboard.html");
+                else { await supabase.auth.signOut(); window.location.replace("../login.html"); }
+                return;
+            }
+            document.getElementById("adminName").textContent = profile.full_name || profile.email || auth.user.email;
+            await loadPositions();
+        }
+        document.getElementById("newPositionButton").addEventListener("click", () => openEditor());
+        document.getElementById("cancelEditButton").addEventListener("click", closeEditor);
+        document.getElementById("cancelEditButtonBottom").addEventListener("click", closeEditor);
+        form.addEventListener("submit", savePosition);
+        document.getElementById("title").addEventListener("input", event => {
+            const slug = document.getElementById("slug");
+            if (!document.getElementById("positionId").value && !slug.dataset.edited) {
+                slug.value = event.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            }
+        });
+        document.getElementById("slug").addEventListener("input", event => { event.target.dataset.edited = "true"; });
+        document.getElementById("logoutButton").addEventListener("click", async () => {
+            const button = document.getElementById("logoutButton");
+            button.disabled = true; button.textContent = "Signing out...";
+            const { error } = await supabase.auth.signOut();
+            if (error) { button.disabled = false; button.textContent = "Sign Out"; notify("Could not sign out. Please try again."); return; }
+            window.location.replace("../login.html");
+        });
+        initialize().catch(error => notify(error.message || "Could not load recruitment positions."));
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | AIRC</title>
+    <meta name="description" content="AIRC recruitment administration dashboard.">
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="min-h-screen bg-white">
+
+    <!-- Admin portal header -->
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
+            <a href="../index.html" class="flex min-w-0 items-center gap-4 text-white hover:!text-white">
+                <img src="../assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto shrink-0">
+                <span class="min-w-0">
+                    <span class="block text-lg font-bold leading-tight text-white sm:text-xl">Applied Intelligence
+                        Research Center</span>
+                    <span class="mt-1 block text-sm text-white/75">Recruitment Administration</span>
+                </span>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <a href="../index.html"
+                    class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white sm:inline-flex">
+                    Public Website
+                </a>
+                <button id="logoutButton" type="button"
+                    class="btn border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Dashboard introduction -->
+        <section class="airc-bg-light py-10 md:py-14">
+            <div class="airc-container">
+                <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="airc-text-primary mb-3 text-sm font-bold uppercase tracking-widest">Administration</p>
+                        <h1 class="text-3xl font-bold text-gray-900 md:text-4xl">Recruitment Dashboard</h1>
+                        <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">
+                            Monitor recruitment activity, review applications, and manage research opportunities.
+                        </p>
+                    </div>
+                    <div class="text-sm text-gray-500 sm:text-right">
+                        <p>Signed in as</p>
+                        <p id="adminName" class="mt-1 font-semibold text-gray-900">Loading account...</p>
+                        <p id="adminRole" class="mt-1 capitalize"></p>
+                    </div>
+                </div>
+
+                <div id="dashboardMessage" class="mt-6 hidden rounded-lg border p-4 text-sm" role="status"
+                    aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- Overview statistics -->
+        <section class="bg-white py-10 md:py-14">
+            <div class="airc-container">
+                <div class="mb-7">
+                    <p class="airc-text-primary mb-2 text-sm font-bold uppercase tracking-widest">At a glance</p>
+                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Recruitment Overview</h2>
+                </div>
+
+                <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                    <article class="airc-card p-6">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-sm font-medium text-gray-500">Total Applications</p>
+                            <span
+                                class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F5EAED] text-lg text-[#5C1524]"
+                                aria-hidden="true">▤</span>
+                        </div>
+                        <p id="totalApplications" class="mt-4 text-3xl font-bold text-gray-900">—</p>
+                        <p class="mt-1 text-sm text-gray-500">All submitted applications</p>
+                    </article>
+
+                    <article class="airc-card p-6">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-sm font-medium text-gray-500">Awaiting Decision</p>
+                            <span
+                                class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-lg text-amber-700"
+                                aria-hidden="true">◷</span>
+                        </div>
+                        <p id="pendingApplications" class="mt-4 text-3xl font-bold text-gray-900">—</p>
+                        <p class="mt-1 text-sm text-gray-500">Applications not yet decided</p>
+                    </article>
+
+                    <article class="airc-card p-6">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-sm font-medium text-gray-500">Closed Applications</p>
+                            <span
+                                class="flex h-10 w-10 items-center justify-center rounded-lg bg-green-50 text-lg text-green-700"
+                                aria-hidden="true">✓</span>
+                        </div>
+                        <p id="decidedApplications" class="mt-4 text-3xl font-bold text-gray-900">—</p>
+                        <p class="mt-1 text-sm text-gray-500">Applications with a final status</p>
+                    </article>
+
+                    <article class="airc-card p-6">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-sm font-medium text-gray-500">Open Positions</p>
+                            <span
+                                class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-lg text-blue-700"
+                                aria-hidden="true">＋</span>
+                        </div>
+                        <p id="openPositions" class="mt-4 text-3xl font-bold text-gray-900">—</p>
+                        <p class="mt-1 text-sm text-gray-500">Currently accepting applications</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick actions -->
+        <section class="airc-bg-light py-10 md:py-14">
+            <div class="airc-container">
+                <div class="mb-7">
+                    <p class="airc-text-primary mb-2 text-sm font-bold uppercase tracking-widest">Manage recruitment</p>
+                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Administration Tools</h2>
+                </div>
+
+                <div class="grid gap-5 md:grid-cols-3">
+                    <a href="./application.html"
+                        class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
+                            aria-hidden="true">▤</span>
+                        <span>
+                            <span class="block text-lg font-bold text-gray-900">Review Applications</span>
+                            <span class="mt-2 block text-sm leading-relaxed text-gray-600">View applicant submissions
+                                and manage their recruitment progress.</span>
+                            <span class="airc-text-primary mt-4 inline-flex font-semibold">Open applications <span
+                                    class="ml-2" aria-hidden="true">→</span></span>
+                        </span>
+                    </a>
+
+                    <a href="./position.html"
+                        class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
+                            aria-hidden="true">＋</span>
+                        <span>
+                            <span class="block text-lg font-bold text-gray-900">Manage Positions</span>
+                            <span class="mt-2 block text-sm leading-relaxed text-gray-600">Create and update research
+                                openings and their publication status.</span>
+                            <span class="airc-text-primary mt-4 inline-flex font-semibold">Manage positions <span
+                                    class="ml-2" aria-hidden="true">→</span></span>
+                        </span>
+                    </a>
+
+                    <a href="./settings.html"
+                        class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
+                            aria-hidden="true">⚙</span>
+                        <span>
+                            <span class="block text-lg font-bold text-gray-900">Admin Settings</span>
+                            <span class="mt-2 block text-sm leading-relaxed text-gray-600">Access recruitment
+                                administration settings and account information.</span>
+                            <span class="airc-text-primary mt-4 inline-flex font-semibold">Open settings <span
+                                    class="ml-2" aria-hidden="true">→</span></span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent applications -->
+        <section class="bg-white py-10 md:py-14">
+            <div class="airc-container">
+                <div class="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="airc-text-primary mb-2 text-sm font-bold uppercase tracking-widest">Latest activity
+                        </p>
+                        <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Recent Applications</h2>
+                        <p class="mt-2 text-gray-600">The latest applications submitted to AIRC.</p>
+                    </div>
+                    <a href="./application.html" class="airc-text-primary font-semibold hover:underline">
+                        View all applications <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+                <div class="airc-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra">
+                            <thead>
+                                <tr>
+                                    <th>Applicant</th>
+                                    <th>Position</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentApplications">
+                                <tr>
+                                    <td colspan="4" class="text-gray-500">Loading recent applications...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p id="recentApplicationsNote" class="mt-3 text-xs text-gray-500"></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Contact -->
+    <section class="airc-bg-primary py-10 text-white">
+        <div class="airc-container">
+            <div class="flex flex-col items-center justify-between gap-6 md:flex-row">
+                <div class="flex items-center gap-4">
+                    <img src="../assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Contact AIRC</h2>
+                        <p class="mt-1 text-sm text-white/85">Applied Intelligence Research Center</p>
+                        <p class="text-sm text-white/70">Independent Research Center</p>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center gap-3 sm:flex-row">
+                    <a href="mailto:applied.irc@gmail.com"
+                        class="rounded-lg border border-white/40 px-4 py-2.5 text-white hover:bg-white/10 hover:!text-white">applied.irc@gmail.com</a>
+                    <button id="copyEmailButton" type="button"
+                        class="btn border-white bg-white text-[#5C1524] hover:bg-gray-100">Copy Email</button>
+                </div>
+            </div>
+            <p id="copyMessage" class="mt-3 hidden text-sm text-white" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <footer class="airc-footer">
+        <div class="airc-container">
+            <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+                <p class="text-sm text-gray-300">© <span id="currentYear"></span> Applied Intelligence Research Center
+                </p>
+                <a href="../index.html" class="text-sm text-gray-300 hover:text-white">Back to AIRC Website</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+
+    <script type="module">
+        import { supabase } from "../assets/js/config.js";
+
+        const adminName = document.getElementById("adminName");
+        const adminRole = document.getElementById("adminRole");
+        const dashboardMessage = document.getElementById("dashboardMessage");
+        const logoutButton = document.getElementById("logoutButton");
+        const recentApplications = document.getElementById("recentApplications");
+
+        const CLOSED_STATUSES = new Set(["accepted", "approved", "selected", "rejected", "withdrawn"]);
+
+        function showMessage(message, type = "error") {
+            dashboardMessage.textContent = message;
+            dashboardMessage.className = "mt-6 rounded-lg border p-4 text-sm";
+            dashboardMessage.classList.add(
+                ...(type === "success"
+                    ? ["border-green-200", "bg-green-50", "text-green-700"]
+                    : ["border-red-200", "bg-red-50", "text-red-700"])
+            );
+            dashboardMessage.classList.remove("hidden");
+        }
+
+        function setValue(id, value) {
+            document.getElementById(id).textContent = String(value);
+        }
+
+        function formatDate(value) {
+            if (!value) return "—";
+            const date = new Date(value);
+            return Number.isNaN(date.getTime())
+                ? "—"
+                : date.toLocaleDateString(undefined, {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric"
+                });
+        }
+
+        function createCell(text) {
+            const cell = document.createElement("td");
+            cell.textContent = text ?? "—";
+            return cell;
+        }
+
+        function statusClass(status) {
+            const normalized = String(status || "").toLowerCase();
+            if (["accepted", "approved", "selected"].includes(normalized)) {
+                return "badge badge-success badge-outline";
+            }
+            if (["rejected", "withdrawn"].includes(normalized)) {
+                return "badge badge-error badge-outline";
+            }
+            if (["under_review", "reviewing", "shortlisted"].includes(normalized)) {
+                return "badge badge-info badge-outline";
+            }
+            return "badge badge-ghost";
+        }
+
+        function renderEmptyApplications(message) {
+            const row = document.createElement("tr");
+            const cell = createCell(message);
+            cell.colSpan = 4;
+            cell.className = "py-8 text-center text-gray-500";
+            row.append(cell);
+            recentApplications.replaceChildren(row);
+        }
+
+        async function loadOverview() {
+            const [
+                { data: allApplications, error: applicationsError },
+                { count: positionsCount, error: positionsError }
+            ] = await Promise.all([
+                supabase.from("applications").select("status"),
+                supabase.from("recruitment_positions")
+                    .select("id", { count: "exact", head: true })
+                    .eq("status", "open")
+            ]);
+
+            if (applicationsError) {
+                throw new Error("Could not load application statistics. Check the applications table access policy.");
+            }
+            if (positionsError) {
+                throw new Error("Could not load open positions. Check the recruitment_positions table access policy.");
+            }
+
+            const statuses = (allApplications || []).map(item => String(item.status || "").toLowerCase());
+            const closedCount = statuses.filter(status => CLOSED_STATUSES.has(status)).length;
+            const pendingCount = statuses.length - closedCount;
+
+            setValue("totalApplications", statuses.length);
+            setValue("pendingApplications", pendingCount);
+            setValue("decidedApplications", closedCount);
+            setValue("openPositions", positionsCount ?? 0);
+        }
+
+        async function loadRecentApplications() {
+            const { data: applications, error } = await supabase
+                .from("applications")
+                .select("id, position_id, applicant_id, created_at, status")
+                .order("created_at", { ascending: false })
+                .limit(8);
+
+            if (error) {
+                renderEmptyApplications("Could not load recent applications.");
+                throw new Error("Could not load recent applications. Check the applications table access policy.");
+            }
+
+            if (!applications || applications.length === 0) {
+                renderEmptyApplications("No applications have been submitted yet.");
+                return;
+            }
+
+            const applicantIds = [...new Set(applications.map(item => item.applicant_id).filter(Boolean))];
+            const positionIds = [...new Set(applications.map(item => item.position_id).filter(Boolean))];
+
+            const [profilesResult, positionsResult] = await Promise.all([
+                applicantIds.length
+                    ? supabase.from("profiles").select("id, full_name, email").in("id", applicantIds)
+                    : Promise.resolve({ data: [], error: null }),
+                positionIds.length
+                    ? supabase.from("recruitment_positions").select("id, title").in("id", positionIds)
+                    : Promise.resolve({ data: [], error: null })
+            ]);
+
+            if (profilesResult.error || positionsResult.error) {
+                showMessage("Some applicant or position details could not be displayed. Check the related table access policies.");
+            }
+
+            const profilesById = new Map((profilesResult.data || []).map(profile => [profile.id, profile]));
+            const positionsById = new Map((positionsResult.data || []).map(position => [position.id, position]));
+
+            const rows = applications.map(application => {
+                const row = document.createElement("tr");
+                const profile = profilesById.get(application.applicant_id);
+                const position = positionsById.get(application.position_id);
+
+                const applicantCell = document.createElement("td");
+                const applicantLabel = document.createElement("p");
+                applicantLabel.className = "font-semibold text-gray-900";
+                applicantLabel.textContent = profile?.full_name || "Applicant";
+                const applicantEmail = document.createElement("p");
+                applicantEmail.className = "mt-1 text-xs text-gray-500";
+                applicantEmail.textContent = profile?.email || application.applicant_id || "Email unavailable";
+                applicantCell.append(applicantLabel, applicantEmail);
+
+                const positionCell = document.createElement("td");
+                positionCell.textContent = position?.title || String(application.position_id || "—");
+
+                const statusCell = document.createElement("td");
+                const badge = document.createElement("span");
+                badge.className = statusClass(application.status);
+                badge.textContent = String(application.status || "submitted").replaceAll("_", " ");
+                statusCell.append(badge);
+
+                row.append(
+                    applicantCell,
+                    positionCell,
+                    createCell(formatDate(application.created_at)),
+                    statusCell
+                );
+                return row;
+            });
+
+            recentApplications.replaceChildren(...rows);
+        }
+
+        async function initializeDashboard() {
+            const { data: authData, error: authError } = await supabase.auth.getUser();
+
+            if (authError || !authData.user) {
+                window.location.replace("../login.html");
+                return;
+            }
+
+            const user = authData.user;
+            const { data: profile, error: profileError } = await supabase
+                .from("profiles")
+                .select("full_name, email, role")
+                .eq("id", user.id)
+                .single();
+
+            if (profileError || !profile) {
+                showMessage("We could not verify your admin profile. Please sign in again or contact AIRC.");
+                return;
+            }
+
+            if (!["founder", "recruitment_admin"].includes(profile.role)) {
+                if (profile.role === "applicant") {
+                    window.location.replace("../applicant-dashboard.html");
+                    return;
+                }
+                await supabase.auth.signOut();
+                window.location.replace("../login.html");
+                return;
+            }
+
+            adminName.textContent = profile.full_name || profile.email || user.email || "AIRC Administrator";
+            adminRole.textContent = profile.role === "founder" ? "Founder" : "Recruitment Admin";
+
+            await Promise.all([
+                loadOverview(),
+                loadRecentApplications()
+            ]);
+        }
+
+        logoutButton.addEventListener("click", async () => {
+            logoutButton.disabled = true;
+            logoutButton.textContent = "Signing out...";
+
+            const { error } = await supabase.auth.signOut();
+
+            if (error) {
+                showMessage("Could not sign out. Please try again.");
+                logoutButton.disabled = false;
+                logoutButton.textContent = "Sign Out";
+                return;
+            }
+
+            window.location.replace("../login.html");
+        });
+
+        initializeDashboard().catch(error => {
+            showMessage(error.message || "Something went wrong while loading the admin dashboard. Please refresh the page.");
+        });
+    </script>
+</body>
+
+</html>

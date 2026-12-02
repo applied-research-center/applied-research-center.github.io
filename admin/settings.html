@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings | AIRC</title>
+    <meta name="description" content="Manage your AIRC administrator account settings.">
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="min-h-screen bg-white">
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
+            <a href="./index.html" class="flex items-center gap-4 text-white hover:!text-white">
+                <img src="../assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto">
+                <span><span class="block text-lg font-bold sm:text-xl">Applied Intelligence Research Center</span><span
+                        class="mt-1 block text-sm text-white/75">Recruitment Administration</span></span>
+            </a>
+            <div class="flex items-center gap-3">
+                <a href="./index.html"
+                    class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white sm:inline-flex">Dashboard</a>
+                <button id="logoutButton" type="button"
+                    class="btn border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">Sign
+                    Out</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="airc-bg-light py-10 md:py-14">
+            <div class="airc-container">
+                <p class="airc-text-primary mb-3 text-sm font-bold uppercase tracking-widest">Recruitment Administration
+                </p>
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900 md:text-4xl">Account Settings</h1>
+                        <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">View your administrator account
+                            information and update your profile or password.</p>
+                    </div>
+                    <p class="text-sm text-gray-500">Account role: <span id="accountRole"
+                            class="font-semibold capitalize text-gray-900">Loading...</span></p>
+                </div>
+                <div id="pageMessage" class="mt-6 hidden rounded-lg border p-4 text-sm" role="status"
+                    aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section class="bg-white py-10 md:py-14">
+            <div class="airc-container max-w-4xl space-y-7">
+                <section class="airc-card p-6 md:p-8">
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-gray-900">Administrator account</h2>
+                        <p class="mt-2 text-sm text-gray-600">Your account information and access level.</p>
+                    </div>
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Full name</p>
+                            <p id="fullName" class="mt-2 font-medium text-gray-900">Loading...</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Account email</p>
+                            <p id="email" class="mt-2 break-all font-medium text-gray-900">Loading...</p>
+                            <p class="mt-1 text-xs text-gray-500">Email changes are managed through Supabase
+                                Authentication.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="airc-card p-6 md:p-8">
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold text-gray-900">Change password</h2>
+                        <p class="mt-2 text-sm text-gray-600">Choose a new password for your AIRC portal account.</p>
+                    </div>
+                    <form id="passwordForm" class="space-y-5">
+                        <div><label for="newPassword" class="mb-2 block text-sm font-semibold text-gray-700">New
+                                password</label><input id="newPassword" type="password" minlength="8"
+                                autocomplete="new-password" required class="input input-bordered w-full bg-white">
+                            <p class="mt-1 text-xs text-gray-500">Use at least 8 characters.</p>
+                        </div>
+                        <div><label for="confirmPassword" class="mb-2 block text-sm font-semibold text-gray-700">Confirm
+                                new password</label><input id="confirmPassword" type="password" minlength="8"
+                                autocomplete="new-password" required class="input input-bordered w-full bg-white"></div>
+                        <div class="flex justify-end"><button id="changePasswordButton" type="submit"
+                                class="btn airc-bg-primary border-0 px-7 text-white hover:opacity-90">Update
+                                Password</button></div>
+                    </form>
+                </section>
+
+                <section class="airc-card border border-gray-200 p-6 md:p-8">
+                    <h2 class="text-xl font-bold text-gray-900">Session</h2>
+                    <p class="mt-2 text-sm leading-relaxed text-gray-600">Sign out of the AIRC administration portal on
+                        this browser.</p>
+                    <button id="signOutSectionButton" type="button"
+                        class="btn btn-outline mt-5 border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">Sign
+                        Out</button>
+                </section>
+
+                <p class="text-xs leading-relaxed text-gray-500">Administrator access is controlled by your account role
+                    in the AIRC database. Contact a founder if your role or access needs to be changed.</p>
+            </div>
+        </section>
+    </main>
+
+    <section class="airc-bg-primary py-10 text-white">
+        <div class="airc-container flex flex-col items-center justify-between gap-6 md:flex-row">
+            <div class="flex items-center gap-4"><img src="../assets/images/logo.png" alt="AIRC logo"
+                    class="h-12 w-auto">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Contact AIRC</h2>
+                    <p class="mt-1 text-sm text-white/85">Independent Research Center</p>
+                </div>
+            </div><a href="mailto:applied.irc@gmail.com"
+                class="rounded-lg border border-white/40 px-4 py-2.5 text-white hover:bg-white/10 hover:!text-white">applied.irc@gmail.com</a>
+        </div>
+    </section>
+    <footer class="airc-footer">
+        <div
+            class="airc-container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+            <p class="text-sm text-gray-300">© <span id="currentYear"></span> Applied Intelligence Research Center</p><a
+                href="../index.html" class="text-sm text-gray-300 hover:text-white">Back to AIRC Website</a>
+        </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+    <script type="module">
+        import { supabase } from "../assets/js/config.js";
+
+        const message = document.getElementById("pageMessage");
+        let currentUser = null;
+        function notify(text, success = false) {
+            message.textContent = text;
+            message.className = "mt-6 rounded-lg border p-4 text-sm " +
+                (success ? "border-green-200 bg-green-50 text-green-800" : "border-red-200 bg-red-50 text-red-700");
+            message.classList.remove("hidden");
+            message.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        function setBusy(button, busy, label) {
+            button.disabled = busy;
+            button.textContent = busy ? "Please wait..." : label;
+        }
+        async function signOut() {
+            const { error } = await supabase.auth.signOut();
+            if (error) { notify(`Could not sign out: ${error.message}`); return; }
+            window.location.replace("../login.html");
+        }
+        async function initialize() {
+            const { data: auth, error: authError } = await supabase.auth.getUser();
+            if (authError || !auth.user) { window.location.replace("../login.html"); return; }
+            currentUser = auth.user;
+            const { data: profile, error } = await supabase.from("profiles")
+                .select("full_name, email, role").eq("id", currentUser.id).single();
+            if (error || !profile) { notify("Could not load your account profile. Please sign in again."); return; }
+            if (!["founder", "recruitment_admin"].includes(profile.role)) {
+                if (profile.role === "applicant") window.location.replace("../applicant-dashboard.html");
+                else { await supabase.auth.signOut(); window.location.replace("../login.html"); }
+                return;
+            }
+            document.getElementById("accountRole").textContent = profile.role.replaceAll("_", " ");
+            document.getElementById("fullName").textContent = profile.full_name || currentUser.user_metadata?.full_name || "Not provided";
+            document.getElementById("email").textContent = profile.email || currentUser.email || "Unavailable";
+        }
+        document.getElementById("passwordForm").addEventListener("submit", async event => {
+            event.preventDefault();
+            const button = document.getElementById("changePasswordButton");
+            const password = document.getElementById("newPassword").value;
+            const confirmation = document.getElementById("confirmPassword").value;
+            if (password.length < 8) { notify("Your new password must contain at least 8 characters."); return; }
+            if (password !== confirmation) { notify("The password confirmation does not match."); return; }
+            setBusy(button, true, "Update Password");
+            const { error } = await supabase.auth.updateUser({ password });
+            setBusy(button, false, "Update Password");
+            if (error) { notify(`Could not update password: ${error.message}`); return; }
+            document.getElementById("passwordForm").reset();
+            notify("Your password has been updated successfully.", true);
+        });
+        document.getElementById("logoutButton").addEventListener("click", signOut);
+        document.getElementById("signOutSectionButton").addEventListener("click", signOut);
+        initialize().catch(error => notify(error.message || "Could not load account settings."));
+    </script>
+</body>
+
+</html>

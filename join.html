@@ -1,390 +1,242 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Join AIRC | Applied Intelligence Research Center</title>
-
+    <meta name="description" content="Explore the Student Researcher opportunity at the Applied Intelligence Research Center.">
+    <link rel="icon" type="image/png" href="./assets/images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
-
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <link rel="icon" type="image/png" href="./logo.png">
-
+    <link rel="stylesheet" href="./assets/css/style.css">
 </head>
 
-<body class="bg-gray-50 text-gray-800">
+<body class="overflow-x-hidden">
 
-    <!-- NAVIGATION -->
-    <nav class="text-white shadow-md" style="background-color: #5C1524;">
-
-        <div class="max-w-7xl mx-auto px-4">
-
-            <div class="navbar px-0">
-
+    <!-- Header and navigation -->
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container">
+            <div class="navbar !min-h-[72px] !bg-transparent !border-0 !shadow-none px-0">
                 <div class="navbar-start">
-
-                    <a href="./index.html" class="flex items-center gap-3">
-
-                        <img src="./logo.png" alt="AIRC Logo" class="h-11 w-auto">
-
-                        <span class="font-semibold text-sm sm:text-base">
-                            Applied Intelligence Research Center
-                        </span>
-
+                    <a href="./index.html" class="flex items-center gap-3 no-underline whitespace-nowrap">
+                        <img src="./assets/images/logo.png" alt="AIRC Logo" class="h-11 w-auto">
+                        <span class="font-semibold text-sm sm:text-base">Applied Intelligence Research Center</span>
                     </a>
-
                 </div>
 
-                <div class="navbar-end">
+                <!-- Desktop navigation -->
+                <nav class="navbar-end hidden lg:flex" aria-label="Main navigation">
+                    <ul class="menu menu-horizontal items-center gap-1">
+                        <li><a href="./index.html" class="text-white hover:!text-white">Home</a></li>
+                        <li><a href="./about.html" class="text-white hover:!text-white">About</a></li>
+                        <li><a href="./team.html" class="text-white hover:!text-white">People</a></li>
+                        <li>
+                            <details>
+                                <summary class="text-white">Research</summary>
+                                <ul class="dropdown-content z-30 rounded-lg bg-[#42101B] p-2 shadow-xl">
+                                    <li><a href="./research.html" class="text-white hover:!text-white">Artificial Intelligence</a></li>
+                                    <li><a href="./research2.html" class="text-white hover:!text-white">Computer Vision</a></li>
+                                </ul>
+                            </details>
+                        </li>
+                        <li>
+                            <details>
+                                <summary class="text-white">Publications</summary>
+                                <ul class="dropdown-content z-30 rounded-lg bg-[#42101B] p-2 shadow-xl">
+                                    <li><a href="./journal.html" class="text-white hover:!text-white">Journals</a></li>
+                                    <li><a href="./conference.html" class="text-white hover:!text-white">Conferences</a></li>
+                                </ul>
+                            </details>
+                        </li>
+                        <li><a href="./join.html" aria-current="page" class="rounded-lg border border-white bg-white font-semibold !text-[#5C1524] hover:!bg-[#F5EAED] px-4">Join AIRC</a></li>
+                    </ul>
+                </nav>
 
-                    <a href="./index.html" class="btn btn-ghost text-white">
-                        Back to Home
-                    </a>
-
+                <!-- Mobile navigation -->
+                <div class="navbar-end lg:hidden">
+                    <div class="dropdown dropdown-end">
+                        <button type="button" tabindex="0" class="btn btn-ghost text-white hover:bg-white/10" aria-label="Open navigation menu">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                        <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-64 rounded-box bg-white p-3 text-gray-800 shadow-xl">
+                            <li><a href="./index.html">Home</a></li>
+                            <li><a href="./about.html">About AIRC</a></li>
+                            <li><a href="./team.html">People</a></li>
+                            <li><a href="./research.html">Artificial Intelligence</a></li>
+                            <li><a href="./research2.html">Computer Vision</a></li>
+                            <li><a href="./journal.html">Journals</a></li>
+                            <li><a href="./conference.html">Conferences</a></li>
+                            <li class="mt-2"><a href="./join.html" aria-current="page" class="font-semibold">Join AIRC</a></li>
+                        </ul>
+                    </div>
                 </div>
-
             </div>
-
         </div>
+    </header>
 
-    </nav>
-
-
-    <!-- HERO SECTION -->
-    <section class="text-white py-20" style="background-color: #5C1524;">
-
-        <div class="max-w-5xl mx-auto px-6 text-center">
-
-            <p class="uppercase tracking-widest text-sm text-rose-200 mb-4">
-                Research Opportunities
-            </p>
-
-            <h1 class="text-4xl md:text-5xl font-bold leading-tight">
-                Join Our Research Community
-            </h1>
-
-            <p class="mt-6 text-lg text-rose-100 max-w-3xl mx-auto leading-relaxed">
-
-                Explore meaningful research problems, develop your
-                technical skills, and collaborate with aspiring
-                researchers in Artificial Intelligence.
-
-            </p>
-
-            <a href="#opportunities" class="btn bg-white text-rose-950 border-none hover:bg-rose-100 mt-8">
-
-                Explore Opportunities
-
-            </a>
-
-        </div>
-
-    </section>
-
-
-    <!-- INTRODUCTION -->
-    <section class="py-16">
-
-        <div class="max-w-5xl mx-auto px-6 text-center">
-
-            <h2 class="text-3xl font-bold mb-5">
-                Become Part of AIRC
-            </h2>
-
-            <p class="text-gray-600 leading-relaxed text-lg">
-
-                Applied Intelligence Research Center welcomes
-                motivated students and aspiring researchers who
-                are interested in exploring Artificial Intelligence
-                through scientific research and collaboration.
-
-                We value curiosity, consistency, critical thinking,
-                and a willingness to learn.
-
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- RESEARCH AREAS -->
-    <section class="pb-16">
-
-        <div class="max-w-6xl mx-auto px-6">
-
-            <h2 class="text-3xl font-bold text-center mb-10">
-                Our Research Areas
-            </h2>
-
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-                <div class="bg-white rounded-xl shadow p-6">
-                    <h3 class="font-bold text-lg mb-3">
-                        Machine Learning
-                    </h3>
-
-                    <p class="text-gray-600 text-sm leading-relaxed">
-                        Learning algorithms, predictive modeling,
-                        and data-driven intelligence.
-                    </p>
-                </div>
-
-
-                <div class="bg-white rounded-xl shadow p-6">
-                    <h3 class="font-bold text-lg mb-3">
-                        Deep Learning
-                    </h3>
-
-                    <p class="text-gray-600 text-sm leading-relaxed">
-                        Neural networks, representation learning,
-                        and efficient model development.
-                    </p>
-                </div>
-
-
-                <div class="bg-white rounded-xl shadow p-6">
-                    <h3 class="font-bold text-lg mb-3">
-                        Computer Vision
-                    </h3>
-
-                    <p class="text-gray-600 text-sm leading-relaxed">
-                        Image analysis, visual recognition,
-                        and intelligent image processing.
-                    </p>
-                </div>
-
-
-                <div class="bg-white rounded-xl shadow p-6">
-                    <h3 class="font-bold text-lg mb-3">
-                        Applied AI
-                    </h3>
-
-                    <p class="text-gray-600 text-sm leading-relaxed">
-                        Developing AI solutions for real-world
-                        scientific and societal challenges.
-                    </p>
-                </div>
-
+    <main>
+        <!-- Page introduction -->
+        <section class="airc-bg-light py-16 md:py-8">
+            <div class="airc-container text-center">
+                <p class="airc-text-primary mb-4 text-sm font-bold uppercase tracking-widest">Get Involved</p>
+                <h1 class="mx-auto max-w-4xl text-4xl font-bold leading-tight text-gray-900 md:text-5xl">Join AIRC</h1>
+                <p class="mx-auto mt-5 max-w-3xl leading-relaxed text-gray-600">
+                    We welcome motivated students who are interested in learning, exploring research questions, and contributing to collaborative work in artificial intelligence.
+                </p>
             </div>
+        </section>
 
-        </div>
-
-    </section>
-
-
-    <!-- OPPORTUNITIES -->
-    <section id="opportunities" class="py-16 bg-white">
-
-        <div class="max-w-6xl mx-auto px-6">
-
-            <h2 class="text-3xl font-bold text-center mb-4">
-                Current Opportunities
-            </h2>
-
-            <p class="text-gray-500 text-center mb-10">
-                Explore opportunities to participate in our research activities.
-            </p>
-
-
-            <div class="grid md:grid-cols-2 gap-8">
-
-
-                <!-- POSITION 1 -->
-                <div class="border rounded-xl p-7 shadow-sm">
-
-                    <div class="flex justify-between items-center mb-5">
-
-                        <span class="text-sm font-semibold
-                                     text-green-700 bg-green-100
-                                     px-3 py-1 rounded-full">
-                            Example Position
-                        </span>
-
-                        <span class="text-sm text-gray-500">
-                            Undergraduate
-                        </span>
-
+        <!-- Open position -->
+        <section class="bg-white py-16 md:py-8">
+            <div class="airc-container">
+                <div class="mx-auto max-w-5xl">
+                    <div class="mb-8 text-center">
+                        <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">Current Opportunity</p>
+                        <h2 class="mt-3 text-3xl font-bold text-gray-900 md:text-4xl">Open Position</h2>
                     </div>
 
+                    <article class="airc-card p-7 md:p-10">
+                        <div class="flex flex-col gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <h3 class="text-2xl font-bold text-gray-900 md:text-3xl">Student Researcher (AI &amp; Machine Learning)</h3>
+                                <p class="mt-2 text-gray-600">Student research opportunity · Applied Intelligence Research Center</p>
+                            </div>
+                            <span class="inline-flex w-fit items-center rounded-full bg-[#F5EAED] px-4 py-2 text-sm font-semibold text-[#5C1524]">Open for Applications</span>
+                        </div>
 
-                    <h3 class="text-2xl font-bold mb-3">
-                        Junior Researcher
-                    </h3>
+                        <div class="mt-7 grid gap-8 md:grid-cols-2">
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-900">Research Areas</h4>
+                                <ul class="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-gray-600">
+                                    <li>Artificial Intelligence and Machine Learning</li>
+                                    <li>Deep Learning and Efficient AI</li>
+                                    <li>Computer Vision and Medical Image Analysis</li>
+                                    <li>Data-Centric Machine Learning</li>
+                                </ul>
+                            </div>
 
-                    <p class="text-rose-900 font-medium mb-4">
-                        Machine Learning and Deep Learning
-                    </p>
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-900">Responsibilities</h4>
+                                <ul class="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-gray-600">
+                                    <li>Read and discuss relevant research papers.</li>
+                                    <li>Assist with dataset preparation and experiments.</li>
+                                    <li>Implement and evaluate machine learning models.</li>
+                                    <li>Participate in research discussions and collaborative projects.</li>
+                                    <li>Contribute to technical documentation and research manuscripts when appropriate.</li>
+                                </ul>
+                            </div>
 
-                    <p class="text-gray-600 leading-relaxed mb-5">
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-900">Basic Qualifications</h4>
+                                <ul class="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-gray-600">
+                                    <li>Currently enrolled in an undergraduate or graduate program in CSE, CS, EEE, Biomedical Engineering, Statistics, or a related field.</li>
+                                    <li>Familiarity with Python and basic programming.</li>
+                                    <li>Understanding of fundamental machine learning concepts.</li>
+                                    <li>Willingness to learn, collaborate, and maintain a consistent commitment to research activities.</li>
+                                </ul>
+                            </div>
 
-                        An opportunity for motivated undergraduate
-                        students interested in machine learning,
-                        Python programming, experimentation,
-                        and scientific literature.
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-900">Preferred Qualifications</h4>
+                                <ul class="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-gray-600">
+                                    <li>Experience with PyTorch or TensorFlow.</li>
+                                    <li>Familiarity with Git and data analysis.</li>
+                                    <li>Previous academic projects or research experience.</li>
+                                    <li>Interest in reading and reproducing research papers.</li>
+                                </ul>
+                            </div>
+                        </div>
 
-                    </p>
+                        <div class="mt-8 rounded-xl bg-[#F8F4F5] p-5 md:p-6">
+                            <h4 class="font-bold text-gray-900">Who Should Apply?</h4>
+                            <p class="mt-2 leading-relaxed text-gray-600">
+                                This opportunity is suitable for students who want to build practical research skills and develop their understanding of AI and machine learning. Previous publication experience is not required. Applicants should be curious, responsible, and willing to learn through regular research activities.
+                            </p>
+                        </div>
 
-
-                    <ul class="text-sm text-gray-600 space-y-2 mb-6">
-
-                        <li>✓ Basic Python programming knowledge</li>
-                        <li>✓ Interest in Artificial Intelligence</li>
-                        <li>✓ Willingness to read research papers</li>
-                        <li>✓ Consistent research participation</li>
-
-                    </ul>
-
-
-                    <button disabled class="btn w-full text-white border-none" style="background-color: #5C1524;">
-
-                        Applications Opening Soon
-
-                    </button>
-
+                        <div class="mt-8 flex flex-col gap-3 border-t border-gray-200 pt-7 sm:flex-row sm:items-center sm:justify-between">
+                            <p class="max-w-xl text-sm leading-relaxed text-gray-500">To apply, create an applicant account and submit your application through the AIRC portal.</p>
+                            <div class="flex flex-wrap gap-3">
+                                <a href="./register.html" class="btn airc-bg-primary border-0 text-white hover:opacity-90">Apply Now</a>
+                                <a href="./login.html" class="btn btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">Applicant Login</a>
+                            </div>
+                        </div>
+                    </article>
                 </div>
+            </div>
+        </section>
 
+        <!-- Stay connected -->
+        <section class="airc-bg-light py-16 md:py-20">
+            <div class="airc-container">
+                <div class="mx-auto max-w-4xl text-center">
+                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Questions About Joining?</h2>
+                    <p class="mx-auto mt-4 max-w-2xl leading-relaxed text-gray-600">
+                        If you have questions about the position or the application process, contact AIRC by email. Please review the position details before submitting your application.
+                    </p>
+                    <a href="mailto:applied.irc@gmail.com" class="btn airc-bg-primary mt-7 border-0 text-white hover:opacity-90">Contact AIRC</a>
+                </div>
+            </div>
+        </section>
+    </main>
 
-                <!-- POSITION 2 -->
-                <div class="border rounded-xl p-7 shadow-sm">
-
-                    <div class="flex justify-between items-center mb-5">
-
-                        <span class="text-sm font-semibold
-                                     text-green-700 bg-green-100
-                                     px-3 py-1 rounded-full">
-                            Example Position
-                        </span>
-
-                        <span class="text-sm text-gray-500">
-                            Undergraduate
-                        </span>
-
+    <!-- Contact -->
+    <section class="airc-bg-primary py-12 text-white">
+        <div class="airc-container">
+            <div class="flex flex-col items-center justify-between gap-7 md:flex-row">
+                <div class="flex items-center gap-5">
+                    <img src="./assets/images/logo.png" alt="AIRC logo" class="h-14 w-auto">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Contact AIRC</h2>
+                        <p class="mt-1 text-white/85">Applied Intelligence Research Center</p>
+                        <p class="text-sm text-white/70">Independent Research Center</p>
                     </div>
+                </div>
+                <div class="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
+                    <a href="mailto:applied.irc@gmail.com" class="rounded-lg border border-white/40 px-5 py-3 text-white hover:bg-white/10 hover:!text-white">applied.irc@gmail.com</a>
+                    <button id="copyEmailButton" type="button" class="btn border-white bg-white !text-[#5C1524] hover:bg-gray-100">Copy Email</button>
+                </div>
+            </div>
+            <p id="copyMessage" class="mt-3 hidden text-right text-sm text-white" aria-live="polite"></p>
+        </div>
+    </section>
 
-
-                    <h3 class="text-2xl font-bold mb-3">
-                        Research Assistant
-                    </h3>
-
-                    <p class="text-rose-900 font-medium mb-4">
-                        Computer Vision and Medical AI
-                    </p>
-
-                    <p class="text-gray-600 leading-relaxed mb-5">
-
-                        An opportunity for students interested in
-                        computer vision, image processing,
-                        deep learning, and experimental research.
-
-                    </p>
-
-
-                    <ul class="text-sm text-gray-600 space-y-2 mb-6">
-
-                        <li>✓ Basic Python knowledge</li>
-                        <li>✓ Interest in computer vision</li>
-                        <li>✓ Familiarity with PyTorch is beneficial</li>
-                        <li>✓ Research or project experience is beneficial</li>
-
+    <!-- Footer -->
+    <footer class="airc-footer">
+        <div class="airc-container">
+            <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
+                <div class="col-span-2">
+                    <h2 class="text-xl font-bold text-white">Applied Intelligence Research Center</h2>
+                    <p class="mt-3 max-w-md text-sm leading-relaxed text-gray-300">An independent research center advancing artificial intelligence through scientific exploration and collaborative research.</p>
+                </div>
+                <div>
+                    <h3 class="mb-4 font-semibold text-white">Explore</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="./about.html">About AIRC</a></li>
+                        <li><a href="./team.html">People</a></li>
+                        <li><a href="./research.html">Research</a></li>
+                        <li><a href="./journal.html">Publications</a></li>
                     </ul>
-
-
-                    <button disabled class="btn w-full text-white border-none" style="background-color: #5C1524;">
-
-                        Applications Opening Soon
-
-                    </button>
-
                 </div>
-
+                <div>
+                    <h3 class="mb-4 font-semibold text-white">Get Involved</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="./join.html">Join AIRC</a></li>
+                        <li><a href="./register.html">Create Account</a></li>
+                        <li><a href="./login.html">Applicant Login</a></li>
+                        <li><a href="mailto:applied.irc@gmail.com">Contact</a></li>
+                    </ul>
+                </div>
             </div>
-
-            <p class="text-center text-gray-400 text-sm mt-8">
-                These are proposed position examples, not confirmed vacancies.
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- WHAT WE EXPECT -->
-    <section class="py-16">
-
-        <div class="max-w-5xl mx-auto px-6">
-
-            <h2 class="text-3xl font-bold text-center mb-8">
-                What We Value
-            </h2>
-
-            <div class="grid md:grid-cols-2 gap-6">
-
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <h3 class="font-bold mb-2">Curiosity</h3>
-                    <p class="text-gray-600 text-sm">
-                        A genuine interest in understanding
-                        scientific problems.
-                    </p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <h3 class="font-bold mb-2">Consistency</h3>
-                    <p class="text-gray-600 text-sm">
-                        Commitment to regular learning
-                        and research activities.
-                    </p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <h3 class="font-bold mb-2">Critical Thinking</h3>
-                    <p class="text-gray-600 text-sm">
-                        The ability to question, analyze,
-                        and evaluate research findings.
-                    </p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <h3 class="font-bold mb-2">Collaboration</h3>
-                    <p class="text-gray-600 text-sm">
-                        Respectful communication and
-                        teamwork.
-                    </p>
-                </div>
-
+            <div class="mt-10 border-t border-white/15 pt-6 text-center">
+                <p class="text-sm text-gray-400">&copy; <span id="currentYear"></span> Applied Intelligence Research Center. All rights reserved. Developed by <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">Nazmul Huda Badhon</a>.</p>
             </div>
-
         </div>
-
-    </section>
-
-
-    <!-- FOOTER -->
-    <footer class="text-white py-8" style="background-color: #5C1524;">
-
-        <div class="max-w-6xl mx-auto px-6 text-center">
-
-            <h3 class="font-bold text-lg mb-2">
-                Applied Intelligence Research Center
-            </h3>
-
-            <p class="text-sm text-rose-200">
-                Advancing Artificial Intelligence through
-                Research and Collaboration.
-            </p>
-
-            <p class="text-xs text-rose-300 mt-5">
-                © 2026 Applied Intelligence Research Center.
-                All rights reserved.
-            </p>
-
-        </div>
-
     </footer>
 
+    <script src="./assets/js/main.js" defer></script>
 </body>
-
 </html>

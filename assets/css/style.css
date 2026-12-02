@@ -1,0 +1,494 @@
+/* =====================================================
+   APPLIED INTELLIGENCE RESEARCH CENTER
+   Shared Website & Recruitment Portal Styles
+   ===================================================== */
+
+/* 1. Design tokens */
+
+:root {
+    --airc-primary: #5C1524;
+    --airc-primary-dark: #42101B;
+    --airc-primary-light: #F5EAED;
+
+    --airc-background: #F8F6F5;
+    --airc-surface: #FFFFFF;
+    --airc-surface-muted: #F3F1F0;
+
+    --airc-text: #262326;
+    --airc-text-muted: #716B6D;
+
+    --airc-border: #E8E2E3;
+
+    --airc-success: #18794E;
+    --airc-warning: #A16207;
+    --airc-danger: #B42318;
+
+    --airc-radius: 12px;
+    --airc-radius-small: 8px;
+
+    --airc-shadow:
+        0 4px 18px rgba(45, 20, 26, 0.06);
+
+    --airc-shadow-hover:
+        0 10px 28px rgba(45, 20, 26, 0.10);
+
+    --airc-transition: 0.2s ease;
+}
+
+
+/* 2. Global styles */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--airc-background);
+    color: var(--airc-text);
+    font-family:
+        Inter,
+        "Segoe UI",
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--airc-primary);
+    text-decoration: none;
+    transition: var(--airc-transition);
+}
+
+a:hover {
+    color: var(--airc-primary-dark);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+
+/* 3. Typography */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--airc-text);
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+}
+
+h2 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+}
+
+h3 {
+    font-size: 1.2rem;
+}
+
+p {
+    color: inherit;
+}
+
+.text-muted {
+    color: var(--airc-text-muted);
+}
+
+
+/* 4. Navigation */
+
+.navbar {
+    min-height: 72px;
+    background: var(--airc-surface);
+    border-bottom: 1px solid var(--airc-border);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
+    position: relative;
+    z-index: 20;
+}
+
+.navbar a {
+    transition: var(--airc-transition);
+}
+
+.navbar a:hover {
+    color: var(--airc-primary);
+}
+
+.navbar .btn {
+    min-height: 38px;
+}
+
+
+/* 5. Buttons */
+
+.btn {
+    min-height: 44px;
+    border-radius: var(--airc-radius-small);
+    font-weight: 600;
+    text-transform: none;
+    transition:
+        background var(--airc-transition),
+        color var(--airc-transition),
+        border-color var(--airc-transition),
+        box-shadow var(--airc-transition);
+}
+
+.btn-primary,
+.airc-burgundy {
+    background: var(--airc-primary);
+    border-color: var(--airc-primary);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover,
+.airc-burgundy:hover {
+    background: var(--airc-primary-dark);
+    border-color: var(--airc-primary-dark);
+    color: #FFFFFF;
+}
+
+.btn-outline {
+    border-color: var(--airc-primary);
+    color: var(--airc-primary);
+    background: transparent;
+}
+
+.btn-outline:hover {
+    background: var(--airc-primary);
+    border-color: var(--airc-primary);
+    color: #FFFFFF;
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* 6. Cards and content surfaces */
+
+.card,
+.airc-card {
+    background: var(--airc-surface);
+    border: 1px solid var(--airc-border);
+    border-radius: var(--airc-radius);
+    box-shadow: var(--airc-shadow);
+    overflow: hidden;
+    transition:
+        box-shadow var(--airc-transition),
+        transform var(--airc-transition);
+}
+
+.airc-card:hover {
+    box-shadow: var(--airc-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.card-body {
+    padding: 26px;
+}
+
+
+/* 7. Forms and inputs */
+
+.input,
+.textarea,
+.select {
+    width: 100%;
+    min-height: 46px;
+    background: #FFFFFF;
+    color: var(--airc-text);
+    border: 1px solid var(--airc-border);
+    border-radius: var(--airc-radius-small);
+    outline: none;
+    transition:
+        border-color var(--airc-transition),
+        box-shadow var(--airc-transition);
+}
+
+.textarea {
+    min-height: 120px;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+    border-color: var(--airc-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(92, 21, 36, 0.09);
+}
+
+.label {
+    color: var(--airc-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding-bottom: 6px;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #A39B9D;
+}
+
+
+/* 8. Tables */
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--airc-surface);
+}
+
+.table thead {
+    background: var(--airc-surface-muted);
+}
+
+.table th {
+    color: var(--airc-text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.table th,
+.table td {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--airc-border);
+    text-align: left;
+}
+
+.table tbody tr:hover {
+    background: #FCFAFA;
+}
+
+
+/* 9. Status badges */
+
+.badge {
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 5px 10px;
+}
+
+.status-submitted {
+    background: #EAF2FF;
+    color: #2457A7;
+}
+
+.status-screening {
+    background: #FFF5DB;
+    color: #92620A;
+}
+
+.status-interview {
+    background: #F1EAFE;
+    color: #6941A5;
+}
+
+.status-accepted {
+    background: #E5F5EC;
+    color: var(--airc-success);
+}
+
+.status-rejected {
+    background: #FCE8E6;
+    color: var(--airc-danger);
+}
+
+
+/* 10. Dividers and sections */
+
+.divider {
+    color: var(--airc-text-muted);
+}
+
+section {
+    scroll-margin-top: 90px;
+}
+
+.airc-section {
+    padding-top: 64px;
+    padding-bottom: 64px;
+}
+
+.airc-section-heading {
+    margin-bottom: 28px;
+}
+
+.airc-section-heading p {
+    color: var(--airc-text-muted);
+    max-width: 650px;
+}
+
+
+/* 11. Dashboard */
+
+.airc-dashboard {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+.airc-dashboard-panel {
+    background: var(--airc-surface);
+    border: 1px solid var(--airc-border);
+    border-radius: var(--airc-radius);
+    padding: 24px;
+    box-shadow: var(--airc-shadow);
+}
+
+.airc-stat-card {
+    padding: 22px;
+    background: var(--airc-surface);
+    border: 1px solid var(--airc-border);
+    border-radius: var(--airc-radius);
+}
+
+
+/* 12. Alerts and messages */
+
+.airc-alert {
+    padding: 14px 18px;
+    border-radius: var(--airc-radius-small);
+    margin: 12px 0;
+    font-size: 0.9rem;
+}
+
+.airc-alert-success {
+    background: #EAF7EF;
+    color: #17643D;
+    border: 1px solid #C6E8D1;
+}
+
+.airc-alert-error {
+    background: #FFF0EF;
+    color: #A1261D;
+    border: 1px solid #F4CECB;
+}
+
+.airc-alert-info {
+    background: #EFF5FC;
+    color: #2457A7;
+    border: 1px solid #D4E4F8;
+}
+
+
+/* 13. Footer */
+
+footer {
+    color: var(--airc-text-muted);
+}
+
+.airc-footer {
+    background: #251B1E;
+    color: #FFFFFF;
+    padding: 48px 24px;
+}
+
+.airc-footer a {
+    color: #E8DADD;
+}
+
+.airc-footer a:hover {
+    color: #FFFFFF;
+}
+
+
+/* 14. Utility classes */
+
+.airc-container {
+    width: min(1180px, calc(100% - 40px));
+    margin: 0 auto;
+}
+
+.airc-text-primary {
+    color: var(--airc-primary);
+}
+
+.airc-bg-primary {
+    background: var(--airc-primary);
+}
+
+.airc-bg-light {
+    background: var(--airc-background);
+}
+
+.airc-border {
+    border: 1px solid var(--airc-border);
+}
+
+.airc-shadow {
+    box-shadow: var(--airc-shadow);
+}
+
+
+/* 15. Responsive design */
+
+@media (max-width: 768px) {
+    .navbar {
+        min-height: 64px;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .airc-dashboard {
+        padding: 28px 16px;
+    }
+
+    .airc-section {
+        padding-top: 44px;
+        padding-bottom: 44px;
+    }
+
+    .table th,
+    .table td {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 1.9rem;
+    }
+
+    h2 {
+        font-size: 1.45rem;
+    }
+
+    .airc-container {
+        width: calc(100% - 28px);
+    }
+
+    .btn {
+        min-height: 42px;
+    }
+}

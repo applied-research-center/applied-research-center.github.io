@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applicant Dashboard | AIRC</title>
+    <meta name="description" content="Manage your AIRC applicant profile and track your research applications.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4/dist/full.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+
+<body class="min-h-screen bg-white">
+
+    <!-- Portal header -->
+    <header class="airc-bg-primary text-white">
+        <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
+            <a href="./index.html" class="flex min-w-0 items-center gap-4 text-white hover:!text-white">
+                <img src="./assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto shrink-0">
+                <span class="min-w-0">
+                    <span class="block text-lg font-bold leading-tight text-white sm:text-xl">Applied Intelligence
+                        Research Center</span>
+                    <span class="mt-1 block text-sm text-white/75">Applicant Portal</span>
+                </span>
+            </a>
+            <button id="logoutButton" type="button"
+                class="btn border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">
+                Sign Out
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Dashboard introduction -->
+        <section class="airc-bg-light py-10 md:py-14">
+            <div class="airc-container">
+                <div class="mb-7">
+                    <p class="airc-text-primary mb-3 text-sm font-bold uppercase tracking-widest">Applicant Portal</p>
+                    <h1 class="text-3xl font-bold text-gray-900 md:text-4xl">Applicant Dashboard</h1>
+                    <p class="mt-3 max-w-3xl leading-relaxed text-gray-600">
+                        View current research opportunities and keep track of your applications to AIRC.
+                    </p>
+                </div>
+
+                <div class="airc-card flex flex-col gap-2 p-6 sm:flex-row sm:items-center sm:justify-between md:p-7">
+                    <div>
+                        <p class="text-sm text-gray-500">Signed in as</p>
+                        <h2 id="applicantName" class="mt-1 text-xl font-bold text-gray-900">Loading...</h2>
+                        <p id="applicantEmail" class="mt-1 text-sm text-gray-500"></p>
+                    </div>
+                    <a href="./join.html" class="airc-text-primary font-semibold hover:underline">
+                        Recruitment information <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+                <p id="dashboardMessage" class="mt-5 hidden rounded-lg border p-4 text-sm" role="status"
+                    aria-live="polite"></p>
+            </div>
+        </section>
+
+        <!-- Open positions -->
+        <section class="bg-white py-12 md:py-16">
+            <div class="airc-container">
+                <div class="mb-7">
+                    <p class="airc-text-primary mb-2 text-sm font-bold uppercase tracking-widest">Explore AIRC</p>
+                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Open Research Opportunities</h2>
+                    <p class="mt-2 text-gray-600">Explore positions currently accepting applications.</p>
+                </div>
+
+                <div id="positionsContainer" class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <p class="text-gray-500">Loading opportunities...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Applicant applications -->
+        <section class="airc-bg-light py-12 md:py-16">
+            <div class="airc-container">
+                <div class="mb-7">
+                    <p class="airc-text-primary mb-2 text-sm font-bold uppercase tracking-widest">Your activity</p>
+                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">My Applications</h2>
+                    <p class="mt-2 text-gray-600">Review the submission date and current status of your applications.
+                    </p>
+                </div>
+
+                <div class="airc-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra">
+                            <thead>
+                                <tr>
+                                    <th>Application ID</th>
+                                    <th>Position ID</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsContainer">
+                                <tr>
+                                    <td colspan="4" class="text-gray-500">Loading applications...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Contact -->
+    <section class="airc-bg-primary py-10 text-white">
+        <div class="airc-container">
+            <div class="flex flex-col items-center justify-between gap-6 md:flex-row">
+                <div class="flex items-center gap-4">
+                    <img src="./assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Contact AIRC</h2>
+                        <p class="mt-1 text-sm text-white/85">Applied Intelligence Research Center</p>
+                        <p class="text-sm text-white/70">Independent Research Center</p>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center gap-3 sm:flex-row">
+                    <a href="mailto:applied.irc@gmail.com"
+                        class="rounded-lg border border-white/40 px-4 py-2.5 text-white hover:bg-white/10 hover:!text-white">applied.irc@gmail.com</a>
+                    <button id="copyEmailButton" type="button"
+                        class="btn border-white bg-white text-[#5C1524] hover:bg-gray-100">Copy Email</button>
+                </div>
+            </div>
+            <p id="copyMessage" class="mt-3 hidden text-sm text-white" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <footer class="airc-footer">
+        <div class="airc-container">
+            <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+                <p class="text-sm text-gray-300">© <span id="currentYear"></span> Applied Intelligence Research Center
+                </p>
+                <a href="./index.html" class="text-sm text-gray-300 hover:text-white">Back to AIRC Website</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./assets/js/main.js"></script>
+
+    <script type="module">
+        import { supabase } from "./assets/js/config.js";
+
+        const applicantName = document.getElementById("applicantName");
+        const applicantEmail = document.getElementById("applicantEmail");
+        const positionsContainer = document.getElementById("positionsContainer");
+        const applicationsContainer = document.getElementById("applicationsContainer");
+        const dashboardMessage = document.getElementById("dashboardMessage");
+        const logoutButton = document.getElementById("logoutButton");
+
+        function createTextElement(tag, text, className = "") {
+            const element = document.createElement(tag);
+            element.textContent = text ?? "";
+            element.className = className;
+            return element;
+        }
+
+        function showDashboardMessage(text, type = "error") {
+            dashboardMessage.textContent = text;
+            dashboardMessage.className = "mt-5 rounded-lg border p-4 text-sm";
+            dashboardMessage.classList.add(
+                ...(type === "success"
+                    ? ["border-green-200", "bg-green-50", "text-green-700"]
+                    : ["border-red-200", "bg-red-50", "text-red-700"])
+            );
+        }
+
+        function formatDate(value) {
+            if (!value) return "—";
+            const date = new Date(value);
+            return Number.isNaN(date.getTime())
+                ? "—"
+                : date.toLocaleDateString(undefined, {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric"
+                });
+        }
+
+        function statusClass(status) {
+            const normalized = String(status || "").toLowerCase();
+            if (["accepted", "approved", "selected"].includes(normalized)) {
+                return "badge badge-success badge-outline";
+            }
+            if (["rejected", "withdrawn"].includes(normalized)) {
+                return "badge badge-error badge-outline";
+            }
+            if (["under_review", "reviewing", "shortlisted"].includes(normalized)) {
+                return "badge badge-info badge-outline";
+            }
+            return "badge badge-ghost";
+        }
+
+        async function initializeDashboard() {
+            const { data: authData, error: authError } = await supabase.auth.getUser();
+
+            if (authError || !authData.user) {
+                window.location.replace("./login.html");
+                return;
+            }
+
+            const user = authData.user;
+
+            const { data: profile, error: profileError } = await supabase
+                .from("profiles")
+                .select("full_name, email, role")
+                .eq("id", user.id)
+                .single();
+
+            if (profileError || !profile) {
+                showDashboardMessage("We could not load your applicant profile. Please sign out and sign in again. If the problem continues, contact AIRC.");
+                return;
+            }
+
+            if (profile.role === "founder" || profile.role === "recruitment_admin") {
+                window.location.replace("./admin/index.html");
+                return;
+            }
+
+            if (profile.role !== "applicant") {
+                await supabase.auth.signOut();
+                window.location.replace("./login.html");
+                return;
+            }
+
+            applicantName.textContent = profile.full_name || "AIRC Applicant";
+            applicantEmail.textContent = profile.email || user.email || "";
+
+            await Promise.all([
+                loadPositions(),
+                loadApplications(user.id)
+            ]);
+        }
+
+        async function loadPositions() {
+            const { data, error } = await supabase
+                .from("recruitment_positions")
+                .select("id, title, research_area, summary, study_level, work_mode, deadline")
+                .eq("status", "open")
+                .order("created_at", { ascending: false });
+
+            positionsContainer.replaceChildren();
+
+            if (error) {
+                positionsContainer.append(createTextElement(
+                    "p",
+                    "Could not load opportunities. Please refresh the page or contact AIRC.",
+                    "text-red-600"
+                ));
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                positionsContainer.append(createTextElement(
+                    "p",
+                    "There are currently no open research opportunities.",
+                    "text-gray-500"
+                ));
+                return;
+            }
+
+            data.forEach(position => {
+                const card = document.createElement("article");
+                card.className = "airc-card flex flex-col p-6 md:p-7";
+
+                card.append(createTextElement(
+                    "h3",
+                    position.title || "Research Opportunity",
+                    "text-xl font-bold text-gray-900"
+                ));
+
+                if (position.research_area) {
+                    card.append(createTextElement(
+                        "p",
+                        position.research_area,
+                        "mt-2 text-sm font-medium text-[#5C1524]"
+                    ));
+                }
+
+                if (position.summary) {
+                    card.append(createTextElement(
+                        "p",
+                        position.summary,
+                        "mt-4 flex-1 leading-relaxed text-gray-600"
+                    ));
+                }
+
+                const details = document.createElement("div");
+                details.className = "mt-5 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-500";
+
+                if (position.study_level) {
+                    details.append(createTextElement("p", `Study level: ${position.study_level}`));
+                }
+                if (position.work_mode) {
+                    details.append(createTextElement("p", `Work mode: ${position.work_mode}`));
+                }
+                if (position.deadline) {
+                    details.append(createTextElement("p", `Deadline: ${formatDate(position.deadline)}`));
+                }
+
+                if (details.childElementCount) card.append(details);
+
+                const informationLink = document.createElement("a");
+                informationLink.href = "./join.html";
+                informationLink.textContent = "View recruitment information";
+                informationLink.className = "airc-text-primary mt-6 inline-flex font-semibold hover:underline";
+                card.append(informationLink);
+
+                positionsContainer.append(card);
+            });
+        }
+
+        async function loadApplications(userId) {
+            const { data, error } = await supabase
+                .from("applications")
+                .select("id, position_id, created_at, status")
+                .eq("applicant_id", userId)
+                .order("created_at", { ascending: false });
+
+            applicationsContainer.replaceChildren();
+
+            if (error) {
+                const row = document.createElement("tr");
+                const cell = createTextElement(
+                    "td",
+                    "Could not load your applications. Please refresh the page or contact AIRC.",
+                    "text-red-600"
+                );
+                cell.colSpan = 4;
+                row.append(cell);
+                applicationsContainer.append(row);
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                const row = document.createElement("tr");
+                const cell = createTextElement(
+                    "td",
+                    "You have not submitted any applications yet.",
+                    "text-gray-500"
+                );
+                cell.colSpan = 4;
+                row.append(cell);
+                applicationsContainer.append(row);
+                return;
+            }
+
+            data.forEach(application => {
+                const row = document.createElement("tr");
+                row.append(
+                    createTextElement("td", application.id),
+                    createTextElement("td", application.position_id),
+                    createTextElement("td", formatDate(application.created_at))
+                );
+
+                const statusCell = document.createElement("td");
+                const statusBadge = createTextElement(
+                    "span",
+                    String(application.status || "Submitted").replaceAll("_", " "),
+                    statusClass(application.status)
+                );
+                statusCell.append(statusBadge);
+                row.append(statusCell);
+                applicationsContainer.append(row);
+            });
+        }
+
+        logoutButton.addEventListener("click", async () => {
+            logoutButton.disabled = true;
+            logoutButton.textContent = "Signing out...";
+
+            const { error } = await supabase.auth.signOut();
+
+            if (error) {
+                showDashboardMessage("Could not sign out. Please try again.");
+                logoutButton.disabled = false;
+                logoutButton.textContent = "Sign Out";
+                return;
+            }
+
+            window.location.replace("./login.html");
+        });
+
+        initializeDashboard().catch(() => {
+            showDashboardMessage("Something went wrong while loading your dashboard. Please refresh the page.");
+        });
+    </script>
+</body>
+
+</html>

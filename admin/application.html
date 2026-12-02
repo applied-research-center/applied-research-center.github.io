@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Applications | AIRC</title>
+    <meta name="description" content="Review and manage AIRC research position applications.">
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="min-h-screen bg-white">
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
+            <a href="./index.html" class="flex min-w-0 items-center gap-4 text-white hover:!text-white">
+                <img src="../assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto shrink-0">
+                <span class="min-w-0">
+                    <span class="block text-lg font-bold leading-tight sm:text-xl">Applied Intelligence Research
+                        Center</span>
+                    <span class="mt-1 block text-sm text-white/75">Recruitment Administration</span>
+                </span>
+            </a>
+            <div class="flex items-center gap-3">
+                <a href="./index.html"
+                    class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white sm:inline-flex">Dashboard</a>
+                <button id="logoutButton" type="button"
+                    class="btn border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">Sign
+                    Out</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="airc-bg-light py-10 md:py-14">
+            <div class="airc-container">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="airc-text-primary mb-3 text-sm font-bold uppercase tracking-widest">Recruitment
+                            Administration</p>
+                        <h1 class="text-3xl font-bold text-gray-900 md:text-4xl">Review Applications</h1>
+                        <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">View applicant information, review
+                            submitted CVs, and manage application progress.</p>
+                    </div>
+                    <p class="text-sm text-gray-500">Signed in as <span id="adminName"
+                            class="font-semibold text-gray-900">Loading...</span></p>
+                </div>
+                <div id="pageMessage" class="mt-6 hidden rounded-lg border p-4 text-sm" role="status"
+                    aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section class="bg-white py-10 md:py-14">
+            <div class="airc-container">
+                <div class="mb-6 grid gap-4 md:grid-cols-[1fr_220px_auto]">
+                    <input id="searchInput" type="search" placeholder="Search applicant, email, or position..."
+                        class="input input-bordered w-full bg-white">
+                    <select id="statusFilter" class="select select-bordered w-full bg-white">
+                        <option value="">All statuses</option>
+                        <option value="submitted">Submitted</option>
+                        <option value="screening">Screening</option>
+                        <option value="assessment">Assessment</option>
+                        <option value="interview">Interview</option>
+                        <option value="waitlisted">Waitlisted</option>
+                        <option value="accepted">Accepted</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="withdrawn">Withdrawn</option>
+                    </select>
+                    <button id="refreshButton" type="button"
+                        class="btn airc-bg-primary border-0 text-white hover:opacity-90">Refresh</button>
+                </div>
+
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <p id="resultCount" class="text-sm text-gray-500">Loading applications...</p>
+                    <a href="./index.html" class="airc-text-primary text-sm font-semibold hover:underline">Back to
+                        dashboard →</a>
+                </div>
+
+                <div class="airc-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra">
+                            <thead>
+                                <tr>
+                                    <th>Applicant</th>
+                                    <th>Position</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsTable">
+                                <tr>
+                                    <td colspan="5" class="py-8 text-center text-gray-500">Loading applications...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="detailSection" class="airc-bg-light hidden py-10 md:py-14">
+            <div class="airc-container">
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">Application details</p>
+                        <h2 id="detailHeading" class="mt-2 text-2xl font-bold text-gray-900">Applicant</h2>
+                    </div>
+                    <button id="closeDetailsButton" type="button"
+                        class="btn btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">Close
+                        details</button>
+                </div>
+
+                <div class="grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">
+                    <div class="space-y-6">
+                        <article class="airc-card p-6 md:p-8">
+                            <h3 class="text-lg font-bold text-gray-900">Personal and academic information</h3>
+                            <dl id="personalDetails" class="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2"></dl>
+                        </article>
+
+                        <article class="airc-card p-6 md:p-8">
+                            <h3 class="text-lg font-bold text-gray-900">Technical background</h3>
+                            <dl id="technicalDetails" class="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2"></dl>
+                            <div class="mt-6 border-t border-gray-100 pt-5">
+                                <h4 class="font-semibold text-gray-900">Previous experience</h4>
+                                <p id="experienceText"
+                                    class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-600">—</p>
+                            </div>
+                        </article>
+
+                        <article class="airc-card p-6 md:p-8">
+                            <h3 class="text-lg font-bold text-gray-900">Motivation</h3>
+                            <p id="motivationText"
+                                class="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-gray-600">—</p>
+                        </article>
+
+                        <article class="airc-card p-6 md:p-8">
+                            <h3 class="text-lg font-bold text-gray-900">Online profiles and CV</h3>
+                            <div id="profileLinks" class="mt-4 flex flex-wrap gap-3"></div>
+                            <div class="mt-5 border-t border-gray-100 pt-5">
+                                <p id="cvName" class="text-sm text-gray-600">CV not available</p>
+                                <a id="cvLink" href="#" target="_blank" rel="noopener noreferrer"
+                                    class="btn btn-sm mt-3 hidden airc-bg-primary border-0 text-white hover:opacity-90">Open
+                                    CV</a>
+                            </div>
+                        </article>
+                    </div>
+
+                    <aside class="space-y-6">
+                        <article class="airc-card p-6">
+                            <h3 class="text-lg font-bold text-gray-900">Recruitment status</h3>
+                            <p class="mt-2 text-sm text-gray-600">Update the applicant's current stage. Status changes
+                                are recorded in the application history.</p>
+                            <label for="statusSelect"
+                                class="mb-2 mt-5 block text-sm font-semibold text-gray-700">Application status</label>
+                            <select id="statusSelect" class="select select-bordered w-full bg-white">
+                                <option value="submitted">Submitted</option>
+                                <option value="screening">Screening</option>
+                                <option value="assessment">Assessment</option>
+                                <option value="interview">Interview</option>
+                                <option value="waitlisted">Waitlisted</option>
+                                <option value="accepted">Accepted</option>
+                                <option value="rejected">Rejected</option>
+                                <option value="withdrawn">Withdrawn</option>
+                            </select>
+                            <button id="saveStatusButton" type="button"
+                                class="btn mt-4 w-full airc-bg-primary border-0 text-white hover:opacity-90">Save
+                                Status</button>
+                            <p id="statusUpdatedAt" class="mt-3 text-xs text-gray-500"></p>
+                        </article>
+
+                        <article class="airc-card p-6">
+                            <h3 class="text-lg font-bold text-gray-900">Availability</h3>
+                            <dl id="availabilityDetails" class="mt-4 grid gap-4"></dl>
+                        </article>
+
+                        <article class="airc-card p-6">
+                            <h3 class="text-lg font-bold text-gray-900">Application record</h3>
+                            <p class="mt-3 text-xs text-gray-500">Application ID</p>
+                            <p id="applicationId" class="mt-1 break-all font-mono text-xs text-gray-700"></p>
+                            <p class="mt-4 text-xs text-gray-500">Submitted</p>
+                            <p id="applicationCreatedAt" class="mt-1 text-sm text-gray-700"></p>
+                            <p class="mt-4 text-xs text-gray-500">Privacy consent</p>
+                            <p id="privacyConsent" class="mt-1 text-sm text-gray-700"></p>
+                        </article>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <section class="airc-bg-primary py-10 text-white">
+        <div class="airc-container flex flex-col items-center justify-between gap-6 md:flex-row">
+            <div class="flex items-center gap-4">
+                <img src="../assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Contact AIRC</h2>
+                    <p class="mt-1 text-sm text-white/85">Applied Intelligence Research Center</p>
+                    <p class="text-sm text-white/70">Independent Research Center</p>
+                </div>
+            </div>
+            <a href="mailto:applied.irc@gmail.com"
+                class="rounded-lg border border-white/40 px-4 py-2.5 text-white hover:bg-white/10 hover:!text-white">applied.irc@gmail.com</a>
+        </div>
+    </section>
+
+    <footer class="airc-footer">
+        <div
+            class="airc-container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+            <p class="text-sm text-gray-300">© <span id="currentYear"></span> Applied Intelligence Research Center</p>
+            <a href="../index.html" class="text-sm text-gray-300 hover:text-white">Back to AIRC Website</a>
+        </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+    <script type="module">
+        import { supabase } from "../assets/js/config.js";
+
+        const BUCKET_NAME = "applicant-documents";
+        const SIGNED_URL_SECONDS = 300;
+        const FINAL_STATUSES = new Set(["accepted", "rejected", "withdrawn"]);
+        const APPLICATION_FIELDS = [
+            "id", "applicant_id", "position_id", "full_name", "email", "phone",
+            "university", "department", "degree_level", "study_year", "cgpa",
+            "programming_languages", "frameworks", "research_interests",
+            "previous_experience", "motivation", "weekly_hours", "work_preference",
+            "github_url", "linkedin_url", "portfolio_url", "google_scholar_url",
+            "document_path", "document_name", "status", "privacy_consent",
+            "created_at", "updated_at"
+        ].join(",");
+
+        const pageMessage = document.getElementById("pageMessage");
+        const applicationsTable = document.getElementById("applicationsTable");
+        const searchInput = document.getElementById("searchInput");
+        const statusFilter = document.getElementById("statusFilter");
+        const detailSection = document.getElementById("detailSection");
+        const statusSelect = document.getElementById("statusSelect");
+        const saveStatusButton = document.getElementById("saveStatusButton");
+
+        let allApplications = [];
+        let selectedApplication = null;
+        let currentAdmin = null;
+
+        function showMessage(message, type = "error") {
+            pageMessage.textContent = message;
+            pageMessage.className = "mt-6 rounded-lg border p-4 text-sm";
+            pageMessage.classList.add(...(type === "success"
+                ? ["border-green-200", "bg-green-50", "text-green-800"]
+                : ["border-red-200", "bg-red-50", "text-red-700"]));
+            pageMessage.classList.remove("hidden");
+        }
+
+        function clearMessage() {
+            pageMessage.classList.add("hidden");
+        }
+
+        function formatDate(value, includeTime = false) {
+            if (!value) return "—";
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return "—";
+            return date.toLocaleString(undefined, includeTime
+                ? { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }
+                : { year: "numeric", month: "short", day: "numeric" });
+        }
+
+        function createElement(tag, className, text) {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (text !== undefined && text !== null) element.textContent = String(text);
+            return element;
+        }
+
+        function statusBadge(status) {
+            const normalized = String(status || "submitted").toLowerCase();
+            const classes = {
+                accepted: "badge badge-success badge-outline",
+                rejected: "badge badge-error badge-outline",
+                withdrawn: "badge badge-ghost",
+                interview: "badge badge-info badge-outline",
+                assessment: "badge badge-info badge-outline",
+                screening: "badge badge-warning badge-outline",
+                waitlisted: "badge badge-warning badge-outline"
+            };
+            const badge = createElement("span", classes[normalized] || "badge badge-ghost",
+                normalized.replaceAll("_", " "));
+            return badge;
+        }
+
+        function renderEmpty(message) {
+            const row = document.createElement("tr");
+            const cell = createElement("td", "py-8 text-center text-gray-500", message);
+            cell.colSpan = 5;
+            row.append(cell);
+            applicationsTable.replaceChildren(row);
+            document.getElementById("resultCount").textContent = "0 applications";
+        }
+
+        function renderApplications() {
+            const query = searchInput.value.trim().toLowerCase();
+            const selectedStatus = statusFilter.value;
+
+            const filtered = allApplications.filter(application => {
+                const matchesStatus = !selectedStatus || application.status === selectedStatus;
+                const searchable = [
+                    application.full_name, application.email, application.phone,
+                    application.position_title, application.university, application.department
+                ].filter(Boolean).join(" ").toLowerCase();
+                return matchesStatus && searchable.includes(query);
+            });
+
+            document.getElementById("resultCount").textContent =
+                `${filtered.length} ${filtered.length === 1 ? "application" : "applications"}`;
+
+            if (!filtered.length) {
+                renderEmpty(allApplications.length
+                    ? "No applications match the selected filters."
+                    : "No applications have been submitted yet.");
+                return;
+            }
+
+            const rows = filtered.map(application => {
+                const row = document.createElement("tr");
+
+                const applicantCell = document.createElement("td");
+                applicantCell.append(
+                    createElement("p", "font-semibold text-gray-900", application.full_name || "Applicant"),
+                    createElement("p", "mt-1 text-xs text-gray-500", application.email || "Email unavailable")
+                );
+
+                const positionCell = createElement("td", "whitespace-normal", application.position_title || "Position unavailable");
+                const dateCell = createElement("td", "whitespace-nowrap", formatDate(application.created_at));
+                const statusCell = document.createElement("td");
+                statusCell.append(statusBadge(application.status));
+
+                const actionCell = createElement("td", "text-right");
+                const viewButton = createElement("button",
+                    "btn btn-sm border-[#5C1524] bg-white text-[#5C1524] hover:bg-[#F5EAED]",
+                    "Review");
+                viewButton.type = "button";
+                viewButton.addEventListener("click", () => openApplication(application.id));
+                actionCell.append(viewButton);
+
+                row.append(applicantCell, positionCell, dateCell, statusCell, actionCell);
+                return row;
+            });
+
+            applicationsTable.replaceChildren(...rows);
+        }
+
+        async function loadApplications() {
+            clearMessage();
+            document.getElementById("resultCount").textContent = "Loading applications...";
+            const { data, error } = await supabase
+                .from("applications")
+                .select(APPLICATION_FIELDS)
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                renderEmpty("Applications could not be loaded.");
+                throw new Error(`Could not load applications: ${error.message}`);
+            }
+
+            const applications = data || [];
+            const applicantIds = [...new Set(applications.map(item => item.applicant_id).filter(Boolean))];
+            const positionIds = [...new Set(applications.map(item => item.position_id).filter(Boolean))];
+
+            const [profilesResult, positionsResult] = await Promise.all([
+                applicantIds.length
+                    ? supabase.from("profiles").select("id, full_name, email").in("id", applicantIds)
+                    : Promise.resolve({ data: [], error: null }),
+                positionIds.length
+                    ? supabase.from("recruitment_positions").select("id, title").in("id", positionIds)
+                    : Promise.resolve({ data: [], error: null })
+            ]);
+
+            if (profilesResult.error) throw new Error(`Could not load applicant profiles: ${profilesResult.error.message}`);
+            if (positionsResult.error) throw new Error(`Could not load position titles: ${positionsResult.error.message}`);
+
+            const profiles = new Map((profilesResult.data || []).map(item => [item.id, item]));
+            const positions = new Map((positionsResult.data || []).map(item => [item.id, item]));
+
+            allApplications = applications.map(application => {
+                const profile = profiles.get(application.applicant_id);
+                const position = positions.get(application.position_id);
+                return {
+                    ...application,
+                    full_name: application.full_name || profile?.full_name || "Applicant",
+                    email: application.email || profile?.email || "Email unavailable",
+                    position_title: position?.title || "Position unavailable"
+                };
+            });
+
+            renderApplications();
+        }
+
+        function appendDetail(dl, label, value, link = false) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "min-w-0";
+            wrapper.append(createElement("dt", "text-xs font-semibold uppercase tracking-wide text-gray-500", label));
+
+            if (link && value) {
+                const anchor = createElement("a", "mt-1 block break-all text-sm font-medium text-[#5C1524] hover:underline", value);
+                anchor.href = value;
+                anchor.target = "_blank";
+                anchor.rel = "noopener noreferrer";
+                wrapper.append(anchor);
+            } else {
+                wrapper.append(createElement("dd", "mt-1 break-words text-sm text-gray-800", value || "—"));
+            }
+            dl.append(wrapper);
+        }
+
+        function displayArray(value) {
+            return Array.isArray(value) && value.length ? value.join(", ") : "—";
+        }
+
+        function clearLinks() {
+            document.getElementById("profileLinks").replaceChildren();
+        }
+
+        function addProfileLink(label, url) {
+            if (!url) return;
+            try {
+                const parsed = new URL(url);
+                if (!["http:", "https:"].includes(parsed.protocol)) return;
+                const anchor = createElement("a",
+                    "btn btn-sm btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]",
+                    label);
+                anchor.href = parsed.toString();
+                anchor.target = "_blank";
+                anchor.rel = "noopener noreferrer";
+                document.getElementById("profileLinks").append(anchor);
+            } catch {
+                // Ignore malformed optional profile URLs.
+            }
+        }
+
+        async function openApplication(applicationId) {
+            clearMessage();
+            const application = allApplications.find(item => item.id === applicationId);
+            if (!application) return;
+            selectedApplication = application;
+
+            document.getElementById("detailHeading").textContent = application.full_name || "Applicant";
+            document.getElementById("personalDetails").replaceChildren();
+            [
+                ["Email", application.email],
+                ["Phone", application.phone],
+                ["University / Institution", application.university],
+                ["Department / Program", application.department],
+                ["Degree level", application.degree_level],
+                ["Study year", application.study_year],
+                ["CGPA / GPA", application.cgpa],
+                ["Position", application.position_title]
+            ].forEach(([label, value]) => appendDetail(document.getElementById("personalDetails"), label, value));
+
+            document.getElementById("technicalDetails").replaceChildren();
+            [
+                ["Programming languages", displayArray(application.programming_languages)],
+                ["Frameworks and tools", displayArray(application.frameworks)],
+                ["Research interests", displayArray(application.research_interests)]
+            ].forEach(([label, value]) => appendDetail(document.getElementById("technicalDetails"), label, value));
+
+            document.getElementById("experienceText").textContent = application.previous_experience || "Not provided.";
+            document.getElementById("motivationText").textContent = application.motivation || "Not provided.";
+
+            clearLinks();
+            addProfileLink("GitHub", application.github_url);
+            addProfileLink("LinkedIn", application.linkedin_url);
+            addProfileLink("Portfolio", application.portfolio_url);
+            addProfileLink("Google Scholar", application.google_scholar_url);
+            if (!document.getElementById("profileLinks").childElementCount) {
+                document.getElementById("profileLinks").append(createElement("p", "text-sm text-gray-500", "No profile links provided."));
+            }
+
+            const cvName = document.getElementById("cvName");
+            const cvLink = document.getElementById("cvLink");
+            cvLink.classList.add("hidden");
+            cvLink.removeAttribute("href");
+            if (application.document_path) {
+                cvName.textContent = application.document_name || "Applicant CV";
+                cvName.textContent += " · Generating secure link...";
+                const { data, error } = await supabase.storage
+                    .from(BUCKET_NAME)
+                    .createSignedUrl(application.document_path, SIGNED_URL_SECONDS);
+                if (error || !data?.signedUrl) {
+                    cvName.textContent = `${application.document_name || "CV"} · Could not generate a secure link. Check Storage policies.`;
+                } else {
+                    cvName.textContent = application.document_name || "Applicant CV";
+                    cvLink.href = data.signedUrl;
+                    cvLink.classList.remove("hidden");
+                }
+            } else {
+                cvName.textContent = "No CV document is attached to this application.";
+            }
+
+            statusSelect.value = application.status || "submitted";
+            document.getElementById("statusUpdatedAt").textContent =
+                `Last updated: ${formatDate(application.updated_at, true)}`;
+            document.getElementById("applicationId").textContent = application.id;
+            document.getElementById("applicationCreatedAt").textContent = formatDate(application.created_at, true);
+            document.getElementById("privacyConsent").textContent = application.privacy_consent ? "Provided" : "Not recorded";
+
+            const availability = document.getElementById("availabilityDetails");
+            availability.replaceChildren();
+            appendDetail(availability, "Weekly commitment", application.weekly_hours ? `${application.weekly_hours} hours` : "—");
+            appendDetail(availability, "Work preference", application.work_preference);
+            detailSection.classList.remove("hidden");
+            detailSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        async function saveStatus() {
+            if (!selectedApplication) return;
+            const newStatus = statusSelect.value;
+            if (!["submitted", "screening", "assessment", "interview", "waitlisted", "accepted", "rejected", "withdrawn"].includes(newStatus)) {
+                showMessage("Please select a valid application status.");
+                return;
+            }
+            if (newStatus === selectedApplication.status) {
+                showMessage("The selected status is already assigned to this application.", "success");
+                return;
+            }
+
+            saveStatusButton.disabled = true;
+            saveStatusButton.textContent = "Saving...";
+            clearMessage();
+
+            const { data, error } = await supabase
+                .from("applications")
+                .update({ status: newStatus, updated_at: new Date().toISOString() })
+                .eq("id", selectedApplication.id)
+                .select("id, status, updated_at")
+                .single();
+
+            saveStatusButton.disabled = false;
+            saveStatusButton.textContent = "Save Status";
+
+            if (error) {
+                showMessage(`Could not update application status: ${error.message}`);
+                statusSelect.value = selectedApplication.status;
+                return;
+            }
+
+            selectedApplication.status = data.status;
+            selectedApplication.updated_at = data.updated_at;
+            const index = allApplications.findIndex(item => item.id === data.id);
+            if (index !== -1) {
+                allApplications[index].status = data.status;
+                allApplications[index].updated_at = data.updated_at;
+            }
+            renderApplications();
+            document.getElementById("statusUpdatedAt").textContent = `Last updated: ${formatDate(data.updated_at, true)}`;
+            showMessage("Application status updated successfully.", "success");
+        }
+
+        async function initializePage() {
+            const { data: authData, error: authError } = await supabase.auth.getUser();
+            if (authError || !authData.user) {
+                window.location.replace("../login.html");
+                return;
+            }
+
+            const { data: profile, error: profileError } = await supabase
+                .from("profiles")
+                .select("full_name, email, role")
+                .eq("id", authData.user.id)
+                .single();
+
+            if (profileError || !profile) {
+                showMessage("We could not verify your admin profile. Please sign in again or contact AIRC.");
+                return;
+            }
+
+            if (!["founder", "recruitment_admin"].includes(profile.role)) {
+                if (profile.role === "applicant") {
+                    window.location.replace("../applicant-dashboard.html");
+                } else {
+                    await supabase.auth.signOut();
+                    window.location.replace("../login.html");
+                }
+                return;
+            }
+
+            currentAdmin = authData.user;
+            document.getElementById("adminName").textContent =
+                profile.full_name || profile.email || authData.user.email || "Administrator";
+
+            await loadApplications();
+        }
+
+        searchInput.addEventListener("input", renderApplications);
+        statusFilter.addEventListener("change", renderApplications);
+        document.getElementById("refreshButton").addEventListener("click", async () => {
+            const button = document.getElementById("refreshButton");
+            button.disabled = true;
+            button.textContent = "Refreshing...";
+            try {
+                await loadApplications();
+                showMessage("Application list refreshed.", "success");
+            } catch (error) {
+                showMessage(error.message || "Could not refresh applications.");
+            } finally {
+                button.disabled = false;
+                button.textContent = "Refresh";
+            }
+        });
+
+        saveStatusButton.addEventListener("click", saveStatus);
+        document.getElementById("closeDetailsButton").addEventListener("click", () => {
+            detailSection.classList.add("hidden");
+            selectedApplication = null;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        document.getElementById("logoutButton").addEventListener("click", async () => {
+            const button = document.getElementById("logoutButton");
+            button.disabled = true;
+            button.textContent = "Signing out...";
+            const { error } = await supabase.auth.signOut();
+            if (error) {
+                button.disabled = false;
+                button.textContent = "Sign Out";
+                showMessage("Could not sign out. Please try again.");
+                return;
+            }
+            window.location.replace("../login.html");
+        });
+
+        initializePage().catch(error => {
+            showMessage(error.message || "Something went wrong while loading applications.");
+        });
+    </script>
+</body>
+
+</html>
