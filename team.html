@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>AIRC</title>
+
+    <!-- Tailwind + DaisyUI CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Primary favicon -->
+    <link rel="icon" type="image/png" sizes="48x48" href="logo.png">
+</head>
+
+<body class="scroll-smooth overflow-x-hidden">
+    <nav class="text-white shadow-sm" style="background-color: #5C1524;">
+        <div class="max-w-7xl mx-auto px-0 py-0">
+
+            <!-- MOBILE NAV -->
+            <div class="lg:hidden py-2">
+                <details class="w-full">
+                    <!-- Top bar: hamburger + title -->
+                    <summary class="flex items-center gap-3 cursor-pointer list-none">
+                        <span class="btn btn-ghost btn-square min-h-0 h-9 w-9">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </span>
+                        <span class="font-semibold text-lg">AIRC</span>
+                    </summary>
+
+                    <!-- Mobile menu items -->
+                    <ul class="mt-3 menu bg-rose-900 text-white w-full p-4 space-y-2">
+
+                        <li><a href="./index.html">Home</a></li>
+
+                        <!-- Research -->
+                        <li>
+                            <details>
+                                <summary>Research</summary>
+                                <ul class="mt-2 bg-rose-800 rounded-lg p-3 space-y-1 text-sm">
+                                    <li><a href="research.html"
+                                            class="block px-2 py-1 rounded-lg hover:bg-rose-700">Artificial
+                                            Intelligence</a></li>
+                                    <li><a href="./research2.html"
+                                            class="block px-2 py-1 rounded-lg hover:bg-rose-700">Computer Vision</a>
+                                    </li>
+                                </ul>
+                            </details>
+                        </li>
+
+                        <li><a href="team.html">Team</a></li>
+
+                        <!-- Publication -->
+                        <li>
+                            <details>
+                                <summary>Publication</summary>
+                                <ul class="mt-2 bg-rose-800 rounded-lg p-3 space-y-1 text-sm">
+                                    <li><a href="./journal.html"
+                                            class="block px-2 py-1 rounded-lg hover:bg-rose-700">Journal</a></li>
+                                    <li><a href="./conference.html"
+                                            class="block px-2 py-1 rounded-lg hover:bg-rose-700">Conference</a></li>
+                                </ul>
+                            </details>
+                        </li>
+
+                        <li><a href="./news.html">News</a></li>
+                        <li><a href="./class.html">Class</a></li>
+                        <li><a href="./photos.html">Photos</a></li>
+                    </ul>
+                </details>
+            </div>
+
+            <!-- DESKTOP NAV -->
+            <div class="navbar hidden lg:flex w-full p-0">
+                <div class="navbar-start">
+                    <a href="./index.html" class="btn btn-ghost text-lg  pl-0">Applied Intelligence
+                        Research Center</a>
+                </div>
+                <!--CENTER-->
+                <div class="navbar-center flex justify-end w-full mr-6">
+                    <ul class="menu menu-horizontal px-1 mr-8">
+                        <li>
+                            <a href="./index.html">Home</a>
+                        </li>
+                        <li><a href="./team.html">Team</a></li>
+                        <li>
+                            <details>
+                                <summary>Research</summary>
+                                <ul class="p-2 bg-rose-600 text-white rounded-box">
+                                    <li><a href="research.html">Artificial Intelligence</a></li>
+                                    <li><a href="./research2.html">Computer Vision</a></li>
+                                </ul>
+                            </details>
+                        </li>
+                        <li>
+                            <details>
+                                <summary>Publication</summary>
+                                <ul class="p-2 bg-rose-600 text-white rounded-box">
+                                    <li><a href="./journal.html">Journal</a></li>
+                                    <li><a href="./conference.html">Conference</a></li>
+                                </ul>
+                            </details>
+                        </li>
+
+                        <li><a href="./news.html">News</a></li>
+                    <!--<li><a href="./photos.html">Photos</a></li>-->
+                    </ul>
+                    <img src="logo.png" alt="Logo" class="w-auto h-12 ml-4 mr-28">
+
+
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="bg-white py-4 px-6 md:px-12 lg:px-24">
+        <div class="max-w-5xl mx-auto space-y-6">
+
+            <div>
+                <h1 class="text-4xl text-center font-bold text-gray-900 mb-12">Founders</h1>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-0">
+
+                    <!-- Founders -->
+                    <div class="flex flex-col items-center">
+                        <img src="https://res.cloudinary.com/a3xhs0jd/image/upload/f_auto,q_auto,w_400/v1788415214/badhon.jpg"
+                            alt="Nazmul Huda Badhon" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-900">Nazmul Huda Badhon
+                        </h3>
+                        <p class="text-gray-500 mt-0">Email: nazmul.badhon.research@gmail.com</p>
+                        <p class="text-gray-500 mt-0">Website: <a href="https://nazmulhudabadhon.github.io"
+                                target="_blank" class="text-blue-600 hover:underline">nazmulhudabadhon.github.io</a></p>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <img src="https://preanto.github.io/image/preanto.jpg" alt="Sabit Ahamed Preanto"
+                            class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-900">Sabit Ahamed Preanto
+                        </h3>
+                        <p class="text-gray-500 mt-0">Email: preanto15-5059@diu.edu.bd</p>
+                        <p class="text-gray-500 mt-0">Website: <a href="https://preanto.github.io" target="_blank"
+                                class="text-blue-600 hover:underline">preanto.github.io</a></p>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <img src="https://farrdinnowshad.github.io/Farrdin.Nowshad.github.io/assets/img/profile/profile-square-1.jpg"
+                            alt="Farrdin Nowshad" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-900">Farrdin Nowshad
+                        </h3>
+                        <p class="text-gray-500 mt-0">Email: fnowshad566@gmail.com</p>
+                        <p class="text-gray-500 mt-0">Website: <a
+                                href="https://farrdinnowshad.github.io/Farrdin.Nowshad.github.io/" target="_blank"
+                                class="text-blue-600 hover:underline">farrdinnowshad.github.io</a></p>
+                    </div>
+
+                    <!--<div class="flex flex-col items-center">
+                        <img src="./sehoon.jpg" alt="Prof. JiHyun Lee" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-900">Prof. JiHyun Lee</h3>
+                        <p class="text-gray-500 mt-1">Co-Investigator / Professor</p>
+                        <p class="text-gray-500 mt-1">Email: <a href="mailto:jihyun.lee@pusan.ac.kr" class="text-blue-600 hover:underline">jihyun.lee@pusan.ac.kr</a></p>
+                    </div>-->
+                    <!-- Add more professors as needed -->
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <section class="bg-white py-16 px-6 md:px-12 lg:px-24">
+        <div class="max-w-5xl mx-auto">
+
+            <!-- Page Heading -->
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold text-gray-900">Advising Panel</h1>
+            </div>
+
+            <!-- Team Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-10 lg:gap-6">
+
+                <!-- Member Card Example -->
+                <div class="flex flex-col items-center">
+                    <img src="https://media.licdn.com/dms/image/v2/D4E03AQEQGcXTnLURJw/profile-displayphoto-scale_200_200/B4EaG38ednIEAc-/0/1794087448859?e=2147483647&v=beta&t=dv34q9vOJE4ex04sG9yWr-3aDgopMNBz1-CcQKBTCUo"
+                        alt="" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-900">Imrus Salehin</h3>
+                    <p class="text-gray-500 text-center mt-1">PhD Student, North Carolina Agricultural & Technical
+                        University, USA</p>
+                    <p class="mt-0 text-blue-600 hover:underline"> <a
+                            href="https://scholar.google.com/citations?user=bAEVkPUAAAAJ&hl=en" target="_blank" a>Google
+                            Scholar</a></p>
+
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <img src="https://media.licdn.com/dms/image/v2/D5603AQFZ7VkSeuEIqQ/profile-displayphoto-scale_200_200/B56Z1HXj_3GwAY-/0/1775018868021?e=2147483647&v=beta&t=HNM89LsLMyuz62FlTWAETY84f1xGq0DHqrpWCyZMqR0"
+                        alt="" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-900">Mehedi Hasan</h3>
+                    <p class="text-gray-500 text-center mt-1">Erusmus Mundus Scholar, MSc, Aalto University, Finland</p>
+                    <p class="mt-0 text-blue-600 hover:underline"> <a
+                            href="https://scholar.google.com/citations?user=zukG_OMAAAAJ&hl=en" target="_blank" a>Google
+                            Scholar</a></p>
+                </div>
+
+            </div>
+
+            <!-- Page Heading -->
+            <div class="text-center mb-12 mt-16">
+                <h1 class="text-xl font-bold text-gray-900">Student Researchers</h1>
+                <p class="text-gray-600 mt-4">Graduate Students and Lab Members of AIRC</p>
+            </div>
+
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-6">
+
+                <div class="flex flex-col items-center">
+                    <img src="./sehoon.jpg" alt="" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-900">D</h3>
+                    <p class="text-gray-500 mt-1">Graduate Student</p>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <img src="./sehoon.jpg" alt="" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-900">E</h3>
+                    <p class="text-gray-500 mt-1">Graduate Student</p>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <img src="./sehoon.jpg" alt="" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-900">F</h3>
+                    <p class="text-gray-500 mt-1">Graduate Student</p>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <img src="./sehoon.jpg" alt="" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-900">G</h3>
+                    <p class="text-gray-500 mt-1">Graduate Student</p>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <img src="./sehoon.jpg" alt="" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-900">H</h3>
+                    <p class="text-gray-500 mt-1">Graduate Student</p>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <img src="./sehoon.jpg" alt="" class="w-32 h-32 rounded-full object-cover mb-4 shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-900">I</h3>
+                    <p class="text-gray-500 mt-1">Graduate Student</p>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <section class="bg-rose-600 py-10">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+
+            <!-- Left: Logo + Contact Info -->
+            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                <img src="logo.png" alt="NCAT Logo" class="w-auto h-12">
+                <div class="text-white text-center sm:text-left">
+                    <h2 class="text-xl font-bold">Contact</h2>
+                    <p class="text-base font-normal">Applied Intelligence Research Center</p>
+                </div>
+            </div>
+
+            <!-- Right: Email input and button -->
+            <div class="relative flex w-full md:w-auto max-w-md">
+                <input type="email" value="applied.irc@gmail.com" readonly
+                    class="flex-grow px-4 py-2 rounded-l-lg bg-rose-700 placeholder-white text-white focus:outline-none focus:ring-2 focus:ring-white">
+                <button
+                    onclick="navigator.clipboard.writeText('applied.irc@gmail.com').then(() => { const msg = document.getElementById('copy-message'); msg.textContent = 'Email copied!'; msg.classList.remove('hidden'); setTimeout(() => msg.classList.add('hidden'), 2000); })"
+                    class="px-6 py-2 bg-white text-rose-600 font-semibold rounded-r-lg hover:bg-gray-100 transition whitespace-nowrap">
+                    Email
+                </button>
+
+                <span id="copy-message"
+                    class="hidden absolute top-full right-0 mt-2 text-sm text-white whitespace-nowrap">
+                    Email copied!
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="footer sm:footer-horizontal bg-neutral text-neutral-content p-2">
+        <nav class="w-full justify-center text-center flex">
+            <h6 class="font-sans">
+                Copyright 2027. All rights reserved Applied Intelligence Research Center
+            </h6>
+        </nav>
+    </footer>
+</body>
+
+</html>

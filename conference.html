@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>AIRC</title>
+
+    <!-- Tailwind + DaisyUI CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Primary favicon -->
+    <link rel="icon" type="image/png" sizes="48x48" href="logo.png">
+</head>
+
+<body class="scroll-smooth overflow-x-hidden">
+    <nav class="text-white shadow-sm" style="background-color: #5C1524;">
+        <div class="max-w-7xl mx-auto px-0">
+
+            <!-- MOBILE NAV -->
+            <div class="lg:hidden py-2">
+                <details class="w-full">
+                    <!-- Top bar: hamburger + title -->
+                    <summary class="flex items-center gap-3 cursor-pointer list-none">
+                        <span class="btn btn-ghost btn-square min-h-0 h-9 w-9">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </span>
+                        <span class="font-semibold text-lg">AIRC</span>
+                    </summary>
+
+                    <!-- Mobile menu items -->
+                    <ul class="mt-3 menu bg-rose-900 text-white w-full p-4 space-y-2">
+
+                        <li><a href="./index.html">Home</a></li>
+
+                        <!-- Research -->
+                        <li>
+                            <details>
+                                <summary>Research</summary>
+                                <ul class="mt-2 bg-rose-800 rounded-lg p-3 space-y-1 text-sm">
+                                    <li><a href="research.html"
+                                            class="block px-2 py-1 rounded-lg hover:bg-rose-700">Artificial
+                                            Intelligence</a></li>
+                                    <li><a href="./research2.html"
+                                            class="block px-2 py-1 rounded-lg hover:bg-rose-700">Computer Vision</a>
+                                    </li>
+                                </ul>
+                            </details>
+                        </li>
+
+                        <li><a href="team.html">Team</a></li>
+
+                        <!-- Publication -->
+                        <li>
+                            <details>
+                                <summary>Publication</summary>
+                                <ul class="mt-2 bg-rose-800 rounded-lg p-3 space-y-1 text-sm">
+                                    <li><a href="./journal.html"
+                                            class="block px-2 py-1 rounded-lg hover:bg-rose-700">Journal</a></li>
+                                    <li><a href="./conference.html"
+                                            class="block px-2 py-1 rounded-lg hover:bg-rose-700">Conference</a></li>
+                                </ul>
+                            </details>
+                        </li>
+
+                        <li><a href="./news.html">News</a></li>
+                        <li><a href="./class.html">Class</a></li>
+                        <li><a href="./photos.html">Photos</a></li>
+                    </ul>
+                </details>
+            </div>
+
+            <!-- DESKTOP NAV -->
+            <div class="navbar hidden lg:flex w-full p-0">
+                <div class="navbar-start">
+                    <a href="./index.html" class="btn btn-ghost text-lg  pl-0">Applied Intelligence
+                        Research Center</a>
+                </div>
+                <!--CENTER-->
+                <div class="navbar-center flex justify-end w-full mr-6">
+                    <ul class="menu menu-horizontal px-1 mr-8">
+                        <li>
+                            <a href="./index.html">Home</a>
+                        </li>
+                        <li><a href="./team.html">Team</a></li>
+                        <li>
+                            <details>
+                                <summary>Research</summary>
+                                <ul class="p-2 bg-rose-600 text-white rounded-box">
+                                    <li><a href="research.html">Artificial Intelligence</a></li>
+                                    <li><a href="./research2.html">Computer Vision</a></li>
+                                </ul>
+                            </details>
+                        </li>
+                        <li>
+                            <details>
+                                <summary>Publication</summary>
+                                <ul class="p-2 bg-rose-600 text-white rounded-box">
+                                    <li><a href="./journal.html">Journal</a></li>
+                                    <li><a href="./conference.html">Conference</a></li>
+                                </ul>
+                            </details>
+                        </li>
+
+                        <li><a href="./news.html">News</a></li>
+                        <!-- <li><a href="./photos.html">Photos</a></li> -->
+                    </ul>
+                    <img src="logo.png" alt="Logo" class="w-auto h-12 ml-4 mr-28">
+
+
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="bg-white py-16 px-6 md:px-12 lg:px-24">
+        <h1 class="text-4xl mb-10 font-bold text-center">Conference</h1>
+        <div class="max-w-5xl mx-auto space-y-16">
+
+            <!-- Under Review Section -->
+            <div>
+                <h2 class="text-2xl font-bold text-red-600 mb-8 flex items-center space-x-3">
+                    <span class="w-3 h-3 bg-red-600 rounded-full"></span>
+                    <span>Under Review</span>
+                </h2>
+
+                <ul class="space-y-8">
+                    <li>
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            "Learned Image Compression and Restoration for Digital Pathology"
+                        </h3>
+                        <p class="text-gray-700 mt-1">
+                            SeonYeong Lee, EonSeung Seong, DongEon Lee, SiYeoul Lee, Yubin Cho, Chunsu Park, Seonho Kim,
+                            MinKyung Seo, YoungSin Ko, MinWoo Kim* (†Co-first Author)
+                        </p>
+                        <p class="text-gray-500 mt-1">Under review, 2025</p>
+                    </li>
+
+                    <li>
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            "Discovery of Peripheral Airway Beyond Incomplete CT Annotations for Navigational
+                            Bronchoscopy"
+                        </h3>
+                        <p class="text-gray-700 mt-1">
+                            SiYeoul Lee, MinKyung Seo†, Jiye Kim, Hyeyun Lee, EonSeung Seong, DongEon Lee, DoHyung Kim,
+                            YeonJoo Jeong, HeeYun Seol, MinWoo Kim* (†Co-first Author)
+                        </p>
+                        <p class="text-gray-500 mt-1">Under review, 2025</p>
+                    </li>
+
+                    <li>
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            "Deep learning-based real-time guidance for endotracheal intubation"
+                        </h3>
+                        <p class="text-gray-700 mt-1">
+                            Jiye Kim, EonSeung Seong, Ashok Kambaluru, MinWoo Kim, Dong-Kyu Lee, Tae Kyun Kim*
+                        </p>
+                        <p class="text-gray-500 mt-1">Under review, 2025</p>
+                    </li>
+
+                    <!-- Add remaining Under Review items similarly -->
+                </ul>
+            </div>
+
+            <!-- Peer-reviewed Journal Papers Section -->
+            <div>
+                <h2 class="text-2xl font-bold text-red-600 mb-8 flex items-center space-x-3">
+                    <span class="w-3 h-3 bg-red-600 rounded-full"></span>
+                    <span>Peer-reviewed Journal Papers</span>
+                </h2>
+
+                <ul class="space-y-8">
+                    <li>
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            "Deep Learning-Based Segmentation in Musculoskeletal Imaging: A Review of Research Trends"
+                        </h3>
+                        <p class="text-gray-700 mt-1">
+                            Chunsu Park†, Hyeyun Lee, MinWoo Kim, Chankue Park* (†Co-first Author)
+                        </p>
+                        <p class="text-gray-500 mt-1">
+                            Journal of the Korean Society of Radiology, 2025.09
+                        </p>
+                    </li>
+
+                    <li>
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            "Enhancing Free-hand 3D Photoacoustic and Ultrasound Reconstruction using Deep Learning"
+                        </h3>
+                        <p class="text-gray-700 mt-1">
+                            SiYeoul Lee, SeonHo Kim, MinKyung Seo, SeongKyu Park, Salehin Imrus, Kambaluru Ashok,
+                            DongEon Lee, Chunsu Park, SeonYeong Lee, Jiye Kim, Jae-Heung Yoo, MinWoo Kim
+                        </p>
+                        <p class="text-gray-500 mt-1">
+                            IEEE Transactions on Medical Imaging, 2025.06
+                        </p>
+                    </li>
+
+                    <li>
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            "W-DRAG: A joint framework of WGAN with data random augmentation optimized for generative
+                            networks for bone marrow edema detection in dual energy CT"
+                        </h3>
+                        <p class="text-gray-700 mt-1">
+                            Chunsu Park, Jeong-Woon Kang, Dong-Eon Lee, Wookon Son, Sang-Min Lee, Chankue Park, MinWoo
+                            Kim
+                        </p>
+                        <p class="text-gray-500 mt-1">
+                            Computerized Medical Imaging and Graphics, 2024.07
+                        </p>
+                    </li>
+
+                    <!-- Add remaining journal items similarly -->
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="bg-rose-600 py-10">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+
+            <!-- Left: Logo + Contact Info -->
+            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                <img src="logo.png" alt="NCAT Logo" class="w-auto h-12">
+                <div class="text-white text-center sm:text-left">
+                    <h2 class="text-xl font-bold">Contact</h2>
+                    <p class="text-base font-normal">Applied Intelligence Research Center</p>
+                </div>
+            </div>
+
+            <!-- Right: Email input and button -->
+            <div class="relative flex w-full md:w-auto max-w-md">
+                <input type="email" value="applied.irc@gmail.com" readonly
+                    class="flex-grow px-4 py-2 rounded-l-lg bg-rose-700 placeholder-white text-white focus:outline-none focus:ring-2 focus:ring-white">
+                <button
+                    onclick="navigator.clipboard.writeText('applied.irc@gmail.com').then(() => { const msg = document.getElementById('copy-message'); msg.textContent = 'Email copied!'; msg.classList.remove('hidden'); setTimeout(() => msg.classList.add('hidden'), 2000); })"
+                    class="px-6 py-2 bg-white text-rose-600 font-semibold rounded-r-lg hover:bg-gray-100 transition whitespace-nowrap">
+                    Email
+                </button>
+
+                <span id="copy-message"
+                    class="hidden absolute top-full right-0 mt-2 text-sm text-white whitespace-nowrap">
+                    Email copied!
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="footer sm:footer-horizontal bg-neutral text-neutral-content p-2">
+        <nav class="w-full justify-center text-center flex">
+            <h6 class="font-sans">
+                Copyright 2027. All rights reserved Applied Intelligence Research Center
+            </h6>
+        </nav>
+    </footer>
+</body>
+
+</html>
