@@ -91,7 +91,8 @@
                             <li><a href="./research2.html">Computer Vision</a></li>
                             <li><a href="./journal.html">Journals</a></li>
                             <li><a href="./conference.html">Conferences</a></li>
-                            <li class="mt-2"><a href="./join.html" data-auth-nav class="font-semibold">Join AIRC</a></li>
+                            <li class="mt-2"><a href="./join.html" data-auth-nav class="font-semibold">Join AIRC</a>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -121,52 +122,96 @@
             <div class="airc-container">
                 <div class="mx-auto grid max-w-5xl gap-7">
 
-                <article class="airc-card p-7 md:p-9">
-                    <div class="mb-4 flex items-center gap-3">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">01</span>
-                        <h2 class="text-xl font-bold md:text-2xl">Bronchial / Airway Segmentation</h2>
-                    </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">Minimally invasive procedures like thoracoscopy can be used for tissue biopsy, but these increase patient burden and may lead to poor outcomes. As an alternative, bronchoscopy can be used to non-invasively obtain tissue. To navigate to the target lesion, a guided map of the airway is needed.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">Traditional pixel-based airway segmentation methods have high false detection rates and cannot detect fine airways. Deep learning-based methods have been proposed but are limited in detecting fine airways, and labeled training data is often incomplete.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">To enhance model sensitivity, we propose the <strong>Encoder-Guided Attention U-Net</strong>. This model can detect deep and fine airways even with incomplete labels, achieving top performance in ATM’22 Challenge Long-term Validation Phase for Tree Detected Ratio (TDR) and Branch Detected Ratio (BDR).</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">This research is conducted in collaboration with the Department of Pulmonology at Pusan National University Hospital to guide peripheral lesions for successful early lung cancer biopsies.</p>
-                </article>
-                <article class="airc-card p-7 md:p-9">
-                    <div class="mb-4 flex items-center gap-3">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">02</span>
-                        <h2 class="text-xl font-bold md:text-2xl">Automatic Lung Cancer Detection from PET-CT Images Using Deep Learning</h2>
-                    </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">Lung cancer has high incidence and mortality, and early diagnosis is crucial. CT scans may not clearly show lesions, so PET-CT is used for comprehensive diagnosis.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">PET highlights areas of high metabolism, which may indicate tumors, but interpretation requires expert knowledge and is time-consuming. Human interpretation also varies between radiologists.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">To address this, we propose a deep learning model based on U-Net to automatically detect tumors from PET-CT images. This includes image registration, mask preprocessing, PET-CT matching, and post-processing for improved sensitivity.</p>
-                </article>
-                <article class="airc-card p-7 md:p-9">
-                    <div class="mb-4 flex items-center gap-3">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">03</span>
-                        <h2 class="text-xl font-bold md:text-2xl">Deep Learning-Based Pathology Image Compression</h2>
-                    </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">Pathology slides are increasingly digitized for easier management. High-resolution digital slides require large storage capacity, often in gigabytes per slide.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">Efficient compression is needed to reduce storage costs and speed up data transmission and access. This research applies deep learning techniques to compress pathology images while minimizing quality loss and creating standardized datasets for AI-based diagnosis and disease prediction.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">This project is supported by Seegene Medical Foundation.</p>
-                </article>
-                <article class="airc-card p-7 md:p-9">
-                    <div class="mb-4 flex items-center gap-3">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">04</span>
-                        <h2 class="text-xl font-bold md:text-2xl">Object Detection Algorithm for Vocal Cord Position Prediction</h2>
-                    </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">The vocal cords are often difficult to see directly due to surrounding structures. This study develops an algorithm to predict vocal cord positions to assist diagnosis even when not visually visible.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">The research is conducted in collaboration with Pusan National University Hospital and Dongguk University Ilsan Hospital.</p>
-                </article>
-                <article class="airc-card p-7 md:p-9">
-                    <div class="mb-4 flex items-center gap-3">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">05</span>
-                        <h2 class="text-xl font-bold md:text-2xl">Multimodal Health Data Analysis and Explainable AI for Complex Disease Prediction</h2>
-                    </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">Early detection of abdominal cancers is critical due to low survival rates. Current research focuses on individual diseases using single-modal data, limiting understanding of disease progression.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">This research integrates multimodal data, including health imaging (ultrasound, CT, MR) and PHR (blood tests, lifestyle information), to analyze relationships and progression paths of metabolic and abdominal diseases.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">Explainable AI and reinforcement learning optimization are applied to interpret disease risk and progression visually and quantitatively, enabling early intervention and customized AI solutions.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">This project is carried out by the consortium of PNU AI Convergence Center, Pusan National University Hospital, and Seegene Medical Foundation.</p>
-                </article>
+                    <article class="airc-card p-7 md:p-9">
+                        <div class="mb-4 flex items-center gap-3">
+                            <span
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">01</span>
+                            <h2 class="text-xl font-bold md:text-2xl">Bronchial / Airway Segmentation</h2>
+                        </div>
+                        <p class="mt-4 leading-relaxed text-gray-600">Minimally invasive procedures like thoracoscopy
+                            can be used for tissue biopsy, but these increase patient burden and may lead to poor
+                            outcomes. As an alternative, bronchoscopy can be used to non-invasively obtain tissue. To
+                            navigate to the target lesion, a guided map of the airway is needed.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">Traditional pixel-based airway segmentation
+                            methods have high false detection rates and cannot detect fine airways. Deep learning-based
+                            methods have been proposed but are limited in detecting fine airways, and labeled training
+                            data is often incomplete.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">To enhance model sensitivity, we propose the
+                            <strong>Encoder-Guided Attention U-Net</strong>. This model can detect deep and fine airways
+                            even with incomplete labels, achieving top performance in ATM’22 Challenge Long-term
+                            Validation Phase for Tree Detected Ratio (TDR) and Branch Detected Ratio (BDR).</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">This research is conducted in collaboration with
+                            the Department of Pulmonology at Pusan National University Hospital to guide peripheral
+                            lesions for successful early lung cancer biopsies.</p>
+                    </article>
+                    <article class="airc-card p-7 md:p-9">
+                        <div class="mb-4 flex items-center gap-3">
+                            <span
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">02</span>
+                            <h2 class="text-xl font-bold md:text-2xl">Automatic Lung Cancer Detection from PET-CT Images
+                                Using Deep Learning</h2>
+                        </div>
+                        <p class="mt-4 leading-relaxed text-gray-600">Lung cancer has high incidence and mortality, and
+                            early diagnosis is crucial. CT scans may not clearly show lesions, so PET-CT is used for
+                            comprehensive diagnosis.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">PET highlights areas of high metabolism, which may
+                            indicate tumors, but interpretation requires expert knowledge and is time-consuming. Human
+                            interpretation also varies between radiologists.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">To address this, we propose a deep learning model
+                            based on U-Net to automatically detect tumors from PET-CT images. This includes image
+                            registration, mask preprocessing, PET-CT matching, and post-processing for improved
+                            sensitivity.</p>
+                    </article>
+                    <article class="airc-card p-7 md:p-9">
+                        <div class="mb-4 flex items-center gap-3">
+                            <span
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">03</span>
+                            <h2 class="text-xl font-bold md:text-2xl">Deep Learning-Based Pathology Image Compression
+                            </h2>
+                        </div>
+                        <p class="mt-4 leading-relaxed text-gray-600">Pathology slides are increasingly digitized for
+                            easier management. High-resolution digital slides require large storage capacity, often in
+                            gigabytes per slide.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">Efficient compression is needed to reduce storage
+                            costs and speed up data transmission and access. This research applies deep learning
+                            techniques to compress pathology images while minimizing quality loss and creating
+                            standardized datasets for AI-based diagnosis and disease prediction.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">This project is supported by Seegene Medical
+                            Foundation.</p>
+                    </article>
+                    <article class="airc-card p-7 md:p-9">
+                        <div class="mb-4 flex items-center gap-3">
+                            <span
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">04</span>
+                            <h2 class="text-xl font-bold md:text-2xl">Object Detection Algorithm for Vocal Cord Position
+                                Prediction</h2>
+                        </div>
+                        <p class="mt-4 leading-relaxed text-gray-600">The vocal cords are often difficult to see
+                            directly due to surrounding structures. This study develops an algorithm to predict vocal
+                            cord positions to assist diagnosis even when not visually visible.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">The research is conducted in collaboration with
+                            Pusan National University Hospital and Dongguk University Ilsan Hospital.</p>
+                    </article>
+                    <article class="airc-card p-7 md:p-9">
+                        <div class="mb-4 flex items-center gap-3">
+                            <span
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">05</span>
+                            <h2 class="text-xl font-bold md:text-2xl">Multimodal Health Data Analysis and Explainable AI
+                                for Complex Disease Prediction</h2>
+                        </div>
+                        <p class="mt-4 leading-relaxed text-gray-600">Early detection of abdominal cancers is critical
+                            due to low survival rates. Current research focuses on individual diseases using
+                            single-modal data, limiting understanding of disease progression.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">This research integrates multimodal data,
+                            including health imaging (ultrasound, CT, MR) and PHR (blood tests, lifestyle information),
+                            to analyze relationships and progression paths of metabolic and abdominal diseases.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">Explainable AI and reinforcement learning
+                            optimization are applied to interpret disease risk and progression visually and
+                            quantitatively, enabling early intervention and customized AI solutions.</p>
+                        <p class="mt-4 leading-relaxed text-gray-600">This project is carried out by the consortium of
+                            PNU AI Convergence Center, Pusan National University Hospital, and Seegene Medical
+                            Foundation.</p>
+                    </article>
                 </div>
             </div>
         </section>
@@ -181,7 +226,8 @@
                     </p>
                     <ul class="mt-7 grid gap-3 sm:grid-cols-2">
                         <li class="airc-card p-5 text-gray-700">Deep learning-based selection of dermoscopy images</li>
-                        <li class="airc-card p-5 text-gray-700">Dual-energy CT for bone marrow edema detection and analysis</li>
+                        <li class="airc-card p-5 text-gray-700">Dual-energy CT for bone marrow edema detection and
+                            analysis</li>
                         <li class="airc-card p-5 text-gray-700">CT-based bone density prediction</li>
                         <li class="airc-card p-5 text-gray-700">Ureter tracking in non-contrast lumbar CT scans</li>
                     </ul>
@@ -232,6 +278,12 @@
                         An independent research center advancing artificial intelligence through scientific
                         exploration and collaborative research.
                     </p>
+
+                    <p class="mt-3 text-sm text-gray-300">
+                        <a href="./privacy-policy.html" class="text-sm text-[#5C1524] hover:underline">
+                            Privacy Policy
+                        </a>
+                    </p>
                 </div>
 
                 <div>
@@ -257,7 +309,9 @@
 
             <div class="mt-10 border-t border-white/15 pt-6 text-center">
                 <p class="text-sm text-gray-400">
-                    &copy; <span id="currentYear"></span> Applied Intelligence Research Center. All rights reserved. Developed by <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">Nazmul Huda Badhon</a>.
+                    &copy; <span id="currentYear"></span> Applied Intelligence Research Center. All rights reserved.
+                    Developed by <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">Nazmul
+                        Huda Badhon</a>.
                 </p>
             </div>
         </div>
@@ -267,4 +321,5 @@
 
 
 </body>
+
 </html>
