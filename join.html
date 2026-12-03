@@ -10,14 +10,29 @@
     <link rel="icon" type="image/png" href="./assets/images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
 
+
     <script type="module">
         import { supabase } from "./assets/js/config.js";
 
         const actions = document.getElementById("recruitmentActions");
 
-        async function updateRecruitmentActions() {
-            const { data: { session }, error } = await supabase.auth.getSession();
+        function showLogin() {
+            actions.innerHTML = `
+            <a href="./login.html"
+                class="btn airc-bg-primary border-0 text-white hover:opacity-90">
+                Applicant Login
+            </a>
+        `;
+        }
 
+        async function updateRecruitmentActions() {
+            // Default to Applicant Login
+            showLogin();
+
+            const { data: { session }, error } =
+                await supabase.auth.getSession();
+
+            // Logged out or unable to retrieve session
             if (error || !session) {
                 return;
             }
@@ -26,32 +41,23 @@
                 .from("profiles")
                 .select("role")
                 .eq("id", session.user.id)
-                .single();
+                .maybeSingle();
 
+            // If profile cannot be verified, keep Applicant Login visible
             if (profileError || !profile) {
-                actions.innerHTML = `
-                <p class="text-sm text-red-600">
-                    Unable to verify your portal account.
-                    Please sign in again.
-                </p>
-            `;
+                console.error("Profile verification failed:", profileError);
+                showLogin();
                 return;
             }
 
             if (profile.role === "applicant") {
                 actions.innerHTML = `
-                <a href="./application.html"
-                    class="btn airc-bg-primary border-0 text-white hover:opacity-90">
-                    Apply Now
-                </a>
-
                 <a href="./applicant-dashboard.html"
-                    class="btn btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">
+                    class="btn airc-bg-primary border-0 text-white hover:opacity-90">
                     Applicant Dashboard
                 </a>
             `;
-            }
-            else if (
+            } else if (
                 profile.role === "founder" ||
                 profile.role === "recruitment_admin"
             ) {
@@ -65,6 +71,10 @@
         }
 
         updateRecruitmentActions();
+
+        supabase.auth.onAuthStateChange(() => {
+            updateRecruitmentActions();
+        });
     </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -243,13 +253,7 @@
                             <p class="max-w-xl text-sm leading-relaxed text-gray-500">To apply, create an applicant
                                 account and submit your application through the AIRC portal.</p>
                             <div id="recruitmentActions" class="flex flex-wrap gap-3">
-                                <a href="./register.html"
-                                    class="btn airc-bg-primary border-0 text-white hover:opacity-90">
-                                    Apply Now
-                                </a>
-
-                                <a href="./login.html"
-                                    class="btn btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">
+                                <a href="./login.html" class="btn airc-bg-primary border-0 text-white hover:opacity-90">
                                     Applicant Login
                                 </a>
                             </div>

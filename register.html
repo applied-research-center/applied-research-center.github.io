@@ -63,7 +63,7 @@
                     Create Account
                 </button>
 
-                <p id="message" class="text-sm text-center mt-3"></p>
+                <p id="message" class="text-sm text-center mt-3" role="status" aria-live="polite"></p>
 
             </form>
 
@@ -93,17 +93,10 @@
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
 
-            const fullName =
-                document.getElementById("fullName").value.trim();
-
-            const email =
-                document.getElementById("email").value.trim();
-
-            const password =
-                document.getElementById("password").value;
-
-            const confirmPassword =
-                document.getElementById("confirmPassword").value;
+            const fullName = document.getElementById("fullName").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
 
             message.textContent = "";
             message.className = "text-sm text-center mt-3";
@@ -118,7 +111,7 @@
             button.textContent = "Creating account...";
 
             try {
-                const { data, error } = await supabase.auth.signUp({
+                const { error } = await supabase.auth.signUp({
                     email,
                     password,
                     options: {
@@ -136,16 +129,19 @@
                 if (error) throw error;
 
                 message.textContent =
-                    "Account created. Please check your email to verify your account.";
-
+                    "Account created successfully. Redirecting to sign in...";
                 message.classList.add("text-green-700");
-                form.reset();
+
+                button.textContent = "Account Created";
+
+                window.setTimeout(() => {
+                    window.location.replace("./login.html");
+                }, 2000);
 
             } catch (error) {
-                message.textContent = error.message;
+                message.textContent = error.message || "Could not create your account. Please try again.";
                 message.classList.add("text-red-600");
 
-            } finally {
                 button.disabled = false;
                 button.textContent = "Create Account";
             }

@@ -10,6 +10,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4/dist/full.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="icon" type="image/png" href="./assets/images/logo.png">
+
 </head>
 
 <body class="min-h-screen bg-white">
@@ -44,15 +46,35 @@
                     </p>
                 </div>
 
-                <div class="airc-card flex flex-col gap-2 p-6 sm:flex-row sm:items-center sm:justify-between md:p-7">
-                    <div>
-                        <p class="text-sm text-gray-500">Signed in as</p>
-                        <h2 id="applicantName" class="mt-1 text-xl font-bold text-gray-900">Loading...</h2>
-                        <p id="applicantEmail" class="mt-1 text-sm text-gray-500"></p>
+                <div class="airc-card flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between md:p-7">
+                    <div class="flex min-w-0 items-center gap-4">
+                        <div
+                            class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-gray-100">
+                            <img id="applicantAvatar" src="" alt="Your profile photo"
+                                class="hidden h-full w-full object-cover">
+                            <svg id="applicantAvatarPlaceholder" xmlns="http://www.w3.org/2000/svg"
+                                class="h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M15 7a3 3 0 11-6 0 3 3 0 016 0zM5.5 20a6.5 6.5 0 0113 0" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm text-gray-500">Signed in as</p>
+                            <h2 id="applicantName" class="mt-1 break-words text-xl font-bold text-gray-900">Loading...
+                            </h2>
+                            <p id="applicantEmail" class="mt-1 break-all text-sm text-gray-500"></p>
+                        </div>
                     </div>
-                    <a href="./join.html" class="airc-text-primary font-semibold hover:underline">
-                        Recruitment information <span aria-hidden="true">→</span>
-                    </a>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <a href="./applicant-profile.html"
+                            class="btn airc-bg-primary border-0 text-white hover:opacity-90">
+                            My Profile
+                        </a>
+                        <a href="./join.html" class="airc-text-primary font-semibold hover:underline">
+                            Recruitment information <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
                 </div>
 
                 <p id="dashboardMessage" class="mt-5 hidden rounded-lg border p-4 text-sm" role="status"
@@ -90,8 +112,8 @@
                         <table class="table table-zebra">
                             <thead>
                                 <tr>
-                                    <th>Application ID</th>
-                                    <th>Position ID</th>
+                                    <th>Application Reference</th>
+                                    <th>Position</th>
                                     <th>Submitted</th>
                                     <th>Status</th>
                                 </tr>
@@ -141,13 +163,15 @@
         </div>
     </footer>
 
-    <script src="./assets/js/main.js"></script>
+    <script type="module" src="./assets/js/main.js"></script>
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
 
         const applicantName = document.getElementById("applicantName");
         const applicantEmail = document.getElementById("applicantEmail");
+        const applicantAvatar = document.getElementById("applicantAvatar");
+        const applicantAvatarPlaceholder = document.getElementById("applicantAvatarPlaceholder");
         const positionsContainer = document.getElementById("positionsContainer");
         const applicationsContainer = document.getElementById("applicationsContainer");
         const dashboardMessage = document.getElementById("dashboardMessage");
@@ -190,10 +214,38 @@
             if (["rejected", "withdrawn"].includes(normalized)) {
                 return "badge badge-error badge-outline";
             }
-            if (["under_review", "reviewing", "shortlisted"].includes(normalized)) {
+            if (["under_review", "reviewing", "shortlisted", "interview"].includes(normalized)) {
                 return "badge badge-info badge-outline";
             }
             return "badge badge-ghost";
+        }
+
+        async function loadApplicantAvatar(avatarPath) {
+            applicantAvatar.classList.add("hidden");
+            applicantAvatarPlaceholder.classList.remove("hidden");
+
+            if (!avatarPath) return;
+
+            const { data, error } = await supabase.storage
+                .from("applicant-photos")
+                .createSignedUrl(avatarPath, 3600);
+
+            if (error || !data?.signedUrl) {
+                console.warn("Could not load applicant profile photo:", error);
+                return;
+            }
+
+            applicantAvatar.onload = () => {
+                applicantAvatar.classList.remove("hidden");
+                applicantAvatarPlaceholder.classList.add("hidden");
+            };
+
+            applicantAvatar.onerror = () => {
+                applicantAvatar.classList.add("hidden");
+                applicantAvatarPlaceholder.classList.remove("hidden");
+            };
+
+            applicantAvatar.src = data.signedUrl;
         }
 
         async function initializeDashboard() {
@@ -208,12 +260,14 @@
 
             const { data: profile, error: profileError } = await supabase
                 .from("profiles")
-                .select("full_name, email, role")
+                .select("full_name, email, role, avatar_path")
                 .eq("id", user.id)
                 .single();
 
             if (profileError || !profile) {
-                showDashboardMessage("We could not load your applicant profile. Please sign out and sign in again. If the problem continues, contact AIRC.");
+                showDashboardMessage(
+                    "We could not load your applicant profile. Please sign out and sign in again."
+                );
                 return;
             }
 
@@ -230,14 +284,16 @@
 
             applicantName.textContent = profile.full_name || "AIRC Applicant";
             applicantEmail.textContent = profile.email || user.email || "";
+            await loadApplicantAvatar(profile.avatar_path);
 
-            await Promise.all([
-                loadPositions(),
-                loadApplications(user.id)
-            ]);
+            // Load applications first to identify submitted positions.
+            const appliedPositionIds = await loadApplications(user.id);
+
+            // Then load open positions and their application buttons.
+            await loadPositions(appliedPositionIds);
         }
 
-        async function loadPositions() {
+        async function loadPositions(appliedPositionIds = new Set()) {
             const { data, error } = await supabase
                 .from("recruitment_positions")
                 .select("id, title, research_area, summary, study_level, work_mode, deadline")
@@ -296,35 +352,71 @@
                 if (position.study_level) {
                     details.append(createTextElement("p", `Study level: ${position.study_level}`));
                 }
+
                 if (position.work_mode) {
                     details.append(createTextElement("p", `Work mode: ${position.work_mode}`));
                 }
+
                 if (position.deadline) {
                     details.append(createTextElement("p", `Deadline: ${formatDate(position.deadline)}`));
                 }
 
-                if (details.childElementCount) card.append(details);
+                if (details.childElementCount) {
+                    card.append(details);
+                }
+
+                const actionContainer = document.createElement("div");
+                actionContainer.className = "mt-6 flex flex-wrap items-center gap-3";
+
+                if (appliedPositionIds.has(position.id)) {
+                    const submittedButton = createTextElement(
+                        "span",
+                        "Submitted",
+                        "btn btn-disabled border-0 bg-gray-200 text-gray-600"
+                    );
+                    actionContainer.append(submittedButton);
+                } else {
+                    const applyButton = document.createElement("a");
+                    applyButton.href =
+                        `./application.html?position_id=${encodeURIComponent(position.id)}`;
+                    applyButton.textContent = "Apply Now";
+                    applyButton.className =
+                        "btn airc-bg-primary border-0 text-white hover:opacity-90";
+                    actionContainer.append(applyButton);
+                }
 
                 const informationLink = document.createElement("a");
                 informationLink.href = "./join.html";
-                informationLink.textContent = "View recruitment information";
-                informationLink.className = "airc-text-primary mt-6 inline-flex font-semibold hover:underline";
-                card.append(informationLink);
+                informationLink.textContent = "Position information";
+                informationLink.className =
+                    "airc-text-primary font-semibold hover:underline";
 
+                actionContainer.append(informationLink);
+                card.append(actionContainer);
                 positionsContainer.append(card);
             });
         }
 
+
         async function loadApplications(userId) {
             const { data, error } = await supabase
                 .from("applications")
-                .select("id, position_id, created_at, status")
+                .select(`
+            id,
+            application_ref,
+            position_id,
+            created_at,
+            status,
+            recruitment_positions(title)
+        `)
                 .eq("applicant_id", userId)
                 .order("created_at", { ascending: false });
 
             applicationsContainer.replaceChildren();
 
             if (error) {
+                console.error("Could not load applications:", error);
+
                 const row = document.createElement("tr");
                 const cell = createTextElement(
                     "td",
@@ -334,7 +426,8 @@
                 cell.colSpan = 4;
                 row.append(cell);
                 applicationsContainer.append(row);
-                return;
+
+                return new Set();
             }
 
             if (!data || data.length === 0) {
@@ -347,28 +440,67 @@
                 cell.colSpan = 4;
                 row.append(cell);
                 applicationsContainer.append(row);
-                return;
+
+                return new Set();
             }
+
+            // Keep position UUIDs internally for application checks.
+            const appliedPositionIds = new Set(
+                data.map(application => application.position_id)
+            );
 
             data.forEach(application => {
                 const row = document.createElement("tr");
-                row.append(
-                    createTextElement("td", application.id),
-                    createTextElement("td", application.position_id),
-                    createTextElement("td", formatDate(application.created_at))
+
+                // Application reference
+                const referenceCell = createTextElement(
+                    "td",
+                    application.application_ref || "Pending reference",
+                    "font-semibold text-gray-900"
                 );
 
+                // Position title
+                const positionData = application.recruitment_positions;
+                const positionTitle = Array.isArray(positionData)
+                    ? positionData[0]?.title
+                    : positionData?.title;
+
+                const positionCell = createTextElement(
+                    "td",
+                    positionTitle || "Position details unavailable",
+                    "text-gray-700"
+                );
+
+                // Submission date
+                const dateCell = createTextElement(
+                    "td",
+                    formatDate(application.created_at)
+                );
+
+                // Application status
                 const statusCell = document.createElement("td");
+
                 const statusBadge = createTextElement(
                     "span",
-                    String(application.status || "Submitted").replaceAll("_", " "),
+                    String(application.status || "submitted").replaceAll("_", " "),
                     statusClass(application.status)
                 );
+
                 statusCell.append(statusBadge);
-                row.append(statusCell);
+
+                row.append(
+                    referenceCell,
+                    positionCell,
+                    dateCell,
+                    statusCell
+                );
+
                 applicationsContainer.append(row);
             });
+
+            return appliedPositionIds;
         }
+
 
         logoutButton.addEventListener("click", async () => {
             logoutButton.disabled = true;
@@ -386,7 +518,8 @@
             window.location.replace("./login.html");
         });
 
-        initializeDashboard().catch(() => {
+        initializeDashboard().catch((error) => {
+            console.error("Dashboard initialization error:", error);
             showDashboardMessage("Something went wrong while loading your dashboard. Please refresh the page.");
         });
     </script>
