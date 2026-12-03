@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Applications | AIRC</title>
+    <meta name="description" content="Review and manage AIRC research position applications.">
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .airc-primary {
+            background-color: #5C1524;
+        }
+
+        .airc-text {
+            color: #5C1524;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <header class="airc-primary text-white px-6 py-0">
+        <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
+            <a href="./index.html" class="flex min-w-0 items-center gap-4 text-white hover:!text-white">
+                <img src="../assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto shrink-0">
+                <span class="min-w-0">
+                    <span class="block text-lg font-bold leading-tight sm:text-xl">
+                        Applied Intelligence Research Center
+                    </span>
+                    <span class="mt-1 block text-sm text-white/75">
+                        Recruitment Administration
+                    </span>
+                </span>
+            </a>
+
+            <a href="./index.html" class="text-sm border border-white/40 rounded-lg px-4 py-2 hover:bg-white/10">
+                Admin Dashboard
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-5 md:p-8">
+
+        <div class="mb-7">
+            <h2 class="text-2xl font-bold text-gray-800">
+                Applicant Email Management
+            </h2>
+            <p class="text-gray-500 text-sm mt-1">
+                Filter applicants, select recipients, and send recruitment updates.
+            </p>
+        </div>
+
+        <!-- Statistics -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-7">
+
+            <div class="bg-white rounded-xl p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Total Applications</p>
+                <p id="totalCount" class="text-2xl font-bold mt-2">0</p>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Interview</p>
+                <p id="interviewCount" class="text-2xl font-bold mt-2">0</p>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Accepted</p>
+                <p id="acceptedCount" class="text-2xl font-bold mt-2">0</p>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 shadow-sm">
+                <p class="text-sm text-gray-500">Selected Recipients</p>
+                <p id="selectedCount" class="text-2xl font-bold mt-2">0</p>
+            </div>
+
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+            <!-- Applicant list -->
+            <section class="lg:col-span-3 bg-white rounded-xl shadow-sm p-5">
+
+                <div class="flex justify-between items-center mb-5 gap-3 flex-wrap">
+                    <h3 class="font-bold text-lg">Applicants</h3>
+
+                    <button id="refreshButton" class="text-sm border rounded-lg px-3 py-2 hover:bg-gray-50">
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-1">
+                            Filter by status
+                        </label>
+
+                        <select id="statusFilter" class="w-full border rounded-lg p-3 text-sm">
+                            <option value="all">All statuses</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="screening">Screening</option>
+                            <option value="assessment">Assessment</option>
+                            <option value="interview">Interview</option>
+                            <option value="waitlisted">Waitlisted</option>
+                            <option value="accepted">Accepted</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="withdrawn">Withdrawn</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-gray-500 block mb-1">
+                            Search applicants
+                        </label>
+
+                        <input id="searchInput" type="search" placeholder="Name or email..."
+                            class="w-full border rounded-lg p-3 text-sm">
+                    </div>
+
+                </div>
+
+                <div class="flex justify-between items-center mb-3 text-sm">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="selectAll">
+                        Select all visible
+                    </label>
+
+                    <span id="visibleCount" class="text-gray-500">
+                        0 applicants
+                    </span>
+                </div>
+
+                <div id="applicantList" class="border rounded-lg divide-y max-h-[550px] overflow-y-auto">
+
+                    <div class="p-8 text-center text-gray-400">
+                        Loading applicants...
+                    </div>
+
+                </div>
+
+                <div class="flex justify-between items-center mt-4 gap-3 flex-wrap">
+                    <span class="text-sm text-gray-500">
+                        Selected: <strong id="selectionLabel">0</strong>
+                    </span>
+
+                    <button id="clearSelection" class="text-sm text-red-700 hover:underline">
+                        Clear selection
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- Email composer -->
+            <section class="lg:col-span-2 bg-white rounded-xl shadow-sm p-5">
+
+                <h3 class="font-bold text-lg mb-1">Compose Email</h3>
+
+                <p class="text-sm text-gray-500 mb-5">
+                    Each recipient will receive an individual email.
+                </p>
+
+                <div class="mb-4">
+                    <label class="text-sm font-medium block mb-2">
+                        Email template
+                    </label>
+
+                    <select id="templateSelect" class="w-full border rounded-lg p-3 text-sm">
+
+                        <option value="interview">Interview Invitation</option>
+                        <option value="accepted">Acceptance Notification</option>
+                        <option value="waitlisted">Waitlist Notification</option>
+                        <option value="rejected">Application Update</option>
+                        <option value="custom">Custom Email</option>
+
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="text-sm font-medium block mb-2">
+                        Subject
+                    </label>
+
+                    <input id="emailSubject" type="text" class="w-full border rounded-lg p-3 text-sm"
+                        placeholder="Enter email subject">
+                </div>
+
+                <div class="mb-3">
+                    <label class="text-sm font-medium block mb-2">
+                        Message
+                    </label>
+
+                    <textarea id="emailMessage" rows="13" class="w-full border rounded-lg p-3 text-sm leading-relaxed"
+                        placeholder="Write your email message..."></textarea>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-3 text-xs text-gray-600 mb-4">
+                    <p class="font-semibold mb-2">Available placeholders</p>
+                    <p>{{full_name}}</p>
+                    <p>{{position_title}}</p>
+                    <p>{{status}}</p>
+                </div>
+
+                <div class="mb-4">
+                    <label class="flex items-start gap-2 text-sm">
+                        <input type="checkbox" id="confirmSending" class="mt-1">
+                        <span>
+                            I have reviewed the recipients and email content.
+                        </span>
+                    </label>
+                </div>
+
+                <button id="sendButton"
+                    class="w-full airc-primary text-white rounded-lg p-3 font-semibold hover:opacity-90 disabled:opacity-50"
+                    disabled>
+                    Send Emails
+                </button>
+
+                <div id="sendProgress" class="hidden mt-5">
+                    <div class="flex justify-between text-xs mb-2">
+                        <span id="progressText">Sending...</span>
+                        <span id="progressCount">0 / 0</span>
+                    </div>
+
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div id="progressBar" class="airc-primary h-2 rounded-full" style="width:0%">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sendResult" class="mt-4 text-sm"></div>
+
+            </section>
+
+        </div>
+
+        <!-- Email history -->
+        <section class="bg-white rounded-xl shadow-sm p-5 mt-7">
+
+            <div class="flex justify-between items-center mb-5">
+                <div>
+                    <h3 class="font-bold text-lg">Email History</h3>
+                    <p class="text-sm text-gray-500">
+                        Recently attempted recruitment emails.
+                    </p>
+                </div>
+
+                <button id="refreshHistory" class="text-sm border rounded-lg px-3 py-2 hover:bg-gray-50">
+                    Refresh
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-50 text-gray-500">
+                        <tr>
+                            <th class="p-3">Recipient</th>
+                            <th class="p-3">Subject</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="emailHistory">
+                        <tr>
+                            <td colspan="4" class="p-5 text-center text-gray-400">
+                                Loading email history...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <p class="text-center text-xs text-gray-400 mt-8">
+            Applied Intelligence Research Center | Recruitment Administration
+        </p>
+
+    </main>
+
+    <script type="module">
+        import { supabase } from "../assets/js/config.js";
+
+        const $ = (id) => document.getElementById(id);
+
+        let currentUser = null;
+        let applications = [];
+        let selectedIds = new Set();
+        let sending = false;
+
+        const statuses = [
+            "submitted",
+            "screening",
+            "assessment",
+            "interview",
+            "waitlisted",
+            "accepted",
+            "rejected",
+            "withdrawn"
+        ];
+
+        const templates = {
+            interview: {
+                subject: "AIRC Recruitment | Interview Invitation",
+                body: `Dear {{full_name}},
+
+Thank you for your interest in joining the Applied Intelligence Research Center.
+
+We are pleased to inform you that your application for the {{position_title}} position has been shortlisted for an interview.
+
+Your current application status is: {{status}}.
+
+Further details regarding the interview will be shared with you shortly.
+
+Best regards,
+Recruitment Team
+Applied Intelligence Research Center`
+            },
+
+            accepted: {
+                subject: "AIRC Recruitment | Application Accepted",
+                body: `Dear {{full_name}},
+
+We are pleased to inform you that your application for the {{position_title}} position at the Applied Intelligence Research Center has been accepted.
+
+Your current application status is: {{status}}.
+
+We appreciate your interest in AIRC and look forward to working with you.
+
+Further information about the next steps will be shared with you shortly.
+
+Best regards,
+Recruitment Team
+Applied Intelligence Research Center`
+            },
+
+            waitlisted: {
+                subject: "AIRC Recruitment | Application Update",
+                body: `Dear {{full_name}},
+
+Thank you for applying to the Applied Intelligence Research Center.
+
+After reviewing your application for the {{position_title}} position, we would like to inform you that your application has been placed on our waiting list.
+
+Your current application status is: {{status}}.
+
+We will contact you if there is an update regarding your application.
+
+Best regards,
+Recruitment Team
+Applied Intelligence Research Center`
+            },
+
+            rejected: {
+                subject: "AIRC Recruitment | Application Update",
+                body: `Dear {{full_name}},
+
+Thank you for your interest in joining the Applied Intelligence Research Center and for taking the time to submit your application for the {{position_title}} position.
+
+After careful consideration, we regret to inform you that we will not be moving forward with your application at this time.
+
+Your current application status is: {{status}}.
+
+We appreciate your interest and wish you success in your future academic and research activities.
+
+Best regards,
+Recruitment Team
+Applied Intelligence Research Center`
+            },
+
+            custom: {
+                subject: "",
+                body: ""
+            }
+        };
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+
+        function formatStatus(status) {
+            return String(status || "").replaceAll("_", " ");
+        }
+
+        function statusColor(status) {
+            const colors = {
+                submitted: "background:#e5e7eb;color:#374151",
+                screening: "background:#dbeafe;color:#1e40af",
+                assessment: "background:#ede9fe;color:#5b21b6",
+                interview: "background:#fef3c7;color:#92400e",
+                waitlisted: "background:#ffedd5;color:#9a3412",
+                accepted: "background:#dcfce7;color:#166534",
+                rejected: "background:#fee2e2;color:#991b1b",
+                withdrawn: "background:#f3f4f6;color:#4b5563"
+            };
+
+            return colors[status] || "background:#eee;color:#444";
+        }
+
+        function getVisibleApplications() {
+            const filter = $("statusFilter").value;
+            const search = $("searchInput").value.trim().toLowerCase();
+
+            return applications.filter(app => {
+                const matchesStatus =
+                    filter === "all" || app.status === filter;
+
+                const matchesSearch =
+                    !search ||
+                    (app.full_name || "").toLowerCase().includes(search) ||
+                    (app.email || "").toLowerCase().includes(search);
+
+                return matchesStatus && matchesSearch;
+            });
+        }
+
+        function updateStatistics() {
+            $("totalCount").textContent = applications.length;
+
+            $("interviewCount").textContent =
+                applications.filter(a => a.status === "interview").length;
+
+            $("acceptedCount").textContent =
+                applications.filter(a => a.status === "accepted").length;
+
+            $("selectedCount").textContent = selectedIds.size;
+            $("selectionLabel").textContent = selectedIds.size;
+        }
+
+        function renderApplicants() {
+            const visible = getVisibleApplications();
+
+            $("visibleCount").textContent =
+                `${visible.length} applicants`;
+
+            if (!visible.length) {
+                $("applicantList").innerHTML = `
+                    <div class="p-8 text-center text-gray-400">
+                        No applicants found.
+                    </div>
+                `;
+
+                $("selectAll").checked = false;
+                updateStatistics();
+                return;
+            }
+
+            $("applicantList").innerHTML = visible.map(app => {
+                const checked = selectedIds.has(app.id) ? "checked" : "";
+                const position =
+                    app.recruitment_positions?.title || "Position unavailable";
+
+                return `
+                    <label class="flex items-start gap-3 p-4 hover:bg-gray-50 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            class="applicant-checkbox mt-1"
+                            data-id="${escapeHTML(app.id)}"
+                            ${checked}
+                        >
+
+                        <div class="min-w-0 flex-1">
+                            <div class="flex justify-between gap-2 flex-wrap">
+                                <span class="font-semibold text-gray-800">
+                                    ${escapeHTML(app.full_name || "Applicant")}
+                                </span>
+
+                                <span class="status-badge"
+                                    style="${statusColor(app.status)}">
+                                    ${escapeHTML(formatStatus(app.status))}
+                                </span>
+                            </div>
+
+                            <p class="text-xs text-gray-500 mt-1 break-all">
+                                ${escapeHTML(app.email)}
+                            </p>
+
+                            <p class="text-xs text-gray-400 mt-1">
+                                ${escapeHTML(position)}
+                            </p>
+                        </div>
+                    </label>
+                `;
+            }).join("");
+
+            const allSelected = visible.length > 0 &&
+                visible.every(app => selectedIds.has(app.id));
+
+            $("selectAll").checked = allSelected;
+
+            updateStatistics();
+        }
+
+        async function loadApplications() {
+            $("applicantList").innerHTML = `
+                <div class="p-8 text-center text-gray-400">
+                    Loading applicants...
+                </div>
+            `;
+
+            const { data, error } = await supabase
+                .from("applications")
+                .select(`
+                    id,
+                    full_name,
+                    email,
+                    status,
+                    created_at,
+                    recruitment_positions(title)
+                `)
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                throw error;
+            }
+
+            applications = data || [];
+
+            // Remove selections for applications no longer available.
+            const availableIds = new Set(applications.map(app => app.id));
+
+            selectedIds = new Set(
+                [...selectedIds].filter(id => availableIds.has(id))
+            );
+
+            updateStatistics();
+            renderApplicants();
+        }
+
+        async function loadHistory() {
+            $("emailHistory").innerHTML = `
+                <tr>
+                    <td colspan="4" class="p-5 text-center text-gray-400">
+                        Loading...
+                    </td>
+                </tr>
+            `;
+
+            const { data, error } = await supabase
+                .from("application_emails")
+                .select(`
+                    id,
+                    recipient_email,
+                    subject,
+                    status,
+                    sent_at,
+                    created_at
+                `)
+                .order("created_at", { ascending: false })
+                .limit(50);
+
+            if (error) {
+                throw error;
+            }
+
+            if (!data?.length) {
+                $("emailHistory").innerHTML = `
+                    <tr>
+                        <td colspan="4" class="p-5 text-center text-gray-400">
+                            No email history yet.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            $("emailHistory").innerHTML = data.map(item => {
+                const date = item.sent_at || item.created_at;
+
+                return `
+                    <tr class="border-t">
+                        <td class="p-3 break-all">
+                            ${escapeHTML(item.recipient_email)}
+                        </td>
+
+                        <td class="p-3">
+                            ${escapeHTML(item.subject)}
+                        </td>
+
+                        <td class="p-3">
+                            <span class="status-badge"
+                                style="${item.status === "sent"
+                        ? "background:#dcfce7;color:#166534"
+                        : "background:#fee2e2;color:#991b1b"}">
+                                ${escapeHTML(item.status)}
+                            </span>
+                        </td>
+
+                        <td class="p-3 whitespace-nowrap text-gray-500">
+                            ${date ? new Date(date).toLocaleString() : "—"}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function applyTemplate() {
+            const template = templates[$("templateSelect").value];
+
+            $("emailSubject").value = template.subject;
+            $("emailMessage").value = template.body;
+        }
+
+        function personalize(text, app) {
+            const position =
+                app.recruitment_positions?.title || "the advertised position";
+
+            return text
+                .replaceAll("{{full_name}}", app.full_name || "Applicant")
+                .replaceAll("{{position_title}}", position)
+                .replaceAll("{{status}}", formatStatus(app.status));
+        }
+
+        function getSelectedApplications() {
+            return applications.filter(app => selectedIds.has(app.id));
+        }
+
+        function updateSendButton() {
+            const hasRecipients = selectedIds.size > 0;
+            const confirmed = $("confirmSending").checked;
+
+            $("sendButton").disabled =
+                !hasRecipients || !confirmed || sending;
+        }
+
+        async function sendEmails() {
+            const recipients = getSelectedApplications();
+            const subjectTemplate = $("emailSubject").value.trim();
+            const bodyTemplate = $("emailMessage").value.trim();
+
+            if (!recipients.length) {
+                alert("Please select at least one applicant.");
+                return;
+            }
+
+            if (!subjectTemplate || !bodyTemplate) {
+                alert("Please enter an email subject and message.");
+                return;
+            }
+
+            if (!confirm(
+                `You are about to send ${recipients.length} individual email(s). Continue?`
+            )) {
+                return;
+            }
+
+            sending = true;
+            updateSendButton();
+
+            $("sendProgress").classList.remove("hidden");
+            $("sendResult").innerHTML = "";
+
+            let successCount = 0;
+            let failedCount = 0;
+
+            $("progressBar").style.width = "0%";
+
+            for (let i = 0; i < recipients.length; i++) {
+                const app = recipients[i];
+
+                const subject = personalize(subjectTemplate, app);
+                const message = personalize(bodyTemplate, app);
+
+                $("progressText").textContent =
+                    `Processing ${app.full_name || app.email}...`;
+
+                $("progressCount").textContent =
+                    `${i + 1} / ${recipients.length}`;
+
+                let emailStatus = "failed";
+                let errorMessage = null;
+                let sentAt = null;
+
+                try {
+                    const { data, error } =
+                        await supabase.functions.invoke(
+                            "airc-send-email",
+                            {
+                                body: {
+                                    to: app.email,
+                                    subject,
+                                    body: message
+                                }
+                            }
+                        );
+
+                    if (error) {
+                        let details = error.message;
+
+                        if (error.context) {
+                            try {
+                                const response = await error.context.json();
+                                details = response.message || details;
+                            } catch (_) { }
+                        }
+
+                        throw new Error(details);
+                    }
+
+                    if (!data?.success) {
+                        throw new Error(
+                            data?.message || "Email sending failed."
+                        );
+                    }
+
+                    emailStatus = "sent";
+                    sentAt = new Date().toISOString();
+                    successCount++;
+
+                } catch (error) {
+                    errorMessage = error.message || "Unknown sending error.";
+                    failedCount++;
+                }
+
+                // Save the outcome of each individual email attempt.
+                const { error: logError } = await supabase
+                    .from("application_emails")
+                    .insert({
+                        application_id: app.id,
+                        recipient_email: app.email,
+                        subject,
+                        message,
+                        sent_by: currentUser.id,
+                        status: emailStatus,
+                        error_message: errorMessage,
+                        sent_at: sentAt
+                    });
+
+                if (logError) {
+                    console.error("Email history could not be saved:", logError);
+                }
+
+                const progress = Math.round(
+                    ((i + 1) / recipients.length) * 100
+                );
+
+                $("progressBar").style.width = `${progress}%`;
+            }
+
+            sending = false;
+            updateSendButton();
+
+            $("progressText").textContent = "Completed";
+            $("progressCount").textContent =
+                `${recipients.length} / ${recipients.length}`;
+
+            $("sendResult").innerHTML = `
+                <div class="rounded-lg p-4 ${failedCount === 0
+                    ? "bg-green-50 text-green-800"
+                    : "bg-yellow-50 text-yellow-800"
+                }">
+                    <p class="font-semibold">Sending completed</p>
+                    <p class="mt-1">Successfully sent: ${successCount}</p>
+                    <p>Failed: ${failedCount}</p>
+                    <p class="text-xs mt-2">
+                        Check Email History for recorded results.
+                    </p>
+                </div>
+            `;
+
+            selectedIds.clear();
+            $("selectAll").checked = false;
+            $("confirmSending").checked = false;
+
+            updateStatistics();
+            renderApplicants();
+
+            try {
+                await loadHistory();
+            } catch (error) {
+                console.error("Could not refresh email history:", error);
+            }
+        }
+
+        async function initialize() {
+            const { data: { user }, error: authError } =
+                await supabase.auth.getUser();
+
+            if (authError || !user) {
+                window.location.href = "../login.html";
+                return;
+            }
+
+            const { data: profile, error: profileError } =
+                await supabase
+                    .from("profiles")
+                    .select("role")
+                    .eq("id", user.id)
+                    .single();
+
+            if (
+                profileError ||
+                !["founder", "recruitment_admin"].includes(profile.role)
+            ) {
+                alert("You are not authorized to access this page.");
+                window.location.href = "../login.html";
+                return;
+            }
+
+            currentUser = user;
+
+            applyTemplate();
+
+            await loadApplications();
+            await loadHistory();
+        }
+
+        $("statusFilter").addEventListener("change", renderApplicants);
+        $("searchInput").addEventListener("input", renderApplicants);
+
+        $("selectAll").addEventListener("change", event => {
+            const visible = getVisibleApplications();
+
+            visible.forEach(app => {
+                if (event.target.checked) {
+                    selectedIds.add(app.id);
+                } else {
+                    selectedIds.delete(app.id);
+                }
+            });
+
+            renderApplicants();
+            updateSendButton();
+        });
+
+        $("applicantList").addEventListener("change", event => {
+            if (!event.target.classList.contains("applicant-checkbox")) {
+                return;
+            }
+
+            const id = event.target.dataset.id;
+
+            if (event.target.checked) {
+                selectedIds.add(id);
+            } else {
+                selectedIds.delete(id);
+            }
+
+            renderApplicants();
+            updateSendButton();
+        });
+
+        $("clearSelection").addEventListener("click", () => {
+            selectedIds.clear();
+            renderApplicants();
+            updateSendButton();
+        });
+
+        $("templateSelect").addEventListener("change", applyTemplate);
+
+        $("confirmSending").addEventListener("change", updateSendButton);
+
+        $("sendButton").addEventListener("click", sendEmails);
+
+        $("refreshButton").addEventListener("click", async () => {
+            try {
+                await loadApplications();
+            } catch (error) {
+                alert("Could not load applicants: " + error.message);
+            }
+        });
+
+        $("refreshHistory").addEventListener("click", async () => {
+            try {
+                await loadHistory();
+            } catch (error) {
+                alert("Could not load email history: " + error.message);
+            }
+        });
+
+        initialize().catch(error => {
+            console.error(error);
+            alert("Could not initialize the email page: " + error.message);
+        });
+
+    </script>
+
+</body>
+
+</html>
