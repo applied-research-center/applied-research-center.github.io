@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 
@@ -110,28 +111,33 @@
                                 </svg>
                             </div>
                             <h2 class="mt-4 text-2xl font-bold text-gray-900">Sign In to Your Account</h2>
-                            <p class="mt-2 text-sm leading-relaxed text-gray-600">Enter the email address and password
-                                associated with your AIRC account.</p>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-600">
+                                Enter the email address and password associated with your AIRC account.
+                            </p>
                         </div>
 
                         <form id="loginForm" class="space-y-5">
                             <div>
-                                <label for="email" class="mb-2 block text-sm font-semibold text-gray-700">Email
-                                    Address</label>
+                                <label for="email" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Email Address
+                                </label>
                                 <input id="email" name="email" type="email" class="input input-bordered w-full bg-white"
                                     placeholder="name@example.com" autocomplete="email" required>
                             </div>
 
                             <div>
-                                <label for="password"
-                                    class="mb-2 block text-sm font-semibold text-gray-700">Password</label>
+                                <label for="password" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Password
+                                </label>
                                 <div class="relative">
                                     <input id="password" name="password" type="password"
                                         class="input input-bordered w-full bg-white pr-20"
                                         placeholder="Enter your password" autocomplete="current-password" required>
                                     <button id="togglePassword" type="button"
                                         class="absolute inset-y-0 right-3 text-sm font-semibold text-[#5C1524]"
-                                        aria-controls="password" aria-pressed="false">Show</button>
+                                        aria-controls="password" aria-pressed="false">
+                                        Show
+                                    </button>
                                 </div>
                                 <div class="mt-2 text-right">
                                     <a href="./reset-password.html"
@@ -139,6 +145,20 @@
                                         Forgot Password?
                                     </a>
                                 </div>
+                            </div>
+
+                            <!-- Cloudflare Turnstile -->
+                            <div>
+                                <div class="flex justify-center">
+                                    <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfsXul3-m5GzZDr" data-theme="light"
+                                        data-callback="onAircTurnstileSuccess"
+                                        data-expired-callback="onAircTurnstileExpired"
+                                        data-error-callback="onAircTurnstileError">
+                                    </div>
+                                </div>
+                                <p class="mt-2 text-center text-xs text-gray-500">
+                                    Complete the security verification before signing in.
+                                </p>
                             </div>
 
                             <div id="message" class="hidden rounded-lg border p-3 text-sm" role="alert"
@@ -153,11 +173,13 @@
                         <div class="my-7 border-t border-gray-200"></div>
                         <p class="text-center text-sm text-gray-600">
                             Don't have an account?
-                            <a href="./register.html" class="font-semibold text-[#5C1524] hover:underline">Create an
-                                account</a>
+                            <a href="./register.html" class="font-semibold text-[#5C1524] hover:underline">
+                                Create an account
+                            </a>
                         </p>
                         <p class="mt-4 text-center text-sm text-gray-500">
-                            Looking for research opportunities? <a href="./join.html" data-auth-nav
+                            Looking for research opportunities?
+                            <a href="./join.html" data-auth-nav
                                 class="font-semibold text-[#5C1524] hover:underline">Visit Join AIRC</a>.
                         </p>
                     </div>
@@ -180,9 +202,13 @@
                 </div>
                 <div class="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
                     <a href="mailto:applied.irc@gmail.com"
-                        class="rounded-lg border border-white/40 px-5 py-3 text-white hover:bg-white/10 hover:!text-white">applied.irc@gmail.com</a>
+                        class="rounded-lg border border-white/40 px-5 py-3 text-white hover:bg-white/10 hover:!text-white">
+                        applied.irc@gmail.com
+                    </a>
                     <button id="copyEmailButton" type="button"
-                        class="btn border-white bg-white !text-[#5C1524] hover:bg-gray-100">Copy Email</button>
+                        class="btn border-white bg-white !text-[#5C1524] hover:bg-gray-100">
+                        Copy Email
+                    </button>
                 </div>
             </div>
             <p id="copyMessage" class="mt-3 hidden text-right text-sm text-white" aria-live="polite"></p>
@@ -195,8 +221,10 @@
             <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
                 <div class="col-span-2">
                     <h2 class="text-xl font-bold text-white">Applied Intelligence Research Center</h2>
-                    <p class="mt-3 max-w-md text-sm leading-relaxed text-gray-300">An independent research center
-                        advancing artificial intelligence through scientific exploration and collaborative research.</p>
+                    <p class="mt-3 max-w-md text-sm leading-relaxed text-gray-300">
+                        An independent research center advancing artificial intelligence through scientific
+                        exploration and collaborative research.
+                    </p>
                     <p class="mt-3 text-sm text-gray-300">
                         <a href="./privacy-policy.html" class="text-sm text-[#5C1524] hover:underline">
                             Privacy Policy
@@ -223,13 +251,45 @@
                 </div>
             </div>
             <div class="mt-10 border-t border-white/15 pt-6 text-center">
-                <p class="text-sm text-gray-400">&copy; <span id="currentYear"></span> Applied Intelligence Research
-                    Center. All rights reserved. Developed by <a href="https://nazmulhudabadhon.github.io/"
-                        class="text-white hover:underline">Nazmul Huda Badhon</a>.</p>
+                <p class="text-sm text-gray-400">
+                    &copy; <span id="currentYear"></span> Applied Intelligence Research Center. All rights reserved.
+                    Developed by
+                    <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">
+                        Nazmul Huda Badhon
+                    </a>.
+                </p>
             </div>
         </div>
     </footer>
 
+    <!-- Turnstile callbacks must be available globally -->
+    <script>
+        window.aircTurnstileToken = "";
+
+        window.onAircTurnstileSuccess = function (token) {
+            window.aircTurnstileToken = token;
+        };
+
+        window.onAircTurnstileExpired = function () {
+            window.aircTurnstileToken = "";
+        };
+
+        window.onAircTurnstileError = function () {
+            window.aircTurnstileToken = "";
+
+            const message = document.getElementById("message");
+            if (message) {
+                message.textContent = "Security verification could not be completed. Please try again.";
+                message.className =
+                    "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700";
+            }
+        };
+    </script>
+
+    <!-- Cloudflare Turnstile script -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+    <!-- Supabase authentication -->
     <script type="module">
         import { supabase } from "./assets/js/config.js";
 
@@ -241,8 +301,16 @@
 
         function showMessage(text) {
             message.textContent = text;
-            message.className = "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700";
-            message.classList.remove("hidden");
+            message.className =
+                "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700";
+        }
+
+        function resetTurnstile() {
+            window.aircTurnstileToken = "";
+
+            if (window.turnstile) {
+                window.turnstile.reset();
+            }
         }
 
         togglePassword.addEventListener("click", () => {
@@ -255,6 +323,14 @@
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
             message.classList.add("hidden");
+
+            const captchaToken = window.aircTurnstileToken;
+
+            if (!captchaToken) {
+                showMessage("Please complete the security verification before signing in.");
+                return;
+            }
+
             button.disabled = true;
             button.textContent = "Signing in...";
 
@@ -262,7 +338,14 @@
             const password = passwordInput.value;
 
             try {
-                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email,
+                    password,
+                    options: {
+                        captchaToken
+                    }
+                });
+
                 if (error) throw error;
 
                 const { data: profile, error: profileError } = await supabase
@@ -273,7 +356,9 @@
 
                 if (profileError || !profile) {
                     await supabase.auth.signOut();
-                    throw new Error("We couldn't verify your portal account. Please contact AIRC for assistance.");
+                    throw new Error(
+                        "We couldn't verify your portal account. Please contact AIRC for assistance."
+                    );
                 }
 
                 if (profile.role === "founder" || profile.role === "recruitment_admin") {
@@ -315,8 +400,13 @@
                         "Your account does not have a valid portal role. Please contact AIRC."
                     );
                 }
+
             } catch (error) {
                 showMessage(error.message || "Unable to sign in. Please try again.");
+
+                // CAPTCHA tokens are single-use. Reset the widget for another attempt.
+                resetTurnstile();
+
                 button.disabled = false;
                 button.textContent = "Sign In";
             }
@@ -324,6 +414,7 @@
     </script>
 
     <script type="module" src="assets/js/main.js"></script>
+
 </body>
 
 </html>
