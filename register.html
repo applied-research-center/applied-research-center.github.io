@@ -36,27 +36,40 @@
             <form id="registerForm" class="space-y-3">
 
                 <div>
-                    <label class="label">Full name</label>
+                    <label class="label" for="fullName">Full name</label>
                     <input id="fullName" type="text" class="input input-bordered w-full" placeholder="Your full name"
-                        required>
+                        autocomplete="name" required>
                 </div>
 
                 <div>
-                    <label class="label">Email address</label>
+                    <label class="label" for="email">Email address</label>
                     <input id="email" type="email" class="input input-bordered w-full" placeholder="name@example.com"
-                        required>
+                        autocomplete="email" required>
                 </div>
 
                 <div>
-                    <label class="label">Password</label>
+                    <label class="label" for="password">Password</label>
                     <input id="password" type="password" class="input input-bordered w-full"
-                        placeholder="At least 8 characters" minlength="8" required>
+                        placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required>
                 </div>
 
                 <div>
-                    <label class="label">Confirm password</label>
+                    <label class="label" for="confirmPassword">Confirm password</label>
                     <input id="confirmPassword" type="password" class="input input-bordered w-full"
-                        placeholder="Enter password again" minlength="8" required>
+                        placeholder="Enter password again" minlength="8" autocomplete="new-password" required>
+                </div>
+
+                <!-- Cloudflare Turnstile (inside the form, above the button) -->
+                <div class="pt-2">
+                    <div class="flex justify-center">
+                        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfsXul3-m5GzZDr" data-theme="light"
+                            data-callback="onAircTurnstileSuccess" data-expired-callback="onAircTurnstileExpired"
+                            data-error-callback="onAircTurnstileError">
+                        </div>
+                    </div>
+                    <p class="mt-2 text-center text-xs text-gray-500">
+                        Complete the security verification before creating your account.
+                    </p>
                 </div>
 
                 <button id="registerButton" type="submit" class="btn airc-burgundy text-white w-full border-none mt-3">
@@ -83,19 +96,7 @@
         </div>
     </div>
 
-    <!-- Cloudflare Turnstile -->
-    <div>
-        <div class="flex justify-center">
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfsXul3-m5GzZDr" data-theme="light"
-                data-callback="onAircTurnstileSuccess" data-expired-callback="onAircTurnstileExpired"
-                data-error-callback="onAircTurnstileError">
-            </div>
-        </div>
-        <p class="mt-2 text-center text-xs text-gray-500">
-            Complete the security verification before signing in.
-        </p>
-    </div>
-
+    <!-- Turnstile callbacks must be defined before the Turnstile script loads -->
     <script>
         window.aircTurnstileToken = "";
 
@@ -111,8 +112,7 @@
             window.aircTurnstileToken = "";
             const message = document.getElementById("message");
             if (message) {
-                message.className =
-                    "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700";
+                message.className = "text-sm text-center mt-3 text-red-600";
                 message.textContent =
                     "Cloudflare verification failed. Error code: " + (errorCode || "Unknown");
             }
@@ -122,13 +122,20 @@
 
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
-
     <script type="module">
         import { supabase } from "./assets/js/config.js";
 
         const form = document.getElementById("registerForm");
         const message = document.getElementById("message");
         const button = document.getElementById("registerButton");
+
+        function resetTurnstile() {
+            // Turnstile tokens are single-use, so reset after every attempt that fails
+            window.aircTurnstileToken = "";
+            if (window.turnstile) {
+                window.turnstile.reset();
+            }
+        }
 
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
@@ -147,6 +154,16 @@
                 return;
             }
 
+            // Read the token at submit time
+            const captchaToken = window.aircTurnstileToken;
+
+            if (!captchaToken) {
+                message.textContent =
+                    "Please complete the security verification before creating your account.";
+                message.classList.add("text-red-600");
+                return;
+            }
+
             button.disabled = true;
             button.textContent = "Creating account...";
 
@@ -155,6 +172,7 @@
                     email,
                     password,
                     options: {
+                        captchaToken,
                         emailRedirectTo: window.location.origin +
                             window.location.pathname.replace(
                                 "register.html",
@@ -181,6 +199,8 @@
             } catch (error) {
                 message.textContent = error.message || "Could not create your account. Please try again.";
                 message.classList.add("text-red-600");
+
+                resetTurnstile();
 
                 button.disabled = false;
                 button.textContent = "Create Account";
