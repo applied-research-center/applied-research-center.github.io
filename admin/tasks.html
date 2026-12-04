@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks | AIRC Research Portal</title>
+    <meta name="description" content="Manage research tasks across AIRC projects.">
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="min-h-screen bg-[#F8F6F5]">
+
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
+            <a href="./index.html" class="flex min-w-0 items-center gap-3 text-white hover:!text-white">
+                <img src="../assets/images/logo.png" alt="AIRC logo" class="h-11 w-auto">
+                <span>
+                    <span class="block text-base font-bold leading-tight sm:text-lg">
+                        Applied Intelligence Research Center
+                    </span>
+                    <span class="mt-1 block text-xs text-white/75 sm:text-sm">
+                        Research Portal · Task Management
+                    </span>
+                </span>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <a href="./index.html"
+                    class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white sm:inline-flex">
+                    Dashboard
+                </a>
+                <button id="logoutButton" type="button"
+                    class="btn btn-sm border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="airc-container py-10 md:py-14">
+
+        <div class="mb-8">
+            <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">
+                Research Management
+            </p>
+            <h1 class="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">
+                Tasks
+            </h1>
+            <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">
+                Tasks are assigned by project advisors. Use this page to monitor priorities, deadlines and progress
+                across projects.
+            </p>
+        </div>
+
+        <div id="pageMessage" class="airc-alert mb-6 hidden" role="status" aria-live="polite"></div>
+
+        <!-- Statistics -->
+        <section class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Task statistics">
+
+            <article class="airc-card p-5">
+                <p class="text-sm font-medium text-gray-500">Total Tasks</p>
+                <p id="totalTasks" class="mt-2 text-3xl font-bold text-gray-900">—</p>
+                <p class="mt-1 text-xs text-gray-500">All recorded tasks</p>
+            </article>
+
+            <article class="airc-card p-5">
+                <p class="text-sm font-medium text-gray-500">Pending</p>
+                <p id="pendingTasks" class="mt-2 text-3xl font-bold text-gray-900">—</p>
+                <p class="mt-1 text-xs text-gray-500">Waiting to be started</p>
+            </article>
+
+            <article class="airc-card p-5">
+                <p class="text-sm font-medium text-gray-500">In Progress</p>
+                <p id="inProgressTasks" class="mt-2 text-3xl font-bold text-gray-900">—</p>
+                <p class="mt-1 text-xs text-gray-500">Currently being worked on</p>
+            </article>
+
+            <article class="airc-card p-5">
+                <p class="text-sm font-medium text-gray-500">Completed</p>
+                <p id="completedTasks" class="mt-2 text-3xl font-bold text-gray-900">—</p>
+                <p class="mt-1 text-xs text-gray-500">Finished tasks</p>
+            </article>
+
+        </section>
+
+        <!-- Task List -->
+        <section class="airc-card p-5 md:p-7">
+
+            <div class="mb-5 flex flex-col gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900">All Tasks</h2>
+                    <p class="mt-1 text-sm text-gray-600">
+                        Read-only overview of tasks created by advisors.
+                    </p>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+
+                    <label class="form-control">
+                        <span class="label">
+                            <span class="label-text">Search tasks</span>
+                        </span>
+                        <input id="taskSearch" type="search" class="input input-bordered"
+                            placeholder="Search title or researcher">
+                    </label>
+
+                    <label class="form-control">
+                        <span class="label">
+                            <span class="label-text">Project</span>
+                        </span>
+                        <select id="projectFilter" class="select select-bordered">
+                            <option value="">All projects</option>
+                        </select>
+                    </label>
+
+                    <label class="form-control">
+                        <span class="label">
+                            <span class="label-text">Status</span>
+                        </span>
+                        <select id="statusFilter" class="select select-bordered">
+                            <option value="">All statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="revision_requested">Revision Requested</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </label>
+
+                    <label class="form-control">
+                        <span class="label">
+                            <span class="label-text">Priority</span>
+                        </span>
+                        <select id="priorityFilter" class="select select-bordered">
+                            <option value="">All priorities</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </label>
+
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Project</th>
+                            <th>Assigned To</th>
+                            <th>Assigned By</th>
+                            <th>Priority</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tasksTableBody">
+                        <tr>
+                            <td colspan="7" class="py-10 text-center text-gray-500">
+                                Loading tasks...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="airc-footer">
+        <div class="airc-container">
+            <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+                <p class="text-sm text-gray-300">
+                    © <span id="currentYear"></span> Applied Intelligence Research Center
+                </p>
+                <a href="../index.html" class="text-sm text-gray-300 hover:text-white">
+                    Back to AIRC Website
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+
+    <script type="module">
+        import { supabase } from "../assets/js/config.js";
+
+        // ---- TaskUI (inline helpers) ----
+        const TaskUI = (() => {
+            // Small helpers shared by the advisor dashboard, researcher dashboard and admin tasks page.
+            // Pure Tailwind classes so they look the same on every page.
+
+            const TASK_STATUS_LABELS = {
+                pending: "Pending",
+                in_progress: "In Progress",
+                submitted: "Submitted for review",
+                revision_requested: "Revision requested",
+                completed: "Completed",
+                cancelled: "Cancelled"
+            };
+
+            const OPEN_STATUSES = ["pending", "in_progress", "revision_requested"];
+            const FINAL_STATUSES = ["completed", "cancelled"];
+
+            const STATUS_CLASSES = {
+                pending: "bg-gray-100 text-gray-700",
+                in_progress: "bg-blue-50 text-blue-700",
+                submitted: "bg-amber-50 text-amber-800",
+                revision_requested: "bg-orange-50 text-orange-700",
+                completed: "bg-green-50 text-green-700",
+                cancelled: "bg-gray-100 text-gray-500"
+            };
+
+            const PRIORITY_CLASSES = {
+                low: "bg-gray-100 text-gray-600",
+                medium: "bg-sky-50 text-sky-700",
+                high: "bg-amber-50 text-amber-800",
+                urgent: "bg-red-50 text-red-700"
+            };
+
+            function pill(className, text) {
+                const span = document.createElement("span");
+                span.className = `inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${className}`;
+                span.textContent = text;
+                return span;
+            }
+
+            function statusBadge(status) {
+                return pill(STATUS_CLASSES[status] || STATUS_CLASSES.pending, TASK_STATUS_LABELS[status] || status || "Unknown");
+            }
+
+            function priorityBadge(priority) {
+                const label = priority ? priority.charAt(0).toUpperCase() + priority.slice(1) : "Unknown";
+                return pill(PRIORITY_CLASSES[priority] || PRIORITY_CLASSES.low, `${label} priority`);
+            }
+
+            function formatTaskDate(value) {
+                if (!value) return "No deadline";
+                const date = new Date(value + (String(value).length === 10 ? "T00:00:00" : ""));
+                return Number.isNaN(date.getTime())
+                    ? "No deadline"
+                    : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+            }
+
+            function todayISO() {
+                const now = new Date();
+                const pad = n => String(n).padStart(2, "0");
+                return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            }
+
+            /**
+             * Deadline text + tone for a task.
+             * Finished tasks (completed/cancelled) are never shown as overdue.
+             */
+            function deadlineInfo(dueDate, status) {
+                const text = formatTaskDate(dueDate);
+                if (!dueDate) return { text, note: "", tone: "text-gray-500" };
+                if (FINAL_STATUSES.includes(status)) return { text, note: "", tone: "text-gray-500" };
+
+                const today = new Date(todayISO() + "T00:00:00");
+                const due = new Date(String(dueDate).slice(0, 10) + "T00:00:00");
+                const days = Math.round((due - today) / 86400000);
+
+                if (days < 0) return { text, note: `Overdue by ${-days} day${days === -1 ? "" : "s"}`, tone: "text-red-600 font-semibold" };
+                if (days === 0) return { text, note: "Due today", tone: "text-red-600 font-semibold" };
+                if (days <= 3) return { text, note: `Due in ${days} day${days === 1 ? "" : "s"}`, tone: "text-amber-700 font-semibold" };
+                return { text, note: "", tone: "text-gray-500" };
+            }
+
+            return { TASK_STATUS_LABELS, OPEN_STATUSES, FINAL_STATUSES, statusBadge, priorityBadge, formatTaskDate, todayISO, deadlineInfo };
+        })();
+        const { statusBadge, priorityBadge, deadlineInfo } = TaskUI;
+
+
+        const tableBody = document.getElementById("tasksTableBody");
+        const pageMessage = document.getElementById("pageMessage");
+
+        let currentUser = null;
+        let allTasks = [];
+        let allProjects = [];
+        let allResearchers = [];
+        let researcherAssignments = [];
+        let activeMembershipIds = new Set();
+
+        async function initializePage() {
+            const { data: { user }, error: authError } =
+                await supabase.auth.getUser();
+
+            if (authError || !user) {
+                window.location.replace("../login.html");
+                return;
+            }
+
+            currentUser = user;
+
+            const { data: profile, error: profileError } = await supabase
+                .from("profiles")
+                .select("id, full_name, role")
+                .eq("id", user.id)
+                .maybeSingle();
+
+            if (profileError || !profile) {
+                showAccessDenied("We could not verify your AIRC account.");
+                return;
+            }
+
+            if (!["founder", "recruitment_admin"].includes(profile.role)) {
+                showAccessDenied("AIRC administrator access is required to manage tasks.");
+                return;
+            }
+
+            await loadSupportingData();
+            await loadTasks();
+        }
+
+        async function loadSupportingData() {
+            setMessage("", "");
+
+            const [
+                projectsResult,
+                assignmentsResult,
+                membershipsResult
+            ] = await Promise.all([
+                supabase
+                    .from("projects")
+                    .select("id, title, archived_at")
+                    .order("created_at", { ascending: false }),
+
+                supabase
+                    .from("project_researchers")
+                    .select("project_id, profile_id"),
+
+                supabase
+                    .from("researcher_memberships")
+                    .select("profile_id")
+                    .eq("status", "active")
+            ]);
+
+            if (projectsResult.error) throw projectsResult.error;
+            if (assignmentsResult.error) throw assignmentsResult.error;
+            if (membershipsResult.error) throw membershipsResult.error;
+
+            allProjects = projectsResult.data || [];
+            researcherAssignments = assignmentsResult.data || [];
+
+            activeMembershipIds = new Set(
+                (membershipsResult.data || []).map(item => item.profile_id)
+            );
+
+            const researcherIds = [
+                ...new Set(
+                    researcherAssignments
+                        .map(item => item.profile_id)
+                        .filter(id => activeMembershipIds.has(id))
+                )
+            ];
+
+            if (researcherIds.length) {
+                const { data, error } = await supabase
+                    .from("profiles")
+                    .select("id, full_name, email")
+                    .in("id", researcherIds)
+                    .order("full_name");
+
+                if (error) throw error;
+                allResearchers = data || [];
+            } else {
+                allResearchers = [];
+            }
+
+            populateProjectSelects();
+        }
+
+        function populateProjectSelects() {
+            const filter = document.getElementById("projectFilter");
+            filter.replaceChildren();
+            filter.add(new Option("All projects", ""));
+
+            allProjects.forEach(project => {
+                filter.add(new Option(
+                    project.title + (project.archived_at ? " (Archived)" : ""),
+                    project.id
+                ));
+            });
+        }
+
+        async function loadTasks() {
+            setMessage("", "");
+
+            const { data, error } = await supabase
+                .from("tasks")
+                .select(`
+                    id,
+                    project_id,
+                    title,
+                    description,
+                    assigned_to,
+                    assigned_by,
+                    priority,
+                    status,
+                    due_date,
+                    completed_at,
+                    created_at,
+                    updated_at
+                `)
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                console.error("Could not load tasks:", error);
+                renderTableMessage("Could not load tasks. Please check your database permissions.");
+                setMessage("Tasks could not be loaded: " + error.message, "error");
+                return;
+            }
+
+            allTasks = data || [];
+
+            await loadTaskNames();
+            updateStatistics();
+            renderTasks();
+        }
+
+        async function loadTaskNames() {
+            const profileIds = [
+                ...new Set(allTasks.flatMap(task => [task.assigned_to, task.assigned_by]).filter(Boolean))
+            ];
+
+            const projectIds = [
+                ...new Set(allTasks.map(task => task.project_id))
+            ];
+
+            const [profilesResult, projectsResult] = await Promise.all([
+                profileIds.length
+                    ? supabase.from("profiles")
+                        .select("id, full_name, email")
+                        .in("id", profileIds)
+                    : Promise.resolve({ data: [], error: null }),
+
+                projectIds.length
+                    ? supabase.from("projects")
+                        .select("id, title")
+                        .in("id", projectIds)
+                    : Promise.resolve({ data: [], error: null })
+            ]);
+
+            if (profilesResult.error) throw profilesResult.error;
+            if (projectsResult.error) throw projectsResult.error;
+
+            allResearchers = [
+                ...new Map(
+                    [...allResearchers, ...(profilesResult.data || [])]
+                        .map(person => [person.id, person])
+                ).values()
+            ];
+
+            allProjects = [
+                ...new Map(
+                    [...allProjects, ...(projectsResult.data || [])]
+                        .map(project => [project.id, project])
+                ).values()
+            ];
+        }
+
+        function updateStatistics() {
+            document.getElementById("totalTasks").textContent = allTasks.length;
+
+            document.getElementById("pendingTasks").textContent =
+                allTasks.filter(task => task.status === "pending").length;
+
+            document.getElementById("inProgressTasks").textContent =
+                allTasks.filter(task => task.status === "in_progress").length;
+
+            document.getElementById("completedTasks").textContent =
+                allTasks.filter(task => task.status === "completed").length;
+        }
+
+        function renderTasks() {
+            const term = document.getElementById("taskSearch")
+                .value.trim().toLowerCase();
+
+            const selectedProject = document.getElementById("projectFilter").value;
+            const selectedStatus = document.getElementById("statusFilter").value;
+            const selectedPriority = document.getElementById("priorityFilter").value;
+
+            const filtered = allTasks.filter(task => {
+                const researcher = getResearcher(task.assigned_to);
+                const project = getProject(task.project_id);
+
+                const matchesText =
+                    (task.title || "").toLowerCase().includes(term) ||
+                    (task.description || "").toLowerCase().includes(term) ||
+                    (researcher?.full_name || "").toLowerCase().includes(term);
+
+                return matchesText
+                    && (!selectedProject || task.project_id === selectedProject)
+                    && (!selectedStatus || task.status === selectedStatus)
+                    && (!selectedPriority || task.priority === selectedPriority);
+            });
+
+            tableBody.replaceChildren();
+
+            if (!filtered.length) {
+                renderTableMessage(allTasks.length
+                    ? "No tasks match your search or selected filters."
+                    : "No tasks have been assigned by advisors yet.");
+                return;
+            }
+
+            filtered.forEach(task => {
+                const row = document.createElement("tr");
+
+                const taskCell = document.createElement("td");
+                const title = document.createElement("p");
+                title.className = "font-semibold text-gray-900";
+                title.textContent = task.title || "Untitled task";
+
+                const description = document.createElement("p");
+                description.className = "mt-1 max-w-xs text-xs text-gray-500";
+                description.textContent = task.description || "No description";
+
+                taskCell.append(title, description);
+
+                const projectCell = makeCell(
+                    getProject(task.project_id)?.title || "Unknown project"
+                );
+
+                const researcher = getResearcher(task.assigned_to);
+                const researcherCell = document.createElement("td");
+
+                const researcherName = document.createElement("p");
+                researcherName.className = "font-medium text-gray-900";
+                researcherName.textContent = researcher?.full_name || "Unknown researcher";
+
+                const researcherEmail = document.createElement("p");
+                researcherEmail.className = "mt-1 text-xs text-gray-500";
+                researcherEmail.textContent = researcher?.email || "";
+
+                researcherCell.append(researcherName, researcherEmail);
+
+                const assignerCell = document.createElement("td");
+                const assigner = getResearcher(task.assigned_by);
+                assignerCell.textContent = assigner?.full_name || "—";
+
+                const priorityCell = document.createElement("td");
+                priorityCell.appendChild(priorityBadge(task.priority));
+
+                const deadline = deadlineInfo(task.due_date, task.status);
+                const dueDateCell = document.createElement("td");
+                const dueText = document.createElement("p");
+                dueText.className = deadline.tone;
+                dueText.textContent = deadline.text;
+                dueDateCell.appendChild(dueText);
+                if (deadline.note) {
+                    const dueNote = document.createElement("p");
+                    dueNote.className = "text-xs " + deadline.tone;
+                    dueNote.textContent = deadline.note;
+                    dueDateCell.appendChild(dueNote);
+                }
+
+                const statusCell = document.createElement("td");
+                statusCell.appendChild(statusBadge(task.status));
+
+                row.append(
+                    taskCell,
+                    projectCell,
+                    researcherCell,
+                    assignerCell,
+                    priorityCell,
+                    dueDateCell,
+                    statusCell
+                );
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        function getResearcher(id) {
+            return allResearchers.find(person => person.id === id);
+        }
+
+        function getProject(id) {
+            return allProjects.find(project => project.id === id);
+        }
+
+        function makeCell(value) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            return cell;
+        }
+
+        function formatDate(value) {
+            if (!value) return "—";
+
+            const date = new Date(
+                value + (value.length === 10 ? "T00:00:00" : "")
+            );
+
+            return Number.isNaN(date.getTime())
+                ? "—"
+                : date.toLocaleDateString(undefined, {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric"
+                });
+        }
+
+        function priorityLabel(priority) {
+            return ({
+                low: "Low",
+                medium: "Medium",
+                high: "High",
+                urgent: "Urgent"
+            })[priority] || priority || "Unknown";
+        }
+
+        function priorityClass(priority) {
+            return ({
+                low: "badge-ghost",
+                medium: "badge-info",
+                high: "badge-warning",
+                urgent: "badge-error"
+            })[priority] || "badge-ghost";
+        }
+
+        function renderTableMessage(message) {
+            tableBody.replaceChildren();
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.className = "py-12 text-center text-gray-500";
+            cell.textContent = message;
+
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+        }
+
+        function setMessage(message, type) {
+            pageMessage.textContent = message;
+            pageMessage.classList.toggle("hidden", !message);
+
+            pageMessage.classList.remove(
+                "border-red-300", "bg-red-50", "text-red-800",
+                "border-green-300", "bg-green-50", "text-green-800"
+            );
+
+            if (message) {
+                pageMessage.classList.add(
+                    ...(type === "error"
+                        ? ["border", "border-red-300", "bg-red-50", "text-red-800"]
+                        : ["border", "border-green-300", "bg-green-50", "text-green-800"])
+                );
+            }
+        }
+
+        function showAccessDenied(message) {
+            document.querySelector("main").innerHTML = `
+                <section class="airc-card mx-auto max-w-xl p-8 text-center">
+                    <h1 class="text-2xl font-bold text-gray-900">Access Restricted</h1>
+                    <p id="accessMessage" class="mt-3 text-gray-600"></p>
+                    <a href="./index.html" class="btn btn-primary mt-6">Back to Dashboard</a>
+                </section>
+            `;
+
+            document.getElementById("accessMessage").textContent = message;
+        }
+
+        document.getElementById("taskSearch")
+            .addEventListener("input", renderTasks);
+
+        document.getElementById("projectFilter")
+            .addEventListener("change", renderTasks);
+
+        document.getElementById("statusFilter")
+            .addEventListener("change", renderTasks);
+
+        document.getElementById("priorityFilter")
+            .addEventListener("change", renderTasks);
+
+        document.getElementById("logoutButton")
+            .addEventListener("click", async () => {
+                await supabase.auth.signOut();
+                window.location.replace("../login.html");
+            });
+
+        initializePage().catch(error => {
+            console.error("Tasks page initialization failed:", error);
+            setMessage("Something went wrong: " + error.message, "error");
+        });
+    </script>
+
+</body>
+
+</html>

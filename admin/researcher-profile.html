@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Researcher Management | AIRC</title>
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="min-h-screen bg-[#f8f6f5]">
+
+    <!-- Header -->
+    <header class="bg-[#5C1524] text-white px-4 sm:px-5 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div class="font-bold text-base sm:text-lg">
+                AIRC | Research Management
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-4 text-sm">
+                <a href="./index.html" class="hover:underline">Dashboard</a>
+                <button id="logoutButton" class="hover:underline">Sign Out</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-6">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Researchers</h1>
+                <p class="text-sm text-gray-500 mt-1">
+                    View researcher information and manage memberships.
+                </p>
+            </div>
+
+            <div class="flex gap-2 sm:gap-3 text-sm">
+                <span class="bg-white border rounded-lg px-3 py-2">
+                    Total: <strong id="totalCount">—</strong>
+                </span>
+
+                <span class="bg-white border rounded-lg px-3 py-2">
+                    Active: <strong id="activeCount">—</strong>
+                </span>
+            </div>
+        </div>
+
+        <p id="pageMessage" class="hidden mb-4 rounded-lg border p-3 text-sm" role="status" aria-live="polite"></p>
+
+        <section id="researcherList" class="space-y-5">
+            <div class="bg-white rounded-lg border p-4 text-sm text-gray-500">
+                Loading researcher profiles...
+            </div>
+        </section>
+
+    </main>
+
+    <script type="module">
+        import { supabase } from "../assets/js/config.js";
+
+        const researcherList = document.getElementById("researcherList");
+        const pageMessage = document.getElementById("pageMessage");
+
+        const membershipStatuses = [
+            "active",
+            "inactive",
+            "suspended",
+            "completed"
+        ];
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+
+        function safeURL(value) {
+            try {
+                const url = new URL(value);
+
+                return ["https:", "http:"].includes(url.protocol)
+                    ? escapeHTML(url.href)
+                    : "";
+            } catch {
+                return "";
+            }
+        }
+
+        function showMessage(message, type = "error") {
+            pageMessage.textContent = message;
+
+            pageMessage.className = "mb-4 rounded-lg border p-3 text-sm";
+
+            pageMessage.classList.add(
+                ...(type === "success"
+                    ? ["border-green-200", "bg-green-50", "text-green-700"]
+                    : ["border-red-200", "bg-red-50", "text-red-700"])
+            );
+
+            pageMessage.classList.remove("hidden");
+        }
+
+        function formatDate(value) {
+            if (!value) return "—";
+
+            return new Date(value).toLocaleDateString(undefined, {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            });
+        }
+
+        async function initializePage() {
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
+
+            if (authError || !user) {
+                window.location.replace("../login.html");
+                return;
+            }
+
+            const { data: adminProfile, error: adminError } = await supabase
+                .from("profiles")
+                .select("role")
+                .eq("id", user.id)
+                .single();
+
+            if (adminError || adminProfile?.role !== "founder") {
+                researcherList.innerHTML = `
+                    <div class="bg-white rounded-lg border p-4 text-sm text-red-600">
+                        Only AIRC founders can access researcher management.
+                    </div>
+                `;
+                return;
+            }
+
+            await loadResearchers();
+        }
+
+        async function loadResearchers() {
+            researcherList.innerHTML = `
+                <div class="bg-white rounded-lg border p-4 text-sm text-gray-500">
+                    Loading researcher profiles...
+                </div>
+            `;
+
+            const { data: memberships, error: membershipError } = await supabase
+                .from("researcher_memberships")
+                .select(`
+                    id,
+                    profile_id,
+                    status,
+                    start_date,
+                    created_at
+                `)
+                .order("created_at", { ascending: false });
+
+            if (membershipError) {
+                throw new Error(
+                    "Could not load memberships: " + membershipError.message
+                );
+            }
+
+            document.getElementById("totalCount").textContent =
+                memberships.length;
+
+            document.getElementById("activeCount").textContent =
+                memberships.filter(item => item.status === "active").length;
+
+            if (!memberships.length) {
+                researcherList.innerHTML = `
+                    <div class="bg-white rounded-lg border p-6 text-center text-sm text-gray-500">
+                        No researcher memberships found.
+                    </div>
+                `;
+                return;
+            }
+
+            const profileIds = memberships.map(item => item.profile_id);
+
+            const { data: profiles, error: profileError } = await supabase
+                .from("profiles")
+                .select(`
+                    id,
+                    full_name,
+                    email,
+                    avatar_path,
+                    university,
+                    department,
+                    degree_level,
+                    research_interests,
+                    github_url,
+                    linkedin_url,
+                    google_scholar_url,
+                    portfolio_url
+                `)
+                .in("id", profileIds);
+
+            if (profileError) {
+                throw new Error(
+                    "Could not load researcher details: " + profileError.message
+                );
+            }
+
+            const profileMap = new Map(
+                (profiles || []).map(profile => [profile.id, profile])
+            );
+
+            const cards = await Promise.all(
+                memberships.map(async membership => {
+
+                    const researcher = profileMap.get(membership.profile_id);
+
+                    if (!researcher) return "";
+
+                    // Generate the researcher's profile photo URL.
+                    let avatarURL = "";
+
+                    if (researcher.avatar_path) {
+                        const { data: avatarData, error: avatarError } =
+                            await supabase.storage
+                                .from("applicant-photos")
+                                .createSignedUrl(researcher.avatar_path, 3600);
+
+                        if (avatarError) {
+                            console.error(
+                                "Profile photo signed URL error:",
+                                researcher.avatar_path,
+                                avatarError
+                            );
+                        } else {
+                            avatarURL = avatarData?.signedUrl || "";
+                        }
+                    }
+
+                    const interests = Array.isArray(researcher.research_interests)
+                        ? researcher.research_interests
+                        : [];
+
+                    const links = [
+                        ["GitHub", researcher.github_url],
+                        ["LinkedIn", researcher.linkedin_url],
+                        ["Google Scholar", researcher.google_scholar_url],
+                        ["Portfolio", researcher.portfolio_url]
+                    ].filter(([, url]) => safeURL(url));
+
+                    return `
+                        <article
+                            class="researcher-card bg-white border border-gray-200 rounded-xl p-4 sm:p-5"
+                            data-id="${escapeHTML(researcher.id)}">
+
+                            <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_210px_220px] gap-5 xl:gap-6">
+
+                                <!-- Researcher Profile -->
+                                <div class="min-w-0">
+
+                                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
+
+                                        <div class="shrink-0">
+                                            ${avatarURL ? `
+                                                <img
+                                                    src="${escapeHTML(avatarURL)}"
+                                                    alt="Researcher photo"
+                                                    class="w-28 h-28 sm:w-32 sm:h-32 rounded-lg object-cover border"
+                                                    loading="lazy">
+                                            ` : `
+                                                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-lg bg-gray-100 border
+                                                    flex items-center justify-center text-xs text-gray-400">
+                                                    No Photo
+                                                </div>
+                                            `}
+                                        </div>
+
+                                        <div class="flex-1 min-w-0 text-center sm:text-left">
+
+                                            <h2 class="font-bold text-gray-900 text-base break-words">
+                                                ${escapeHTML(researcher.full_name || "Unnamed Researcher")}
+                                            </h2>
+
+                                            <div class="mt-2 space-y-1 text-sm">
+
+                                                <p class="text-gray-500 break-all">
+                                                    <span class="font-medium text-gray-700">Email:</span>
+                                                    ${escapeHTML(researcher.email)}
+                                                </p>
+
+                                                <p class="text-gray-700 break-words">
+                                                    <span class="font-medium">University:</span>
+                                                    ${escapeHTML(researcher.university || "—")}
+                                                </p>
+
+                                                <p class="text-gray-700 break-words">
+                                                    <span class="font-medium">Department:</span>
+                                                    ${escapeHTML(researcher.department || "—")}
+                                                </p>
+
+                                                <p class="text-gray-700">
+                                                    <span class="font-medium">Degree Level:</span>
+                                                    ${escapeHTML(researcher.degree_level || "—")}
+                                                </p>
+
+                                                <p class="text-gray-700 break-words">
+                                                    <span class="font-medium">Research Interests:</span>
+                                                    ${interests.length
+                            ? escapeHTML(interests.join(", "))
+                            : "—"}
+                                                </p>
+
+                                            </div>
+
+                                            <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-2 text-xs">
+
+                                                ${links.length
+                            ? links.map(([label, url]) => `
+                                                        <a
+                                                            href="${safeURL(url)}"
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            class="text-[#5C1524] hover:underline font-medium">
+                                                            ${label}
+                                                        </a>
+                                                    `).join("")
+                            : `<span class="text-gray-400">No external links provided</span>`
+                        }
+
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Membership Information -->
+                                <div class="border-t xl:border-t-0 xl:border-l border-gray-200 pt-4 xl:pt-0 xl:pl-5
+                                            flex flex-col justify-center gap-4 min-w-0">
+
+                                    <h3 class="text-xs font-bold uppercase tracking-wide text-gray-500">
+                                        Membership Information
+                                    </h3>
+
+                                    <div>
+                                        <p class="text-xs text-gray-500">
+                                            Membership Start Date
+                                        </p>
+                                        <p class="font-medium text-gray-800 text-sm">
+                                            ${escapeHTML(formatDate(membership.start_date))}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p class="text-xs text-gray-500">
+                                            Profile ID
+                                        </p>
+                                        <p class="text-xs text-gray-600 break-all">
+                                            ${escapeHTML(researcher.id)}
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                                <!-- Membership Controls -->
+                                <div class="border-t xl:border-t-0 xl:border-l border-gray-200 pt-4 xl:pt-0 xl:pl-5
+                                            flex flex-col items-center justify-center gap-3">
+
+                                    <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+
+                                        <select
+                                            class="membership-select select select-bordered select-sm w-32"
+                                            aria-label="Membership status">
+
+                                            ${membershipStatuses.map(status => `
+                                                <option
+                                                    value="${status}"
+                                                    ${membership.status === status ? "selected" : ""}>
+                                                    ${status.charAt(0).toUpperCase() + status.slice(1)}
+                                                </option>
+                                            `).join("")}
+
+                                        </select>
+
+                                        <button
+                                            type="button"
+                                            class="save-status btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
+                                            Save
+                                        </button>
+
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="delete-researcher btn btn-sm btn-outline btn-error w-full sm:w-auto">
+                                        Delete Researcher
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        </article>
+                    `;
+                })
+            );
+
+            researcherList.innerHTML = cards.join("");
+
+            attachCardEvents();
+        }
+
+        function attachCardEvents() {
+
+            document.querySelectorAll(".researcher-card").forEach(card => {
+
+                const saveButton = card.querySelector(".save-status");
+                const statusSelect = card.querySelector(".membership-select");
+                const deleteButton = card.querySelector(".delete-researcher");
+
+                // Delete Researcher
+                deleteButton.addEventListener("click", async () => {
+
+                    const researcherId = card.dataset.id;
+
+                    const researcherName =
+                        card.querySelector("h2")?.textContent || "this researcher";
+
+                    const confirmed = confirm(
+                        `Are you sure you want to permanently delete ${researcherName}?\n\n` +
+                        "This will permanently delete their account, profile, " +
+                        "researcher membership, applications, and uploaded files.\n\n" +
+                        "This action cannot be undone."
+                    );
+
+                    if (!confirmed) return;
+
+                    deleteButton.disabled = true;
+                    deleteButton.textContent = "Deleting...";
+
+                    const { data, error } = await supabase.functions.invoke(
+                        "delete-researcher",
+                        {
+                            body: {
+                                user_id: researcherId
+                            }
+                        }
+                    );
+
+                    if (error) {
+                        let errorMessage = error.message;
+
+                        if (error.context) {
+                            try {
+                                const serverError =
+                                    await error.context.clone().json();
+
+                                errorMessage =
+                                    serverError.details ||
+                                    serverError.error ||
+                                    errorMessage;
+                            } catch {
+                                // Keep the original error message.
+                            }
+                        }
+
+                        console.error("Researcher deletion error:", error);
+
+                        showMessage("Deletion failed: " + errorMessage);
+
+                        deleteButton.disabled = false;
+                        deleteButton.textContent = "Delete Researcher";
+                        return;
+                    }
+
+                    if (!data?.success) {
+                        showMessage(
+                            data?.error || "The researcher could not be deleted."
+                        );
+
+                        deleteButton.disabled = false;
+                        deleteButton.textContent = "Delete Researcher";
+                        return;
+                    }
+
+                    showMessage(
+                        `${researcherName} was permanently deleted.`,
+                        "success"
+                    );
+
+                    await loadResearchers();
+                });
+
+                // Update Membership Status
+                saveButton.addEventListener("click", async () => {
+
+                    const researcherId = card.dataset.id;
+                    const newStatus = statusSelect.value;
+
+                    if (!membershipStatuses.includes(newStatus)) {
+                        showMessage("Please select a valid membership status.");
+                        return;
+                    }
+
+                    const { data: currentMembership, error: fetchError } =
+                        await supabase
+                            .from("researcher_memberships")
+                            .select("status")
+                            .eq("profile_id", researcherId)
+                            .single();
+
+                    if (fetchError) {
+                        showMessage(
+                            "Could not verify current membership status: " +
+                            fetchError.message
+                        );
+                        return;
+                    }
+
+                    if (newStatus === currentMembership.status) {
+                        showMessage(
+                            "Membership status is already " + newStatus + ".",
+                            "success"
+                        );
+                        return;
+                    }
+
+                    const confirmed = confirm(
+                        `Change this researcher's membership status to "${newStatus}"?`
+                    );
+
+                    if (!confirmed) {
+                        statusSelect.value = currentMembership.status;
+                        return;
+                    }
+
+                    saveButton.disabled = true;
+                    saveButton.textContent = "Saving...";
+
+                    const { error } = await supabase
+                        .from("researcher_memberships")
+                        .update({
+                            status: newStatus,
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq("profile_id", researcherId);
+
+                    if (error) {
+                        showMessage(
+                            "Could not update membership status: " + error.message
+                        );
+
+                        statusSelect.value = currentMembership.status;
+                        saveButton.disabled = false;
+                        saveButton.textContent = "Save";
+                        return;
+                    }
+
+                    statusSelect.dataset.currentStatus = newStatus;
+
+                    showMessage(
+                        "Membership status updated successfully.",
+                        "success"
+                    );
+
+                    const activeCount =
+                        document.getElementById("activeCount");
+
+                    const currentActive = Number(activeCount.textContent);
+
+                    activeCount.textContent =
+                        currentActive
+                        + (newStatus === "active" ? 1 : 0)
+                        - (currentMembership.status === "active" ? 1 : 0);
+
+                    saveButton.disabled = false;
+                    saveButton.textContent = "Save";
+                });
+
+                statusSelect.dataset.currentStatus = statusSelect.value;
+            });
+        }
+
+        // Sign Out
+        document.getElementById("logoutButton").addEventListener("click", async () => {
+
+            const { error } = await supabase.auth.signOut();
+
+            if (error) {
+                showMessage("Could not sign out. Please try again.");
+                return;
+            }
+
+            window.location.replace("../login.html");
+        });
+
+        // Initialize Page
+        initializePage().catch(error => {
+            console.error(error);
+
+            showMessage(
+                error.message ||
+                "Something went wrong while loading researchers."
+            );
+        });
+
+    </script>
+
+</body>
+
+</html>

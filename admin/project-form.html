@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Form | AIRC Research Portal</title>
+    <meta name="description" content="Create or edit a private AIRC research project.">
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="min-h-screen bg-white">
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
+            <a href="./index.html" class="flex min-w-0 items-center gap-3 text-white hover:!text-white">
+                <img src="../assets/images/logo.png" alt="AIRC logo" class="h-11 w-auto">
+                <span>
+                    <span class="block text-base font-bold leading-tight sm:text-lg">
+                        Applied Intelligence Research Center
+                    </span>
+                    <span class="mt-1 block text-xs text-white/75 sm:text-sm">
+                        Research Portal · Project Management
+                    </span>
+                </span>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <a href="./projects.html"
+                    class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white sm:inline-flex">
+                    Projects
+                </a>
+                <a href="./index.html"
+                    class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white md:inline-flex">
+                    Dashboard
+                </a>
+                <button id="logoutButton" type="button"
+                    class="btn btn-sm border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="airc-bg-light py-10 md:py-14">
+            <div class="airc-container">
+                <div class="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+                    <a href="./projects.html" class="hover:underline">Projects</a>
+                    <span aria-hidden="true">/</span>
+                    <span id="breadcrumbTitle" class="font-medium text-gray-700">Create Project</span>
+                </div>
+
+                <p class="airc-text-primary mb-3 text-sm font-bold uppercase tracking-widest">
+                    Research Management
+                </p>
+
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <h1 id="formTitle" class="text-3xl font-bold text-gray-900 md:text-4xl">
+                            Create Project
+                        </h1>
+                        <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">
+                            Add or update the core information for a private AIRC research project.
+                        </p>
+                    </div>
+
+                    <p class="text-sm text-gray-500">
+                        Signed in as
+                        <span id="adminName" class="font-semibold text-gray-900">Loading...</span>
+                    </p>
+                </div>
+
+                <div id="pageMessage" class="mt-6 hidden rounded-lg border p-4 text-sm" role="status"
+                    aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section class="bg-white py-10 md:py-14">
+            <div class="airc-container max-w-5xl">
+
+                <div
+                    class="mb-6 rounded-xl border border-[#E8D9DD] bg-[#FBF7F8] p-4 text-sm leading-relaxed text-gray-700">
+                    <strong class="text-[#5C1524]">Private Research Portal project.</strong>
+                    Projects are not published on the public AIRC website. Access will be limited to authorized admins,
+                    advisors, and accepted members according to their project assignments.
+                </div>
+
+                <form id="projectForm" class="airc-card space-y-8 p-6 md:p-8">
+
+                    <!-- Basic information -->
+                    <section class="space-y-5">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900">Basic information</h2>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Provide a clear title and a short overview.
+                            </p>
+                        </div>
+
+                        <div class="grid gap-5 md:grid-cols-2">
+                            <div class="md:col-span-2">
+                                <label for="projectTitle" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Project title <span class="text-red-600">*</span>
+                                </label>
+                                <input id="projectTitle" name="title" type="text" required maxlength="200"
+                                    class="input input-bordered w-full bg-white"
+                                    placeholder="e.g. Efficient Deep Learning for Medical Image Analysis">
+                            </div>
+
+                            <div>
+                                <label for="projectSlug" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Project slug
+                                </label>
+                                <input id="projectSlug" name="slug" type="text" maxlength="220"
+                                    pattern="[a-z0-9]+(-[a-z0-9]+)*" class="input input-bordered w-full bg-white"
+                                    placeholder="efficient-medical-image-analysis">
+                                <p class="mt-1 text-xs text-gray-500">
+                                    Optional URL-friendly identifier. Lowercase letters, numbers, and hyphens.
+                                </p>
+                            </div>
+
+                            <div>
+                                <label for="researchArea" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Research area <span class="text-red-600">*</span>
+                                </label>
+                                <input id="researchArea" name="research_area" type="text" required maxlength="180"
+                                    class="input input-bordered w-full bg-white"
+                                    placeholder="e.g. Medical Image Analysis">
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label for="summary" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Short summary <span class="text-red-600">*</span>
+                                </label>
+                                <textarea id="summary" name="summary" required maxlength="500" rows="3"
+                                    class="textarea textarea-bordered w-full bg-white"
+                                    placeholder="Briefly describe the project and its research focus."></textarea>
+                                <p class="mt-1 text-xs text-gray-500">Maximum 500 characters.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="divider"></div>
+
+                    <!-- Research details -->
+                    <section class="space-y-5">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900">Research details</h2>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Describe what the project intends to investigate and how.
+                            </p>
+                        </div>
+
+                        <div class="space-y-5">
+                            <div>
+                                <label for="description" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Project description
+                                </label>
+                                <textarea id="description" name="description" rows="5"
+                                    class="textarea textarea-bordered w-full bg-white"
+                                    placeholder="Provide the background, context, and scope of the project."></textarea>
+                            </div>
+
+                            <div>
+                                <label for="objectives" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Objectives
+                                </label>
+                                <textarea id="objectives" name="objectives" rows="4"
+                                    class="textarea textarea-bordered w-full bg-white"
+                                    placeholder="List the main research objectives."></textarea>
+                            </div>
+
+                            <div>
+                                <label for="methodology" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Methodology
+                                </label>
+                                <textarea id="methodology" name="methodology" rows="4"
+                                    class="textarea textarea-bordered w-full bg-white"
+                                    placeholder="Describe the planned methods, models, datasets, or experimental approach."></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="divider"></div>
+
+                    <!-- Project team -->
+                    <section class="space-y-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900">Project team</h2>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Assign the researchers and advisors involved in this project.
+                            </p>
+                        </div>
+
+                        <!-- Researchers -->
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="font-semibold text-gray-800">Researcher assignments</h3>
+                                <p class="mt-1 text-sm text-gray-500">
+                                    Select the active AIRC researchers who will work on this project.
+                                </p>
+                            </div>
+
+                            <div id="researcherList" class="space-y-3 rounded-lg border border-gray-200 p-4">
+                                <p class="text-sm text-gray-500">Loading active researchers...</p>
+                            </div>
+
+                            <p class="text-xs text-gray-500">
+                                Only researchers with active AIRC memberships can be assigned.
+                            </p>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Advisors -->
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="font-semibold text-gray-800">Advisor assignments</h3>
+                                <p class="mt-1 text-sm text-gray-500">
+                                    Select the advisors who will provide guidance to this project.
+                                </p>
+                            </div>
+
+                            <div id="advisorList" class="space-y-3 rounded-lg border border-gray-200 p-4">
+                                <p class="text-sm text-gray-500">Loading active advisors...</p>
+                            </div>
+
+                            <p class="text-xs text-gray-500">
+                                Only active AIRC advisors are available for assignment.
+                                Multiple advisors can be assigned to a project.
+                            </p>
+                        </div>
+                    </section>
+
+                    <div class="divider"></div>
+
+                    <!-- Timeline and status -->
+                    <section class="space-y-5">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900">Timeline and status</h2>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Set the current project stage and its expected timeline.
+                            </p>
+                        </div>
+
+                        <div class="grid gap-5 md:grid-cols-2">
+                            <div>
+                                <label for="status" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Project status <span class="text-red-600">*</span>
+                                </label>
+                                <select id="status" name="status" required
+                                    class="select select-bordered w-full bg-white">
+                                    <option value="planning" selected>Planning</option>
+                                    <option value="active">Active</option>
+                                    <option value="on_hold">On hold</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="startDate" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Start date
+                                </label>
+                                <input id="startDate" name="start_date" type="date"
+                                    class="input input-bordered w-full bg-white">
+                            </div>
+
+                            <div>
+                                <label for="expectedEndDate" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Expected end date
+                                </label>
+                                <input id="expectedEndDate" name="expected_end_date" type="date"
+                                    class="input input-bordered w-full bg-white">
+                            </div>
+
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Visibility
+                                </label>
+                                <div
+                                    class="flex min-h-12 items-center rounded-lg border border-gray-300 bg-gray-50 px-4 text-sm font-medium text-gray-700">
+                                    <span class="mr-2 text-[#5C1524]" aria-hidden="true">🔒</span>
+                                    Private · Research Portal only
+                                </div>
+                                <p class="mt-1 text-xs text-gray-500">
+                                    Public website publication is not available for research projects.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="rounded-lg bg-gray-50 p-4 text-sm leading-relaxed text-gray-600">
+                        <strong class="text-gray-800">Project access:</strong>
+                        Projects are stored privately in the Research Portal. Access is managed through administrator,
+                        researcher, and advisor assignments.
+                    </div>
+
+                    <!-- Form actions -->
+                    <div class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:justify-end">
+                        <a href="./projects.html"
+                            class="btn btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn airc-bg-primary border-0 text-white hover:opacity-90">
+                            Save Project
+                        </button>
+                    </div>
+                </form>
+
+                <p class="mt-5 text-xs leading-relaxed text-gray-500">
+                    Projects are saved to the private AIRC Research Portal database. After saving,
+                    you will be taken directly to the project details page.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="airc-footer">
+        <div class="airc-container">
+            <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+                <p class="text-sm text-gray-300">
+                    © <span id="currentYear"></span> Applied Intelligence Research Center
+                </p>
+                <a href="../index.html" class="text-sm text-gray-300 hover:text-white">
+                    Back to AIRC Website
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/js/main.js"></script>
+
+    <script type="module">
+        import { supabase } from "../assets/js/config.js";
+
+        const pageMessage = document.getElementById("pageMessage");
+        const adminName = document.getElementById("adminName");
+
+        const projectForm = document.getElementById("projectForm");
+        const saveButton = projectForm.querySelector('button[type="submit"]');
+        const titleInput = document.getElementById("projectTitle");
+        const slugInput = document.getElementById("projectSlug");
+
+        const params = new URLSearchParams(window.location.search);
+        const projectId = params.get("id");
+
+        let currentUserId = null;
+
+        function showAccessDenied(message) {
+            const main = document.querySelector("main");
+
+            main.innerHTML = `
+                <section class="airc-container py-16">
+                    <div class="airc-card mx-auto max-w-xl p-8 text-center">
+                        <h1 class="text-2xl font-bold text-gray-900">Access Restricted</h1>
+                        <p id="accessMessage" class="mt-3 text-gray-600"></p>
+                        <a href="./index.html"
+                            class="btn airc-bg-primary mt-6 border-0 text-white">
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </section>
+            `;
+
+            main.querySelector("#accessMessage").textContent = message;
+        }
+
+        async function initializePage() {
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
+
+            if (authError || !user) {
+                window.location.replace("../login.html");
+                return false;
+            }
+
+            const { data: profile, error: profileError } = await supabase
+                .from("profiles")
+                .select("id, full_name, role")
+                .eq("id", user.id)
+                .maybeSingle();
+
+            if (profileError || !profile) {
+                showAccessDenied("We could not verify your AIRC account.");
+                return false;
+            }
+
+            if (!["founder", "recruitment_admin"].includes(profile.role)) {
+                showAccessDenied("Only AIRC administrators can create or edit projects.");
+                return false;
+            }
+
+            currentUserId = user.id;
+            adminName.textContent = profile.full_name || user.email || "Administrator";
+
+            return true;
+        }
+
+        document.getElementById("logoutButton").addEventListener("click", async () => {
+            await supabase.auth.signOut();
+            window.location.replace("../login.html");
+        });
+
+        function makeSlug(value) {
+            return value
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "");
+        }
+
+        titleInput.addEventListener("blur", () => {
+            if (!slugInput.value.trim()) {
+                slugInput.value = makeSlug(titleInput.value);
+            }
+        });
+
+        function showFormMessage(message, type = "error") {
+            const styles = {
+                error: "mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800",
+                success: "mt-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800",
+                info: "mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800"
+            };
+
+            pageMessage.className = styles[type] || styles.error;
+            pageMessage.textContent = message;
+            pageMessage.classList.remove("hidden");
+            pageMessage.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function setFormMode(editing) {
+            const heading = editing ? "Edit Project" : "Create Project";
+
+            document.getElementById("formTitle").textContent = heading;
+            document.getElementById("breadcrumbTitle").textContent = heading;
+            document.title = `${heading} | AIRC Research Portal`;
+
+            saveButton.textContent = editing ? "Save Changes" : "Save Project";
+        }
+
+        async function loadProjectForEditing() {
+            if (!projectId) return;
+
+            setFormMode(true);
+            saveButton.disabled = true;
+
+            const { data, error } = await supabase
+                .from("projects")
+                .select(`
+                    id, title, slug, research_area, summary,
+                    description, objectives, methodology,
+                    status, start_date, expected_end_date
+                `)
+                .eq("id", projectId)
+                .maybeSingle();
+
+            if (error || !data) {
+                console.error("Could not load project for editing:", error);
+
+                showFormMessage(
+                    error
+                        ? "Could not load this project for editing: " + error.message
+                        : "Project not found."
+                );
+
+                saveButton.disabled = true;
+                throw error || new Error("Project not found.");
+            }
+
+            titleInput.value = data.title || "";
+            slugInput.value = data.slug || "";
+
+            document.getElementById("researchArea").value = data.research_area || "";
+            document.getElementById("summary").value = data.summary || "";
+            document.getElementById("description").value = data.description || "";
+            document.getElementById("objectives").value = data.objectives || "";
+            document.getElementById("methodology").value = data.methodology || "";
+            document.getElementById("status").value = data.status || "planning";
+            document.getElementById("startDate").value = data.start_date || "";
+            document.getElementById("expectedEndDate").value = data.expected_end_date || "";
+
+            saveButton.disabled = false;
+        }
+
+        // Load active researchers and existing project assignments.
+        async function loadResearchers() {
+            const researcherList = document.getElementById("researcherList");
+
+            researcherList.textContent = "Loading active researchers...";
+
+            const { data: memberships, error: membershipError } = await supabase
+                .from("researcher_memberships")
+                .select("profile_id")
+                .eq("status", "active");
+
+            if (membershipError) {
+                console.error("Could not load researcher memberships:", membershipError);
+                researcherList.textContent = "Could not load active researchers.";
+                return;
+            }
+
+            if (!memberships || memberships.length === 0) {
+                researcherList.textContent = "No active researchers are currently available.";
+                return;
+            }
+
+            const profileIds = memberships.map(item => item.profile_id);
+
+            const { data: researchers, error: researcherError } = await supabase
+                .from("profiles")
+                .select("id, full_name, email")
+                .in("id", profileIds)
+                .order("full_name");
+
+            if (researcherError) {
+                console.error("Could not load researcher profiles:", researcherError);
+                researcherList.textContent = "Could not load researcher profiles.";
+                return;
+            }
+
+            let assignedIds = [];
+
+            if (projectId) {
+                const { data: assignments, error: assignmentError } = await supabase
+                    .from("project_researchers")
+                    .select("profile_id")
+                    .eq("project_id", projectId);
+
+                if (assignmentError) {
+                    console.error("Could not load project researcher assignments:", assignmentError);
+                    researcherList.textContent = "Could not load existing researcher assignments.";
+                    return;
+                }
+
+                assignedIds = (assignments || []).map(item => item.profile_id);
+            }
+
+            researcherList.replaceChildren();
+
+            if (!researchers || researchers.length === 0) {
+                researcherList.textContent = "No active researcher profiles found.";
+                return;
+            }
+
+            researchers.forEach(researcher => {
+                const label = document.createElement("label");
+                label.className =
+                    "flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-3 hover:bg-gray-50";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.name = "projectResearchers";
+                checkbox.value = researcher.id;
+                checkbox.className = "checkbox checkbox-sm";
+                checkbox.checked = assignedIds.includes(researcher.id);
+
+                const details = document.createElement("div");
+                details.className = "min-w-0";
+
+                const name = document.createElement("p");
+                name.className = "font-semibold text-gray-800";
+                name.textContent = researcher.full_name || "Unnamed researcher";
+
+                const email = document.createElement("p");
+                email.className = "text-sm text-gray-500";
+                email.textContent = researcher.email || "";
+
+                details.append(name, email);
+                label.append(checkbox, details);
+
+                researcherList.appendChild(label);
+            });
+        }
+
+        // Load active advisors and existing project assignments.
+        async function loadAdvisors() {
+            const advisorList = document.getElementById("advisorList");
+
+            advisorList.textContent = "Loading active advisors...";
+
+            const { data: advisors, error: advisorError } = await supabase
+                .from("advisors")
+                .select("id, profile_id, expertise, affiliation")
+                .eq("status", "active");
+
+            if (advisorError) {
+                console.error("Could not load advisors:", advisorError);
+                advisorList.textContent = "Could not load active advisors.";
+                return;
+            }
+
+            if (!advisors || advisors.length === 0) {
+                advisorList.textContent = "No active advisors are currently available.";
+                return;
+            }
+
+            const profileIds = advisors.map(advisor => advisor.profile_id);
+
+            const { data: profiles, error: profileError } = await supabase
+                .from("profiles")
+                .select("id, full_name, email")
+                .in("id", profileIds)
+                .order("full_name");
+
+            if (profileError) {
+                console.error("Could not load advisor profiles:", profileError);
+                advisorList.textContent = "Could not load advisor profiles.";
+                return;
+            }
+
+            let assignedIds = [];
+
+            if (projectId) {
+                const { data: assignments, error: assignmentError } = await supabase
+                    .from("project_advisors")
+                    .select("advisor_id")
+                    .eq("project_id", projectId);
+
+                if (assignmentError) {
+                    console.error("Could not load advisor assignments:", assignmentError);
+                    advisorList.textContent = "Could not load existing advisor assignments.";
+                    return;
+                }
+
+                assignedIds = (assignments || []).map(item => item.advisor_id);
+            }
+
+            const profileMap = new Map(
+                (profiles || []).map(profile => [profile.id, profile])
+            );
+
+            advisorList.replaceChildren();
+
+            advisors.forEach(advisor => {
+                const profile = profileMap.get(advisor.profile_id);
+
+                if (!profile) return;
+
+                const label = document.createElement("label");
+                label.className =
+                    "flex cursor-pointer items-center gap-3 rounded-lg border border-gray-200 p-3 hover:bg-gray-50";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.name = "projectAdvisors";
+                checkbox.value = advisor.id;
+                checkbox.className = "checkbox checkbox-sm";
+                checkbox.checked = assignedIds.includes(advisor.id);
+
+                const details = document.createElement("div");
+                details.className = "min-w-0";
+
+                const name = document.createElement("p");
+                name.className = "font-semibold text-gray-800";
+                name.textContent = profile.full_name || "Unnamed advisor";
+
+                const affiliation = document.createElement("p");
+                affiliation.className = "text-sm text-gray-500";
+                affiliation.textContent = advisor.affiliation || "Affiliation not provided";
+
+                const expertise = document.createElement("p");
+                expertise.className = "text-xs text-gray-500";
+                expertise.textContent = advisor.expertise || "";
+
+                details.append(name, affiliation, expertise);
+                label.append(checkbox, details);
+
+                advisorList.appendChild(label);
+            });
+
+            if (!advisorList.children.length) {
+                advisorList.textContent = "No advisor profiles could be displayed.";
+            }
+        }
+
+        // Save researcher assignments.
+        async function saveResearcherAssignments(savedProjectId, userId) {
+            const selectedIds = Array.from(
+                document.querySelectorAll('input[name="projectResearchers"]:checked')
+            ).map(input => input.value);
+
+            const { data: existingAssignments, error: fetchError } = await supabase
+                .from("project_researchers")
+                .select("profile_id")
+                .eq("project_id", savedProjectId);
+
+            if (fetchError) throw fetchError;
+
+            const existingIds = (existingAssignments || []).map(item => item.profile_id);
+
+            const idsToAdd = selectedIds.filter(id => !existingIds.includes(id));
+            const idsToRemove = existingIds.filter(id => !selectedIds.includes(id));
+
+            if (idsToRemove.length > 0) {
+                const { error } = await supabase
+                    .from("project_researchers")
+                    .delete()
+                    .eq("project_id", savedProjectId)
+                    .in("profile_id", idsToRemove);
+
+                if (error) throw error;
+            }
+
+            if (idsToAdd.length > 0) {
+                const newAssignments = idsToAdd.map(profileId => ({
+                    project_id: savedProjectId,
+                    profile_id: profileId,
+                    assigned_by: userId
+                }));
+
+                const { error } = await supabase
+                    .from("project_researchers")
+                    .insert(newAssignments);
+
+                if (error) throw error;
+            }
+        }
+
+        // Save advisor assignments.
+        async function saveAdvisorAssignments(savedProjectId, userId) {
+            const selectedIds = Array.from(
+                document.querySelectorAll('input[name="projectAdvisors"]:checked')
+            ).map(input => input.value);
+
+            const { data: existingAssignments, error: fetchError } = await supabase
+                .from("project_advisors")
+                .select("advisor_id")
+                .eq("project_id", savedProjectId);
+
+            if (fetchError) throw fetchError;
+
+            const existingIds = (existingAssignments || []).map(item => item.advisor_id);
+
+            const idsToAdd = selectedIds.filter(id => !existingIds.includes(id));
+            const idsToRemove = existingIds.filter(id => !selectedIds.includes(id));
+
+            if (idsToRemove.length > 0) {
+                const { error } = await supabase
+                    .from("project_advisors")
+                    .delete()
+                    .eq("project_id", savedProjectId)
+                    .in("advisor_id", idsToRemove);
+
+                if (error) throw error;
+            }
+
+            if (idsToAdd.length > 0) {
+                const newAssignments = idsToAdd.map(advisorId => ({
+                    project_id: savedProjectId,
+                    advisor_id: advisorId,
+                    assigned_by: userId
+                }));
+
+                const { error } = await supabase
+                    .from("project_advisors")
+                    .insert(newAssignments);
+
+                if (error) throw error;
+            }
+        }
+
+        // Create or update the project and its team assignments.
+        projectForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            if (!projectForm.reportValidity()) return;
+
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
+
+            if (authError || !user) {
+                showFormMessage("Your session has expired. Please sign in again.");
+                window.setTimeout(() => window.location.replace("../login.html"), 1500);
+                return;
+            }
+
+            const title = titleInput.value.trim();
+            const slug = slugInput.value.trim() || makeSlug(title);
+
+            const startDate = document.getElementById("startDate").value || null;
+            const expectedEndDate = document.getElementById("expectedEndDate").value || null;
+
+            if (!slug) {
+                showFormMessage("Please provide a valid project title or slug.");
+                return;
+            }
+
+            if (startDate && expectedEndDate && expectedEndDate < startDate) {
+                showFormMessage("Expected end date cannot be earlier than the start date.");
+                return;
+            }
+
+            const projectData = {
+                title,
+                slug,
+                research_area: document.getElementById("researchArea").value.trim(),
+                summary: document.getElementById("summary").value.trim(),
+                description: document.getElementById("description").value.trim() || null,
+                objectives: document.getElementById("objectives").value.trim() || null,
+                methodology: document.getElementById("methodology").value.trim() || null,
+                status: document.getElementById("status").value,
+                start_date: startDate,
+                expected_end_date: expectedEndDate
+            };
+
+            saveButton.disabled = true;
+            saveButton.textContent = projectId ? "Saving Changes..." : "Saving...";
+
+            const saveQuery = projectId
+                ? supabase.from("projects").update(projectData).eq("id", projectId)
+                : supabase.from("projects").insert({
+                    ...projectData,
+                    created_by: user.id
+                });
+
+            const { data, error } = await saveQuery
+                .select("id, title, slug")
+                .single();
+
+            if (error) {
+                console.error("Project save failed:", error);
+
+                let message = "The project could not be saved. Please try again.";
+
+                if (error.code === "23505") {
+                    message = "This project slug is already in use. Please choose a different slug.";
+                } else if (error.code === "42501") {
+                    message = "Your account does not have permission to save this project. Please verify your access.";
+                } else if (error.code === "23514") {
+                    message = "Some project information does not meet the database requirements. Please check the dates and status.";
+                }
+
+                showFormMessage(message);
+                saveButton.disabled = false;
+                saveButton.textContent = projectId ? "Save Changes" : "Save Project";
+                return;
+            }
+
+            try {
+                await saveResearcherAssignments(data.id, user.id);
+                await saveAdvisorAssignments(data.id, user.id);
+            } catch (assignmentError) {
+                console.error("Project team assignment save failed:", assignmentError);
+
+                showFormMessage(
+                    `The project was saved, but team assignments could not be fully updated: ${assignmentError.message}. Please try saving again.`,
+                    "error"
+                );
+
+                saveButton.disabled = false;
+                saveButton.textContent = projectId ? "Save Changes" : "Save Project";
+                return;
+            }
+
+            showFormMessage(
+                `Project "${data.title}" and its researcher and advisor assignments were saved successfully. Opening project details...`,
+                "success"
+            );
+
+            window.location.replace(
+                `./project-details.html?id=${encodeURIComponent(data.id)}`
+            );
+        });
+
+        // Initialize the page.
+        initializePage()
+            .then(async authorized => {
+                if (!authorized) return;
+
+                await loadProjectForEditing();
+
+                await Promise.all([
+                    loadResearchers(),
+                    loadAdvisors()
+                ]);
+            })
+            .catch(error => {
+                console.error("Project form initialization failed:", error);
+
+                if (currentUserId) {
+                    showFormMessage(
+                        "The project form could not be initialized. Please check the browser console."
+                    );
+                } else {
+                    showAccessDenied(
+                        "Something went wrong while checking your access. Please sign in again."
+                    );
+                }
+            });
+    </script>
+</body>
+
+</html>

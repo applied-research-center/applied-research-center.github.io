@@ -51,10 +51,17 @@
                             Monitor recruitment activity, review applications, and manage research opportunities.
                         </p>
                     </div>
-                    <div class="text-sm text-gray-500 sm:text-right">
-                        <p>Signed in as</p>
-                        <p id="adminName" class="mt-1 font-semibold text-gray-900">Loading account...</p>
-                        <p id="adminRole" class="mt-1 capitalize"></p>
+                    <div class="flex items-center gap-3 sm:justify-end">
+                        <img id="adminAvatar" src="../assets/images/logo.png" alt="Account profile"
+                            class="h-14 w-14 rounded-full border-2 border-[#5C1524]/20 object-cover">
+
+                        <div class="text-sm text-gray-500">
+                            <p>Signed in as</p>
+                            <p id="adminName" class="mt-1 font-semibold text-gray-900">
+                                Loading account...
+                            </p>
+                            <p id="adminRole" class="mt-1 capitalize"></p>
+                        </div>
                     </div>
                 </div>
 
@@ -173,6 +180,104 @@
             </div>
         </section>
 
+        <!-- Research management (Founders only) -->
+        <section id="researchManagementSection" class="bg-white py-10 md:py-14 hidden">
+            <div class="airc-container">
+                <div class="mb-7">
+                    <p class="airc-text-primary mb-2 text-sm font-bold uppercase tracking-widest">
+                        Manage research
+                    </p>
+                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">
+                        Research Management
+                    </h2>
+                    <p class="mt-2 text-gray-600">
+                        Manage AIRC researchers and their memberships.
+                    </p>
+                </div>
+
+                <div class="grid gap-5 md:grid-cols-3">
+                    <a href="./researcher-profile.html"
+                        class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
+                            aria-hidden="true">♙</span>
+
+                        <span>
+                            <span class="block text-lg font-bold text-gray-900">
+                                Researchers
+                            </span>
+                            <span class="mt-2 block text-sm leading-relaxed text-gray-600">
+                                Activate memberships and manage AIRC student researchers.
+                            </span>
+                            <span class="airc-text-primary mt-4 inline-flex font-semibold">
+                                Manage researchers <span class="ml-2" aria-hidden="true">→</span>
+                            </span>
+                        </span>
+                    </a>
+
+
+                    <a href="./projects.html"
+                        class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
+                            aria-hidden="true">▦</span>
+
+                        <span>
+                            <span class="block text-lg font-bold text-gray-900">
+                                Projects
+                            </span>
+                            <span class="mt-2 block text-sm leading-relaxed text-gray-600">
+                                Create, organize, and manage AIRC research projects.
+                            </span>
+                            <span class="airc-text-primary mt-4 inline-flex font-semibold">
+                                Manage projects <span class="ml-2" aria-hidden="true">→</span>
+                            </span>
+                        </span>
+                    </a>
+
+                    <a href="./advisors.html"
+                        class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
+                            aria-hidden="true">♙</span>
+
+                        <span>
+                            <span class="block text-lg font-bold text-gray-900">
+                                Advisors
+                            </span>
+                            <span class="mt-2 block text-sm leading-relaxed text-gray-600">
+                                Create advisor accounts, manage advisor information, and assign project mentors.
+                            </span>
+                            <span class="airc-text-primary mt-4 inline-flex font-semibold">
+                                Manage advisors <span class="ml-2" aria-hidden="true">→</span>
+                            </span>
+                        </span>
+                    </a>
+
+
+                    <a href="./tasks.html"
+                        class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
+                            aria-hidden="true">☑</span>
+
+                        <span>
+                            <span class="block text-lg font-bold text-gray-900">
+                                Tasks
+                            </span>
+                            <span class="mt-2 block text-sm leading-relaxed text-gray-600">
+                                Assign research tasks, set deadlines, and monitor researcher progress.
+                            </span>
+                            <span class="airc-text-primary mt-4 inline-flex font-semibold">
+                                Manage tasks <span class="ml-2" aria-hidden="true">→</span>
+                            </span>
+                        </span>
+                    </a>
+
+                </div>
+            </div>
+        </section>
+
         <!-- Recent applications -->
         <section class="bg-white py-10 md:py-14">
             <div class="airc-container">
@@ -212,29 +317,6 @@
         </section>
     </main>
 
-    <!-- Contact -->
-    <section class="airc-bg-primary py-10 text-white">
-        <div class="airc-container">
-            <div class="flex flex-col items-center justify-between gap-6 md:flex-row">
-                <div class="flex items-center gap-4">
-                    <img src="../assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto">
-                    <div>
-                        <h2 class="text-lg font-bold text-white">Contact AIRC</h2>
-                        <p class="mt-1 text-sm text-white/85">Applied Intelligence Research Center</p>
-                        <p class="text-sm text-white/70">Independent Research Center</p>
-                    </div>
-                </div>
-                <div class="flex flex-col items-center gap-3 sm:flex-row">
-                    <a href="mailto:applied.irc@gmail.com"
-                        class="rounded-lg border border-white/40 px-4 py-2.5 text-white hover:bg-white/10 hover:!text-white">applied.irc@gmail.com</a>
-                    <button id="copyEmailButton" type="button"
-                        class="btn border-white bg-white text-[#5C1524] hover:bg-gray-100">Copy Email</button>
-                </div>
-            </div>
-            <p id="copyMessage" class="mt-3 hidden text-sm text-white" aria-live="polite"></p>
-        </div>
-    </section>
-
     <footer class="airc-footer">
         <div class="airc-container">
             <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
@@ -252,6 +334,7 @@
 
         const adminName = document.getElementById("adminName");
         const adminRole = document.getElementById("adminRole");
+        const adminAvatar = document.getElementById("adminAvatar");
         const dashboardMessage = document.getElementById("dashboardMessage");
         const logoutButton = document.getElementById("logoutButton");
         const recentApplications = document.getElementById("recentApplications");
@@ -444,7 +527,32 @@
             }
 
             adminName.textContent = profile.full_name || profile.email || user.email || "AIRC Administrator";
-            adminRole.textContent = profile.role === "founder" ? "Founder" : "Recruitment Admin";
+
+            if (profile.role === "founder") {
+                document.getElementById("researchManagementSection").classList.remove("hidden");
+                const founderPhotos = {
+                    "nazmul.badhon.research@gmail.com":
+                        "https://res.cloudinary.com/a3xhs0jd/image/upload/f_auto,q_auto,w_400/v1788415214/badhon.jpg",
+
+                    "preanto15-5059@diu.edu.bd":
+                        "https://preanto.github.io/image/preanto.jpg",
+
+                    "fnowshad566@gmail.com":
+                        "https://farrdinnowshad.github.io/Farrdin.Nowshad.github.io/assets/img/profile/profile-square-1.jpg"
+                };
+
+                adminRole.textContent = "Founder";
+
+                adminAvatar.src = founderPhotos[(profile.email || "").toLowerCase()]
+                    || "../assets/images/logo.png";
+
+                adminAvatar.alt = profile.full_name || "AIRC Founder";
+
+            } else {
+                adminRole.textContent = "Recruitment Admin";
+                adminAvatar.src = "../assets/images/logo.png";
+                adminAvatar.alt = "AIRC Administrator";
+            }
 
             await Promise.all([
                 loadOverview(),

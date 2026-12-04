@@ -133,6 +133,12 @@
                                         class="absolute inset-y-0 right-3 text-sm font-semibold text-[#5C1524]"
                                         aria-controls="password" aria-pressed="false">Show</button>
                                 </div>
+                                <div class="mt-2 text-right">
+                                    <a href="./reset-password.html"
+                                        class="text-sm font-semibold text-[#5C1524] hover:underline">
+                                        Forgot Password?
+                                    </a>
+                                </div>
                             </div>
 
                             <div id="message" class="hidden rounded-lg border p-3 text-sm" role="alert"
@@ -271,12 +277,43 @@
                 }
 
                 if (profile.role === "founder" || profile.role === "recruitment_admin") {
+
                     window.location.replace("./admin/index.html");
+
+                } else if (profile.role === "advisor") {
+
+                    window.location.replace("./advisor-dashboard.html");
+
                 } else if (profile.role === "applicant") {
-                    window.location.replace("./applicant-dashboard.html");
+
+                    // Check whether the applicant has an active researcher membership
+                    const { data: membership, error: membershipError } = await supabase
+                        .from("researcher_memberships")
+                        .select("id, status")
+                        .eq("profile_id", data.user.id)
+                        .eq("status", "active")
+                        .maybeSingle();
+
+                    if (membershipError) {
+                        await supabase.auth.signOut();
+                        throw new Error(
+                            "We couldn't verify your researcher membership. Please contact AIRC."
+                        );
+                    }
+
+                    if (membership) {
+                        window.location.replace("./researcher-dashboard.html");
+                    } else {
+                        window.location.replace("./applicant-dashboard.html");
+                    }
+
                 } else {
+
                     await supabase.auth.signOut();
-                    throw new Error("Your account does not have a valid portal role. Please contact AIRC.");
+
+                    throw new Error(
+                        "Your account does not have a valid portal role. Please contact AIRC."
+                    );
                 }
             } catch (error) {
                 showMessage(error.message || "Unable to sign in. Please try again.");
@@ -286,7 +323,7 @@
         });
     </script>
 
-    <script src="./assets/js/main.js" defer></script>
+    <script type="module" src="assets/js/main.js"></script>
 </body>
 
 </html>

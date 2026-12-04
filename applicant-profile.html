@@ -346,6 +346,16 @@
             }
 
             const selectedFile = avatarInput.files?.[0];
+            if (!selectedFile && !currentAvatarPath) {
+                showMessage("Please upload a profile photo before saving your profile.");
+                return;
+            }
+
+            if (removeCurrentAvatar && !selectedFile) {
+                showMessage("A profile photo is required. Please choose a photo before saving.");
+                return;
+            }
+
             const oldAvatarPath = currentAvatarPath;
             let newAvatarPath = currentAvatarPath;
 
