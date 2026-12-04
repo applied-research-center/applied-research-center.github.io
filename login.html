@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 
@@ -262,156 +261,44 @@ html
         </div>
     </footer>
 
-    <!-- Turnstile callbacks must be available globally -->
+    <!-- Cloudflare Turnstile -->
+    <div>
+        <div class="flex justify-center">
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfsXul3-m5GzZDr" data-theme="light"
+                data-callback="onAircTurnstileSuccess" data-expired-callback="onAircTurnstileExpired"
+                data-error-callback="onAircTurnstileError">
+            </div>
+        </div>
+        <p class="mt-2 text-center text-xs text-gray-500">
+            Complete the security verification before signing in.
+        </p>
+    </div>
+
     <script>
         window.aircTurnstileToken = "";
 
         window.onAircTurnstileSuccess = function (token) {
-            window.aircTurnstileToken = token;
+            window.aircTurnstileToken = token || "";
         };
 
         window.onAircTurnstileExpired = function () {
             window.aircTurnstileToken = "";
         };
 
-        window.onAircTurnstileError = function () {
+        window.onAircTurnstileError = function (errorCode) {
             window.aircTurnstileToken = "";
-
             const message = document.getElementById("message");
             if (message) {
-                message.textContent = "Security verification could not be completed. Please try again.";
                 message.className =
                     "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700";
+                message.textContent =
+                    "Cloudflare verification failed. Error code: " + (errorCode || "Unknown");
             }
+            return true;
         };
     </script>
 
-    <!-- Cloudflare Turnstile script -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
-    <!-- Supabase authentication -->
-    <script type="module">
-        import { supabase } from "./assets/js/config.js";
-
-        const form = document.getElementById("loginForm");
-        const message = document.getElementById("message");
-        const button = document.getElementById("loginButton");
-        const passwordInput = document.getElementById("password");
-        const togglePassword = document.getElementById("togglePassword");
-
-        function showMessage(text) {
-            message.textContent = text;
-            message.className =
-                "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700";
-        }
-
-        function resetTurnstile() {
-            window.aircTurnstileToken = "";
-
-            if (window.turnstile) {
-                window.turnstile.reset();
-            }
-        }
-
-        togglePassword.addEventListener("click", () => {
-            const isPassword = passwordInput.type === "password";
-            passwordInput.type = isPassword ? "text" : "password";
-            togglePassword.textContent = isPassword ? "Hide" : "Show";
-            togglePassword.setAttribute("aria-pressed", String(isPassword));
-        });
-
-        form.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            message.classList.add("hidden");
-
-            const captchaToken = window.aircTurnstileToken;
-
-            if (!captchaToken) {
-                showMessage("Please complete the security verification before signing in.");
-                return;
-            }
-
-            button.disabled = true;
-            button.textContent = "Signing in...";
-
-            const email = document.getElementById("email").value.trim();
-            const password = passwordInput.value;
-
-            try {
-                const { data, error } = await supabase.auth.signInWithPassword({
-                    email,
-                    password,
-                    options: {
-                        captchaToken
-                    }
-                });
-
-                if (error) throw error;
-
-                const { data: profile, error: profileError } = await supabase
-                    .from("profiles")
-                    .select("role")
-                    .eq("id", data.user.id)
-                    .single();
-
-                if (profileError || !profile) {
-                    await supabase.auth.signOut();
-                    throw new Error(
-                        "We couldn't verify your portal account. Please contact AIRC for assistance."
-                    );
-                }
-
-                if (profile.role === "founder" || profile.role === "recruitment_admin") {
-
-                    window.location.replace("./admin/index.html");
-
-                } else if (profile.role === "advisor") {
-
-                    window.location.replace("./advisor-dashboard.html");
-
-                } else if (profile.role === "applicant") {
-
-                    // Check whether the applicant has an active researcher membership
-                    const { data: membership, error: membershipError } = await supabase
-                        .from("researcher_memberships")
-                        .select("id, status")
-                        .eq("profile_id", data.user.id)
-                        .eq("status", "active")
-                        .maybeSingle();
-
-                    if (membershipError) {
-                        await supabase.auth.signOut();
-                        throw new Error(
-                            "We couldn't verify your researcher membership. Please contact AIRC."
-                        );
-                    }
-
-                    if (membership) {
-                        window.location.replace("./researcher-dashboard.html");
-                    } else {
-                        window.location.replace("./applicant-dashboard.html");
-                    }
-
-                } else {
-
-                    await supabase.auth.signOut();
-
-                    throw new Error(
-                        "Your account does not have a valid portal role. Please contact AIRC."
-                    );
-                }
-
-            } catch (error) {
-                showMessage(error.message || "Unable to sign in. Please try again.");
-
-                // CAPTCHA tokens are single-use. Reset the widget for another attempt.
-                resetTurnstile();
-
-                button.disabled = false;
-                button.textContent = "Sign In";
-            }
-        });
-    </script>
 
     <script type="module" src="assets/js/main.js"></script>
 

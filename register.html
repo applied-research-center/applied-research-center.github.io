@@ -83,6 +83,46 @@
         </div>
     </div>
 
+    <!-- Cloudflare Turnstile -->
+    <div>
+        <div class="flex justify-center">
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGfsXul3-m5GzZDr" data-theme="light"
+                data-callback="onAircTurnstileSuccess" data-expired-callback="onAircTurnstileExpired"
+                data-error-callback="onAircTurnstileError">
+            </div>
+        </div>
+        <p class="mt-2 text-center text-xs text-gray-500">
+            Complete the security verification before signing in.
+        </p>
+    </div>
+
+    <script>
+        window.aircTurnstileToken = "";
+
+        window.onAircTurnstileSuccess = function (token) {
+            window.aircTurnstileToken = token || "";
+        };
+
+        window.onAircTurnstileExpired = function () {
+            window.aircTurnstileToken = "";
+        };
+
+        window.onAircTurnstileError = function (errorCode) {
+            window.aircTurnstileToken = "";
+            const message = document.getElementById("message");
+            if (message) {
+                message.className =
+                    "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700";
+                message.textContent =
+                    "Cloudflare verification failed. Error code: " + (errorCode || "Unknown");
+            }
+            return true;
+        };
+    </script>
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+
     <script type="module">
         import { supabase } from "./assets/js/config.js";
 
