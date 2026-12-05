@@ -688,6 +688,101 @@
                 return group;
             }
 
+            function renderProgress(container, project, counts) {
+                const mk = (tag, cls, text) => {
+                    const node = document.createElement(tag);
+                    if (cls) node.className = cls;
+                    if (text !== undefined && text !== null) node.textContent = text;
+                    return node;
+                };
+
+                const bar = (label, pct, detail, fillClass) => {
+                    const wrap = mk("div");
+                    const head = mk("div", "flex items-baseline justify-between gap-3");
+                    head.append(
+                        mk("p", "text-sm font-semibold text-gray-800", label),
+                        mk("p", "text-sm font-semibold text-gray-700", pct === null ? "" : pct + "%")
+                    );
+                    const track = mk("div", "mt-2 h-2.5 w-full overflow-hidden rounded-full bg-gray-100");
+                    track.setAttribute("role", "progressbar");
+                    track.setAttribute("aria-label", label);
+                    track.setAttribute("aria-valuemin", "0");
+                    track.setAttribute("aria-valuemax", "100");
+                    track.setAttribute("aria-valuenow", String(pct || 0));
+                    const fill = mk("div", "h-full rounded-full " + fillClass);
+                    fill.style.width = (pct || 0) + "%";
+                    track.appendChild(fill);
+                    wrap.append(head, track, mk("p", "mt-2 text-xs text-gray-500", detail));
+                    return wrap;
+                };
+
+                // Task completion (cancelled tasks are excluded by the database function)
+                let taskPct = null;
+                let taskDetail;
+                if (!counts) {
+                    taskDetail = "Task progress is not available.";
+                } else if (!counts.total_tasks) {
+                    taskDetail = "No tasks have been assigned yet.";
+                } else {
+                    taskPct = Math.round((counts.completed_tasks / counts.total_tasks) * 100);
+                    taskDetail = `${counts.completed_tasks} of ${counts.total_tasks} tasks completed`;
+                }
+
+                // Time elapsed between the start date and the expected end date
+                const toDate = value => value ? new Date(String(value).slice(0, 10) + "T00:00:00") : null;
+                const start = toDate(project.start_date);
+                const end = toDate(project.expected_end_date);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const dayMs = 86400000;
+                let timePct = null;
+                let timeDetail;
+
+                if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
+                    timeDetail = "Set a start date and an expected end date to see time progress.";
+                } else if (today < start) {
+                    const days = Math.round((start - today) / dayMs);
+                    timePct = 0;
+                    timeDetail = `Starts in ${days} day${days === 1 ? "" : "s"}.`;
+                } else if (today > end) {
+                    const days = Math.round((today - end) / dayMs);
+                    timePct = 100;
+                    timeDetail = `Planned end date passed ${days} day${days === 1 ? "" : "s"} ago.`;
+                } else {
+                    const totalDays = Math.round((end - start) / dayMs) + 1;
+                    const dayNumber = Math.round((today - start) / dayMs) + 1;
+                    timePct = Math.round((dayNumber / totalDays) * 100);
+                    timeDetail = `Day ${dayNumber} of ${totalDays}`;
+                }
+
+                container.replaceChildren(
+                    bar("Task completion", taskPct, taskDetail, "bg-[#5C1524]"),
+                    bar("Time elapsed", timePct, timeDetail, "bg-gray-400")
+                );
+            }
+
+            /**
+             * "Project progress": task completion + time elapsed.
+             * Task counts come from the get_project_progress() database function.
+             */
+            function renderProgressSection(project) {
+                const section = el("section");
+                section.appendChild(el("h4", "text-lg font-bold text-gray-900", "Project progress"));
+                const box = el("div", "mt-3 space-y-5");
+                box.appendChild(el("p", "text-sm text-gray-500", "Loading progress..."));
+                section.appendChild(box);
+
+                supabase
+                    .rpc("get_project_progress", { p_project_id: project.id })
+                    .then(({ data, error }) => {
+                        if (error) console.error("Could not load task progress:", error);
+                        const counts = !error && Array.isArray(data) && data.length ? data[0] : null;
+                        renderProgress(box, project, counts);
+                    });
+
+                return section;
+            }
+
             /**
              * "Project resources": named links added by administrators.
              * Loaded per project; RLS limits this to the person's own projects.
@@ -784,6 +879,7 @@
                 const body = el("div", "grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_280px]");
 
                 const sections = el("div", "space-y-6");
+                sections.appendChild(renderProgressSection(project));
                 sections.appendChild(renderTextSection("Project description", project.description));
                 sections.appendChild(renderTextSection("Research objectives", project.objectives));
                 sections.appendChild(renderTextSection("Methodology", project.methodology));
