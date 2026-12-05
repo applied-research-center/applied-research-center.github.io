@@ -492,3 +492,23 @@ footer {
         min-height: 42px;
     }
 }
+
+/* Desktop navigation: keep every item, including Join AIRC, on one row.
+   daisyUI gives .navbar-start and .navbar-end 50% width each and lets .menu wrap,
+   so a long brand name pushes the last item onto a second line. */
+@media (min-width: 1024px) {
+    .navbar-start {
+        width: auto;
+        flex: 0 1 auto;
+    }
+
+    .navbar-end {
+        width: auto;
+        flex: 1 1 auto;
+    }
+
+    .navbar-end .menu-horizontal {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+    }
+}

@@ -689,14 +689,63 @@
             }
 
             /**
+             * "Project resources": named links added by administrators.
+             * Loaded per project; RLS limits this to the person's own projects.
+             */
+            function renderResourcesSection(projectId) {
+                const section = el("section");
+                section.appendChild(el("h4", "text-lg font-bold text-gray-900", "Project resources"));
+                const list = el("div", "mt-3 space-y-2");
+                list.appendChild(el("p", "text-sm text-gray-500", "Loading resources..."));
+                section.appendChild(list);
+
+                supabase
+                    .from("project_resources")
+                    .select("id, title, url")
+                    .eq("project_id", projectId)
+                    .order("sort_order", { ascending: true })
+                    .order("created_at", { ascending: true })
+                    .then(({ data, error }) => {
+                        list.replaceChildren();
+
+                        if (error) {
+                            console.error("Could not load resources:", error);
+                            list.appendChild(el("p", "text-sm text-gray-500", "Resources could not be loaded."));
+                            return;
+                        }
+
+                        if (!data || !data.length) {
+                            list.appendChild(el("p", "text-sm text-gray-500", "No resources have been added yet."));
+                            return;
+                        }
+
+                        data.forEach(resource => {
+                            const safe = /^https?:\/\//i.test(resource.url || "");
+                            const item = el(
+                                safe ? "a" : "p",
+                                "flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-[#5C1524]" + (safe ? " hover:bg-[#F5EAED]" : ""),
+                            );
+                            if (safe) {
+                                item.href = resource.url;
+                                item.target = "_blank";
+                                item.rel = "noopener noreferrer";
+                            }
+                            item.appendChild(el("span", "min-w-0 break-words", resource.title));
+                            if (safe) item.appendChild(el("span", "", "↗"));
+                            list.appendChild(item);
+                        });
+                    });
+
+                return section;
+            }
+
+            /**
              * Full project card, mirroring admin/project-details.html:
              * title, summary, status, research area, dates, description, objectives,
              * methodology and the project team (researchers + advisors).
              * `teamData` is the object returned by loadMyProjectTeam().
              */
             function renderFullProjectCard(project, teamData, options = {}) {
-                const detailsUrl = options.detailsUrl
-                    ?? `./admin/project-details.html?id=${encodeURIComponent(project.id)}`;
                 const card = el("article", "overflow-hidden rounded-xl border border-gray-200 bg-white");
 
                 // Header
@@ -714,15 +763,6 @@
                 badges.appendChild(
                     el("span", "rounded-full bg-[#F5EAED] px-4 py-2 text-sm font-semibold text-[#5C1524]", formatStatus(project.status))
                 );
-                if (detailsUrl) {
-                    const link = el(
-                        "a",
-                        "rounded-lg border border-[#5C1524] px-4 py-2 text-sm font-semibold text-[#5C1524] hover:bg-[#F5EAED]",
-                        "Open project page →"
-                    );
-                    link.href = detailsUrl;
-                    badges.appendChild(link);
-                }
                 top.appendChild(badges);
                 header.appendChild(top);
 
@@ -747,6 +787,7 @@
                 sections.appendChild(renderTextSection("Project description", project.description));
                 sections.appendChild(renderTextSection("Research objectives", project.objectives));
                 sections.appendChild(renderTextSection("Methodology", project.methodology));
+                sections.appendChild(renderResourcesSection(project.id));
                 body.appendChild(sections);
 
                 const team = teamData?.byProject?.get(project.id) || { researchers: [], advisors: [] };
@@ -1079,7 +1120,7 @@
                 const title = document.createElement("div");
                 addTextElement(title, "h2", "text-base font-bold text-gray-900", task.title);
                 const project = assignedProjects.find(p => p.id === task.project_id);
-                if (project) { const projectLink = addTextElement(title, "a", "mt-1 inline-block text-sm font-medium text-[#6B2838] hover:underline", project.title); projectLink.href = `./admin/project-details.html?id=${encodeURIComponent(project.id)}`; }
+                if (project) addTextElement(title, "p", "mt-1 text-sm font-medium text-[#6B2838]", project.title);
                 else addTextElement(title, "p", "mt-1 text-sm font-medium text-[#6B2838]", "Assigned project");
                 head.appendChild(title); head.appendChild(makeStatusBadge(task.status)); card.appendChild(head);
                 if (task.description) addTextElement(card, "p", "mt-4 whitespace-pre-wrap text-sm leading-6 text-gray-600", task.description);

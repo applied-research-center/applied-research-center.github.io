@@ -291,6 +291,26 @@
                         </div>
                     </section>
 
+                    <div class="divider"></div>
+
+                    <!-- Project resources (links) -->
+                    <section class="space-y-5">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900">Project resources</h2>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Add links to documents, datasets, repositories or other shared material.
+                                Give each link a name. Only http:// and https:// links are accepted.
+                            </p>
+                        </div>
+
+                        <div id="resourceList" class="space-y-3"></div>
+
+                        <button id="addResourceButton" type="button"
+                            class="btn btn-sm btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">
+                            + Add link
+                        </button>
+                    </section>
+
                     <div class="rounded-lg bg-gray-50 p-4 text-sm leading-relaxed text-gray-600">
                         <strong class="text-gray-800">Project access:</strong>
                         Projects are stored privately in the Research Portal. Access is managed through administrator,
@@ -763,6 +783,138 @@
             }
         }
 
+        // ---- Project resources (named links) ----
+        const resourceList = document.getElementById("resourceList");
+        const addResourceButton = document.getElementById("addResourceButton");
+        let originalResourceIds = [];
+        let resourcesReady = !projectId;
+
+        function addResourceRow(resource = {}) {
+            const row = document.createElement("div");
+            row.className = "resource-row grid gap-3 rounded-lg border border-gray-200 p-4 md:grid-cols-[1fr_1.5fr_auto] md:items-end";
+            if (resource.id) row.dataset.id = resource.id;
+
+            const makeField = (labelText, className, type, placeholder, value, maxLength) => {
+                const wrap = document.createElement("div");
+                const label = document.createElement("label");
+                label.className = "mb-1 block text-xs font-semibold text-gray-600";
+                label.textContent = labelText;
+                const input = document.createElement("input");
+                input.type = type;
+                input.className = "input input-bordered w-full bg-white " + className;
+                input.placeholder = placeholder;
+                input.value = value || "";
+                if (maxLength) input.maxLength = maxLength;
+                wrap.append(label, input);
+                return wrap;
+            };
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "btn btn-sm btn-ghost text-red-700";
+            removeButton.textContent = "Remove";
+            removeButton.addEventListener("click", () => row.remove());
+
+            row.append(
+                makeField("Name", "resource-title", "text", "e.g. Dataset (Google Drive)", resource.title, 120),
+                makeField("Link", "resource-url", "url", "https://...", resource.url, 2000),
+                removeButton
+            );
+            resourceList.appendChild(row);
+        }
+
+        function readResourceRows() {
+            const rows = [];
+            resourceList.querySelectorAll(".resource-row").forEach(row => {
+                const title = row.querySelector(".resource-title").value.trim();
+                const url = row.querySelector(".resource-url").value.trim();
+                if (!title && !url) return;
+
+                if (!title || !url) {
+                    throw new Error("Each resource needs both a name and a link.");
+                }
+
+                let parsed;
+                try { parsed = new URL(url); } catch { parsed = null; }
+                if (!parsed || !["http:", "https:"].includes(parsed.protocol)) {
+                    throw new Error(`The link for "${title}" must start with http:// or https://`);
+                }
+
+                rows.push({ id: row.dataset.id || null, title, url });
+            });
+            return rows;
+        }
+
+        async function loadResources() {
+            if (!projectId) return;
+
+            const { data, error } = await supabase
+                .from("project_resources")
+                .select("id, title, url")
+                .eq("project_id", projectId)
+                .order("sort_order", { ascending: true })
+                .order("created_at", { ascending: true });
+
+            if (error) {
+                console.error("Could not load resources:", error);
+                const note = document.createElement("p");
+                note.className = "text-sm text-red-700";
+                note.textContent = "Existing resources could not be loaded, so resources cannot be edited right now.";
+                resourceList.replaceChildren(note);
+                addResourceButton.disabled = true;
+                return;
+            }
+
+            originalResourceIds = (data || []).map(item => item.id);
+            (data || []).forEach(addResourceRow);
+            resourcesReady = true;
+        }
+
+        async function saveResources(savedProjectId, userId, rows) {
+            const keptIds = rows.filter(row => row.id).map(row => row.id);
+            const removedIds = originalResourceIds.filter(id => !keptIds.includes(id));
+
+            if (removedIds.length) {
+                const { error } = await supabase
+                    .from("project_resources")
+                    .delete()
+                    .eq("project_id", savedProjectId)
+                    .in("id", removedIds);
+                if (error) throw error;
+            }
+
+            const updates = rows
+                .map((row, index) => ({ row, index }))
+                .filter(item => item.row.id)
+                .map(({ row, index }) => supabase
+                    .from("project_resources")
+                    .update({ title: row.title, url: row.url, sort_order: index })
+                    .eq("id", row.id)
+                    .eq("project_id", savedProjectId));
+
+            const updateResults = await Promise.all(updates);
+            const failed = updateResults.find(result => result.error);
+            if (failed) throw failed.error;
+
+            const fresh = rows
+                .map((row, index) => ({ row, index }))
+                .filter(item => !item.row.id)
+                .map(({ row, index }) => ({
+                    project_id: savedProjectId,
+                    title: row.title,
+                    url: row.url,
+                    sort_order: index,
+                    created_by: userId
+                }));
+
+            if (fresh.length) {
+                const { error } = await supabase.from("project_resources").insert(fresh);
+                if (error) throw error;
+            }
+        }
+
+        addResourceButton.addEventListener("click", () => addResourceRow());
+
         // Create or update the project and its team assignments.
         projectForm.addEventListener("submit", async (event) => {
             event.preventDefault();
@@ -793,6 +945,19 @@
 
             if (startDate && expectedEndDate && expectedEndDate < startDate) {
                 showFormMessage("Expected end date cannot be earlier than the start date.");
+                return;
+            }
+
+            let resourceRows;
+            try {
+                resourceRows = readResourceRows();
+            } catch (resourceValidationError) {
+                showFormMessage(resourceValidationError.message);
+                return;
+            }
+
+            if (projectId && !resourcesReady) {
+                showFormMessage("Existing resources could not be loaded, so the project cannot be saved safely. Please reload the page.");
                 return;
             }
 
@@ -858,6 +1023,21 @@
                 return;
             }
 
+            try {
+                await saveResources(data.id, user.id, resourceRows);
+            } catch (resourceError) {
+                console.error("Project resources save failed:", resourceError);
+
+                showFormMessage(
+                    `The project was saved, but its resources could not be updated: ${resourceError.message}. Please try saving again.`,
+                    "error"
+                );
+
+                saveButton.disabled = false;
+                saveButton.textContent = projectId ? "Save Changes" : "Save Project";
+                return;
+            }
+
             showFormMessage(
                 `Project "${data.title}" and its researcher and advisor assignments were saved successfully. Opening project details...`,
                 "success"
@@ -877,7 +1057,8 @@
 
                 await Promise.all([
                     loadResearchers(),
-                    loadAdvisors()
+                    loadAdvisors(),
+                    loadResources()
                 ]);
             })
             .catch(error => {
