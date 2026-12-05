@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project Details | AIRC Research Portal</title>
-    <meta name="description" content="View project information in the private AIRC Research Portal.">
+    <title>Projects | AIRC Research Portal</title>
+    <meta name="description" content="Manage research projects in the private AIRC Research Portal.">
     <link rel="icon" type="image/png" href="../assets/images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -13,891 +13,313 @@
 </head>
 
 <body class="min-h-screen bg-[#F8F6F5]">
+
     <header class="airc-bg-primary text-white shadow-md">
         <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
-            <a id="brandLink" href="./index.html" class="flex min-w-0 items-center gap-3 text-white hover:!text-white">
+            <a href="./index.html" class="flex min-w-0 items-center gap-3 text-white hover:!text-white">
                 <img src="../assets/images/logo.png" alt="AIRC logo" class="h-11 w-auto">
                 <span>
-                    <span class="block text-base font-bold leading-tight sm:text-lg">Applied Intelligence Research
-                        Center</span>
-                    <span class="mt-1 block text-xs text-white/75 sm:text-sm">Research Portal · Project Details</span>
+                    <span class="block text-base font-bold leading-tight sm:text-lg">
+                        Applied Intelligence Research Center
+                    </span>
+                    <span class="mt-1 block text-xs text-white/75 sm:text-sm">
+                        Research Portal · Project Management
+                    </span>
                 </span>
             </a>
+
             <div class="flex items-center gap-3">
-                <a id="headerProjectsLink" href="./projects.html"
-                    class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white sm:inline-flex">All
-                    Projects</a>
+                <a href="./index.html"
+                    class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white sm:inline-flex">
+                    Dashboard
+                </a>
                 <button id="logoutButton" type="button"
-                    class="btn btn-sm border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">Sign
-                    Out</button>
+                    class="btn btn-sm border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">
+                    Sign Out
+                </button>
             </div>
         </div>
     </header>
 
     <main class="airc-container py-10 md:py-14">
-        <div class="mb-6">
-            <a id="backLink" href="./projects.html" class="airc-text-primary text-sm font-semibold hover:underline">←
-                Back to
-                Projects</a>
+
+        <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">Research Management</p>
+                <h1 class="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">Projects</h1>
+                <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">
+                    Create, review and manage AIRC research projects.
+                </p>
+            </div>
+            <a href="./project-form.html" class="btn airc-bg-primary border-0 text-white hover:opacity-90">
+                + New Project
+            </a>
         </div>
 
-        <section class="airc-card overflow-hidden">
-            <div class="border-b border-gray-100 p-6 md:p-8">
-                <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                    <div class="min-w-0">
-                        <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">Project overview</p>
-                        <h1 id="projectTitle" class="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">Project details
-                        </h1>
-                        <p id="projectSummary" class="mt-3 max-w-3xl leading-relaxed text-gray-600">Project information
-                            will appear here when project records are connected.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span id="projectStatus"
-                            class="badge badge-lg border-0 bg-[#F5EAED] px-4 py-3 font-semibold text-[#5C1524]">Status
-                            pending</span>
-                        <a id="editProjectButton" href="#" class="btn btn-sm btn-outline hidden">Edit</a>
-                        <button id="archiveProjectButton" type="button"
-                            class="btn btn-sm btn-outline hidden">Archive</button>
-                        <button id="deleteProjectButton" type="button"
-                            class="btn btn-sm btn-outline btn-error hidden">Delete</button>
-                    </div>
-                </div>
-                <div class="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm text-gray-600">
-                    <p><span class="font-semibold text-gray-800">Research area:</span> <span id="researchArea">Not
-                            set</span></p>
-                    <p><span class="font-semibold text-gray-800">Start date:</span> <span id="startDate">Not set</span>
-                    </p>
-                    <p><span class="font-semibold text-gray-800">Expected end:</span> <span id="endDate">Not set</span>
-                    </p>
-                </div>
-            </div>
+        <div id="pageMessage" class="mb-6 hidden rounded-lg border p-4 text-sm" role="status" aria-live="polite"></div>
 
-            <div class="grid gap-8 p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-                <div class="space-y-8">
-                    <section>
-                        <h2 class="text-xl font-bold text-gray-900">Project description</h2>
-                        <p id="projectDescription" class="mt-3 whitespace-pre-line leading-relaxed text-gray-600">The
-                            project background, scope, and description will be displayed here.</p>
-                    </section>
-                    <section>
-                        <h2 class="text-xl font-bold text-gray-900">Research objectives</h2>
-                        <p id="projectObjectives" class="mt-3 whitespace-pre-line leading-relaxed text-gray-600">
-                            Research objectives will be displayed here.</p>
-                    </section>
-                    <section>
-                        <h2 class="text-xl font-bold text-gray-900">Methodology</h2>
-                        <p id="projectMethodology" class="mt-3 whitespace-pre-line leading-relaxed text-gray-600">The
-                            research methodology will be displayed here.</p>
-                    </section>
-                    <section>
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h2 class="text-xl font-bold text-gray-900">Project timeline</h2>
-                                <p class="mt-1 text-sm text-gray-500">Key milestones and project progress.</p>
-                            </div>
-                            <span class="text-xs font-medium text-gray-400">Coming in a later step</span>
-                        </div>
-                        <div class="mt-4 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center">
-                            <p class="font-semibold text-gray-700">No milestones available</p>
-                            <p class="mt-1 text-sm text-gray-500">Project milestones will appear here after the timeline
-                                module is connected.</p>
-                        </div>
-                    </section>
-                </div>
-
-                <aside class="space-y-6">
-                    <section class="rounded-xl border border-gray-200 p-5">
-                        <h2 class="text-lg font-bold text-gray-900">Project team</h2>
-                        <div class="mt-4">
-                            <p class="text-sm font-semibold text-gray-700">Researchers</p>
-                            <div id="assignedResearchers" class="mt-2 space-y-3">
-                                <p class="text-sm text-gray-500">Loading assigned researchers...</p>
-                            </div>
-                        </div>
-                        <div class="my-4 border-t border-gray-100"></div>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-700">Advisors</p>
-                            <div id="assignedAdvisors" class="mt-2 space-y-3">
-                                <p class="text-sm text-gray-500">Loading assigned advisors...</p>
-                            </div>
-                        </div>
-                    </section>
-                    <section class="rounded-xl border border-gray-200 p-5">
-                        <h2 class="text-lg font-bold text-gray-900">Project resources</h2>
-                        <div class="mt-3 rounded-lg bg-gray-50 p-4 text-sm text-gray-500">
-                            Documents, datasets, and shared resources will be listed here when resource management is
-                            added.
-                        </div>
-                    </section>
-                    <section class="rounded-xl border border-gray-200 p-5">
-                        <h2 class="text-lg font-bold text-gray-900">Recent activity</h2>
-                        <p class="mt-3 text-sm text-gray-500">Project updates and activity history will appear here.</p>
-                    </section>
-                </aside>
-            </div>
+        <!-- Statistics -->
+        <section class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Project statistics">
+            <article class="airc-card p-5">
+                <p class="text-sm font-medium text-gray-500">Total Projects</p>
+                <p id="totalProjects" class="mt-2 text-3xl font-bold text-gray-900">—</p>
+            </article>
+            <article class="airc-card p-5">
+                <p class="text-sm font-medium text-gray-500">Active</p>
+                <p id="activeProjects" class="mt-2 text-3xl font-bold text-gray-900">—</p>
+            </article>
+            <article class="airc-card p-5">
+                <p class="text-sm font-medium text-gray-500">Planning</p>
+                <p id="planningProjects" class="mt-2 text-3xl font-bold text-gray-900">—</p>
+            </article>
+            <article class="airc-card p-5">
+                <p class="text-sm font-medium text-gray-500">Archived</p>
+                <p id="archivedProjects" class="mt-2 text-3xl font-bold text-gray-900">—</p>
+            </article>
         </section>
 
-        <div id="pageMessage" class="mt-5 hidden rounded-lg border p-4 text-sm" role="status" aria-live="polite"></div>
-        <p class="mt-5 text-xs leading-relaxed text-gray-500">Project information is loaded from the private AIRC
-            Research Portal. Milestones, resources, and activity will be added in later modules.</p>
+        <!-- Project list -->
+        <section class="airc-card p-5 md:p-7">
+            <div class="mb-5 grid gap-3 sm:grid-cols-3">
+                <label class="form-control">
+                    <span class="label"><span class="label-text">Search projects</span></span>
+                    <input id="projectSearch" type="search" class="input input-bordered"
+                        placeholder="Title or research area">
+                </label>
+
+                <label class="form-control">
+                    <span class="label"><span class="label-text">Status</span></span>
+                    <select id="statusFilter" class="select select-bordered">
+                        <option value="">All statuses</option>
+                        <option value="planning">Planning</option>
+                        <option value="active">Active</option>
+                        <option value="on_hold">On hold</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </label>
+
+                <label class="form-control">
+                    <span class="label"><span class="label-text">Archive</span></span>
+                    <select id="archiveFilter" class="select select-bordered">
+                        <option value="current">Current projects</option>
+                        <option value="archived">Archived only</option>
+                        <option value="all">All projects</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Research area</th>
+                            <th>Status</th>
+                            <th>Start</th>
+                            <th>Expected end</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projectsTableBody">
+                        <tr>
+                            <td colspan="6" class="py-10 text-center text-gray-500">Loading projects...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
     <footer class="airc-footer">
         <div class="airc-container">
             <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
-                <p class="text-sm text-gray-300">© <span id="currentYear"></span> Applied Intelligence Research Center
+                <p class="text-sm text-gray-300">
+                    © <span id="currentYear"></span> Applied Intelligence Research Center
                 </p>
                 <a href="../index.html" class="text-sm text-gray-300 hover:text-white">Back to AIRC Website</a>
             </div>
         </div>
     </footer>
 
-    <script src="../assets/js/main.js"></script>
-    <script type="module">
+    <script type="module" src="../assets/js/main.js"></script>
 
+    <script type="module">
         import { supabase } from "../assets/js/config.js";
 
-        // ---- ProjectUI (inline helpers) ----
-        const ProjectUI = (() => {
-            // Shared helpers for the advisor and researcher dashboards.
-            // Shows an assigned project in full (same sections as admin/project-details.html)
-            // together with its team: researchers (photo + university) and advisors.
+        const ADMIN_ROLES = ["founder", "recruitment_admin"];
+        const STATUS_LABELS = {
+            planning: "Planning",
+            active: "Active",
+            on_hold: "On hold",
+            completed: "Completed"
+        };
+        const STATUS_CLASSES = {
+            planning: "bg-sky-50 text-sky-700",
+            active: "bg-green-50 text-green-700",
+            on_hold: "bg-amber-50 text-amber-800",
+            completed: "bg-gray-100 text-gray-700"
+        };
 
-
-            const AVATAR_BUCKET = "applicant-photos";
-
-            function formatStatus(status) {
-                return ({
-                    planning: "Planning",
-                    active: "Active",
-                    on_hold: "On hold",
-                    completed: "Completed"
-                })[status] || (status || "unknown").replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase());
-            }
-
-            function formatLongDate(value) {
-                if (!value) return "Not set";
-                return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric"
-                });
-            }
-
-            function initialsOf(name) {
-                return (name || "?")
-                    .trim()
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map(part => part.charAt(0).toUpperCase())
-                    .join("") || "?";
-            }
-
-            function el(tag, className, text) {
-                const node = document.createElement(tag);
-                if (className) node.className = className;
-                if (text !== undefined && text !== null) node.textContent = text;
-                return node;
-            }
-
-            async function signedPhotoUrl(path) {
-                if (!path) return null;
-                const { data, error } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, 3600);
-                if (error) {
-                    console.warn("Could not create photo URL:", error.message);
-                    return null;
-                }
-                return data?.signedUrl || null;
-            }
-
-            /**
-             * Loads every member of every project the signed-in user belongs to
-             * (as researcher or advisor) through the get_my_project_team() RPC.
-             * Returns { available, meId, byProject: Map<projectId, {researchers, advisors}> }.
-             */
-            async function loadMyProjectTeam() {
-                const result = { available: false, meId: null, byProject: new Map() };
-
-                const { data: sessionData } = await supabase.auth.getSession();
-                result.meId = sessionData?.session?.user?.id || null;
-
-                const { data, error } = await supabase.rpc("get_my_project_team");
-                if (error) {
-                    console.warn("Could not load project teams (is get_my_project_team() created?):", error.message);
-                    return result;
-                }
-                result.available = true;
-
-                const rows = data || [];
-                const photoByPath = new Map();
-                await Promise.all(
-                    [...new Set(rows.map(row => row.avatar_path).filter(Boolean))].map(async path => {
-                        photoByPath.set(path, await signedPhotoUrl(path));
-                    })
-                );
-
-                rows.forEach(row => {
-                    let photo = row.avatar_path ? photoByPath.get(row.avatar_path) : null;
-                    if (!photo && row.member_role === "advisor" && /^https?:\/\//i.test(row.photo_url || "")) {
-                        photo = row.photo_url;
-                    }
-
-                    if (!result.byProject.has(row.project_id)) {
-                        result.byProject.set(row.project_id, { researchers: [], advisors: [] });
-                    }
-                    const team = result.byProject.get(row.project_id);
-                    const member = { ...row, photo };
-                    (row.member_role === "advisor" ? team.advisors : team.researchers).push(member);
-                });
-
-                const byName = (a, b) => (a.full_name || "").localeCompare(b.full_name || "");
-                result.byProject.forEach(team => {
-                    team.researchers.sort(byName);
-                    team.advisors.sort(byName);
-                });
-
-                return result;
-            }
-
-            /** One person row: round photo (or initials) + name + university/affiliation. */
-            function renderPersonCard(member, meId = null) {
-                const card = el("div", "flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3");
-
-                const fallback = el(
-                    "div",
-                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]",
-                    initialsOf(member.full_name)
-                );
-
-                if (member.photo) {
-                    const image = el("img", "h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover");
-                    image.alt = member.full_name || "Team member";
-                    image.src = member.photo;
-                    image.onerror = () => image.replaceWith(fallback);
-                    card.appendChild(image);
-                } else {
-                    card.appendChild(fallback);
-                }
-
-                const details = el("div", "min-w-0");
-                const nameLine = el("p", "font-semibold text-gray-800", member.full_name || "Unnamed member");
-                if (meId && member.profile_id === meId) {
-                    nameLine.appendChild(el("span", "ml-2 text-xs font-medium text-gray-400", "(You)"));
-                }
-                details.appendChild(nameLine);
-
-                if (member.member_role === "advisor") {
-                    const place = member.affiliation || member.university;
-                    details.appendChild(el("p", "mt-0.5 text-xs text-gray-500", place || "Affiliation not provided"));
-                    if (member.expertise) {
-                        details.appendChild(el("p", "mt-0.5 text-xs text-gray-400", member.expertise));
-                    }
-                } else {
-                    details.appendChild(el("p", "mt-0.5 text-xs text-gray-500", member.university || "University not provided"));
-                    if (member.email) {
-                        details.appendChild(el("p", "mt-0.5 break-all text-xs text-gray-400", member.email));
-                    }
-                }
-
-                card.appendChild(details);
-                return card;
-            }
-
-            function renderTextSection(title, value) {
-                const section = el("section");
-                section.appendChild(el("h4", "text-lg font-bold text-gray-900", title));
-                section.appendChild(
-                    el("p", "mt-2 whitespace-pre-line leading-relaxed text-gray-600", value || "Not provided")
-                );
-                return section;
-            }
-
-            function renderTeamGroup(title, members, emptyText, meId) {
-                const group = el("div");
-                group.appendChild(el("p", "text-sm font-semibold text-gray-700", title));
-                const list = el("div", "mt-2 space-y-3");
-                if (members.length) {
-                    members.forEach(member => list.appendChild(renderPersonCard(member, meId)));
-                } else {
-                    list.appendChild(el("p", "text-sm text-gray-500", emptyText));
-                }
-                group.appendChild(list);
-                return group;
-            }
-
-            /**
-             * Full project card, mirroring admin/project-details.html:
-             * title, summary, status, research area, dates, description, objectives,
-             * methodology and the project team (researchers + advisors).
-             * `teamData` is the object returned by loadMyProjectTeam().
-             */
-            function renderFullProjectCard(project, teamData, options = {}) {
-                const detailsUrl = options.detailsUrl
-                    ?? `./admin/project-details.html?id=${encodeURIComponent(project.id)}`;
-                const card = el("article", "overflow-hidden rounded-xl border border-gray-200 bg-white");
-
-                // Header
-                const header = el("div", "border-b border-gray-100 p-5 sm:p-6");
-                const top = el("div", "flex flex-wrap items-start justify-between gap-3");
-                const heading = el("div", "min-w-0");
-                heading.appendChild(el("p", "text-xs font-bold uppercase tracking-widest text-[#5C1524]", "Project overview"));
-                heading.appendChild(el("h3", "mt-1 text-2xl font-bold text-gray-900", project.title || "Untitled project"));
-                heading.appendChild(
-                    el("p", "mt-2 max-w-3xl leading-relaxed text-gray-600", project.summary || "No project summary available.")
-                );
-                top.appendChild(heading);
-
-                const badges = el("div", "flex flex-wrap items-center gap-2");
-                badges.appendChild(
-                    el("span", "rounded-full bg-[#F5EAED] px-4 py-2 text-sm font-semibold text-[#5C1524]", formatStatus(project.status))
-                );
-                if (detailsUrl) {
-                    const link = el(
-                        "a",
-                        "rounded-lg border border-[#5C1524] px-4 py-2 text-sm font-semibold text-[#5C1524] hover:bg-[#F5EAED]",
-                        "Open project page →"
-                    );
-                    link.href = detailsUrl;
-                    badges.appendChild(link);
-                }
-                top.appendChild(badges);
-                header.appendChild(top);
-
-                const meta = el("div", "mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm text-gray-600");
-                [
-                    ["Research area:", project.research_area || "Not set"],
-                    ["Start date:", formatLongDate(project.start_date)],
-                    ["Expected end:", formatLongDate(project.expected_end_date)]
-                ].forEach(([label, value]) => {
-                    const line = el("p");
-                    line.appendChild(el("span", "font-semibold text-gray-800", label));
-                    line.appendChild(document.createTextNode(` ${value}`));
-                    meta.appendChild(line);
-                });
-                header.appendChild(meta);
-                card.appendChild(header);
-
-                // Body: text sections + team
-                const body = el("div", "grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_280px]");
-
-                const sections = el("div", "space-y-6");
-                sections.appendChild(renderTextSection("Project description", project.description));
-                sections.appendChild(renderTextSection("Research objectives", project.objectives));
-                sections.appendChild(renderTextSection("Methodology", project.methodology));
-                body.appendChild(sections);
-
-                const team = teamData?.byProject?.get(project.id) || { researchers: [], advisors: [] };
-                const aside = el("aside", "h-fit rounded-xl border border-gray-200 p-4");
-                aside.appendChild(el("h4", "text-lg font-bold text-gray-900", "Project team"));
-
-                if (teamData && !teamData.available) {
-                    aside.appendChild(el("p", "mt-3 text-sm text-gray-500", "Team information is not available yet."));
-                } else {
-                    const groups = el("div", "mt-3 space-y-4");
-                    groups.appendChild(renderTeamGroup("Advisors", team.advisors, "No advisors assigned yet.", teamData?.meId));
-                    groups.appendChild(el("div", "border-t border-gray-100"));
-                    groups.appendChild(renderTeamGroup("Researchers", team.researchers, "No researchers assigned yet.", teamData?.meId));
-                    aside.appendChild(groups);
-                }
-                body.appendChild(aside);
-
-                card.appendChild(body);
-                return card;
-            }
-
-            /**
-             * "My Advisors" overview for a researcher: each distinct advisor once,
-             * with the titles of the projects they advise.
-             */
-            function renderAdvisorOverview(container, teamData, projects) {
-                container.replaceChildren();
-
-                if (!teamData?.available) {
-                    container.appendChild(el("p", "text-sm text-gray-500", "Advisor information is not available yet."));
-                    return;
-                }
-
-                const titleById = new Map((projects || []).map(project => [project.id, project.title]));
-                const advisors = new Map();
-
-                teamData.byProject.forEach((team, projectId) => {
-                    if (!titleById.has(projectId)) return;
-                    team.advisors.forEach(advisor => {
-                        if (!advisors.has(advisor.profile_id)) advisors.set(advisor.profile_id, { advisor, projects: [] });
-                        advisors.get(advisor.profile_id).projects.push(titleById.get(projectId));
-                    });
-                });
-
-                if (!advisors.size) {
-                    container.appendChild(el("p", "text-sm text-gray-500", "No advisor has been assigned to your projects yet."));
-                    return;
-                }
-
-                advisors.forEach(({ advisor, projects: titles }) => {
-                    const wrap = el("div");
-                    wrap.appendChild(renderPersonCard(advisor, null));
-                    wrap.appendChild(el("p", "mt-1 px-1 text-xs text-gray-400", `Advising: ${titles.join(", ")}`));
-                    container.appendChild(wrap);
-                });
-            }
-
-            return { formatStatus, loadMyProjectTeam, renderPersonCard, renderFullProjectCard, renderAdvisorOverview };
-        })();
-        const { loadMyProjectTeam, renderPersonCard } = ProjectUI;
-
-
-        const params = new URLSearchParams(window.location.search);
-        const projectId = params.get("id");
+        const tableBody = document.getElementById("projectsTableBody");
         const pageMessage = document.getElementById("pageMessage");
-        const editButton = document.getElementById("editProjectButton");
-        const archiveButton = document.getElementById("archiveProjectButton");
-        const deleteButton = document.getElementById("deleteProjectButton");
+        let allProjects = [];
 
-        let currentProject = null;
-
-        // Founders and recruitment admins can manage projects.
-        // Advisors and researchers (role "applicant") get a read-only view of their own projects.
-        const MANAGER_ROLES = ["founder", "recruitment_admin"];
-        const VIEWER_ROLES = ["advisor", "applicant"];
-        let canManage = false;
-        let viewerTeam = null;
-
-        function showAccessDenied(message, linkHref = "../login.html", linkLabel = "Sign In") {
-            const main = document.querySelector("main");
-            main.innerHTML = `
-        <section class="airc-card mx-auto max-w-xl p-8 text-center">
-            <h1 class="text-2xl font-bold text-gray-900">Access Restricted</h1>
-            <p id="accessMessage" class="mt-3 text-gray-600"></p>
-            <a id="accessLink" href="#" class="btn airc-bg-primary mt-6 border-0 text-white"></a>
-        </section>`;
-
-            const accessLink = main.querySelector("#accessLink");
-            accessLink.href = linkHref;
-            accessLink.textContent = linkLabel;
-
-            main.querySelector("#accessMessage").textContent = message;
-        }
-
-        function showMessage(message, type = "success") {
-            pageMessage.className = type === "error"
-                ? "mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-                : "mt-5 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800";
-
-            pageMessage.textContent = message;
-            pageMessage.classList.remove("hidden");
-        }
-
-        function setText(id, value, fallback = "Not provided") {
-            document.getElementById(id).textContent = value || fallback;
+        function setMessage(text, type) {
+            pageMessage.textContent = text || "";
+            pageMessage.classList.toggle("hidden", !text);
+            pageMessage.classList.remove(
+                "border-red-300", "bg-red-50", "text-red-800",
+                "border-green-300", "bg-green-50", "text-green-800"
+            );
+            if (text) {
+                pageMessage.classList.add(
+                    ...(type === "error"
+                        ? ["border-red-300", "bg-red-50", "text-red-800"]
+                        : ["border-green-300", "bg-green-50", "text-green-800"])
+                );
+            }
         }
 
         function formatDate(value) {
             if (!value) return "Not set";
+            const date = new Date(String(value).slice(0, 10) + "T00:00:00");
+            return Number.isNaN(date.getTime())
+                ? "Not set"
+                : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+        }
 
-            return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "long",
-                day: "numeric"
+        function showAccessDenied(message) {
+            document.querySelector("main").innerHTML = `
+                <section class="airc-card mx-auto max-w-xl p-8 text-center">
+                    <h1 class="text-2xl font-bold text-gray-900">Access Restricted</h1>
+                    <p id="accessMessage" class="mt-3 text-gray-600"></p>
+                    <a href="./index.html" class="btn btn-primary mt-6">Back to Dashboard</a>
+                </section>`;
+            document.getElementById("accessMessage").textContent = message;
+        }
+
+        function renderTableMessage(text) {
+            tableBody.replaceChildren();
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 6;
+            cell.className = "py-10 text-center text-gray-500";
+            cell.textContent = text;
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+        }
+
+        function updateStatistics() {
+            const current = allProjects.filter(p => !p.archived_at);
+            document.getElementById("totalProjects").textContent = allProjects.length;
+            document.getElementById("activeProjects").textContent =
+                current.filter(p => p.status === "active").length;
+            document.getElementById("planningProjects").textContent =
+                current.filter(p => p.status === "planning").length;
+            document.getElementById("archivedProjects").textContent =
+                allProjects.filter(p => p.archived_at).length;
+        }
+
+        function makeCell(text, className) {
+            const cell = document.createElement("td");
+            if (className) cell.className = className;
+            cell.textContent = text;
+            return cell;
+        }
+
+        function renderProjects() {
+            const term = document.getElementById("projectSearch").value.trim().toLowerCase();
+            const status = document.getElementById("statusFilter").value;
+            const archive = document.getElementById("archiveFilter").value;
+
+            const filtered = allProjects.filter(project => {
+                const matchesText =
+                    (project.title || "").toLowerCase().includes(term) ||
+                    (project.research_area || "").toLowerCase().includes(term);
+                const matchesArchive =
+                    archive === "all" ||
+                    (archive === "archived" ? Boolean(project.archived_at) : !project.archived_at);
+                return matchesText && matchesArchive && (!status || project.status === status);
+            });
+
+            if (!filtered.length) {
+                renderTableMessage(allProjects.length
+                    ? "No projects match your search or selected filters."
+                    : "No projects have been created yet.");
+                return;
+            }
+
+            tableBody.replaceChildren();
+
+            filtered.forEach(project => {
+                const row = document.createElement("tr");
+
+                const titleCell = document.createElement("td");
+                const title = document.createElement("p");
+                title.className = "font-semibold text-gray-900";
+                title.textContent = project.title || "Untitled project";
+                if (project.archived_at) {
+                    const tag = document.createElement("span");
+                    tag.className = "ml-2 text-xs font-semibold text-gray-500";
+                    tag.textContent = "Archived";
+                    title.appendChild(tag);
+                }
+                const summary = document.createElement("p");
+                summary.className = "mt-1 max-w-sm text-xs text-gray-500";
+                summary.textContent = project.summary || "No summary";
+                titleCell.append(title, summary);
+
+                const statusCell = document.createElement("td");
+                const badge = document.createElement("span");
+                badge.className = "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold " +
+                    (STATUS_CLASSES[project.status] || "bg-gray-100 text-gray-700");
+                badge.textContent = STATUS_LABELS[project.status] || project.status || "Unknown";
+                statusCell.appendChild(badge);
+
+                const actionsCell = document.createElement("td");
+                actionsCell.className = "text-right whitespace-nowrap";
+
+                const view = document.createElement("a");
+                view.className = "btn btn-sm btn-outline";
+                view.href = "./project-details.html?id=" + encodeURIComponent(project.id);
+                view.textContent = "View";
+
+                const edit = document.createElement("a");
+                edit.className = "btn btn-sm btn-ghost ml-1";
+                edit.href = "./project-form.html?id=" + encodeURIComponent(project.id);
+                edit.textContent = "Edit";
+
+                actionsCell.append(view, edit);
+
+                row.append(
+                    titleCell,
+                    makeCell(project.research_area || "Not set"),
+                    statusCell,
+                    makeCell(formatDate(project.start_date)),
+                    makeCell(formatDate(project.expected_end_date)),
+                    actionsCell
+                );
+                tableBody.appendChild(row);
             });
         }
 
-        async function loadProject() {
+        async function loadProjects() {
             const { data, error } = await supabase
                 .from("projects")
-                .select("id, title, slug, research_area, summary, description, objectives, methodology, status, start_date, expected_end_date, archived_at, created_at")
-                .eq("id", projectId)
-                .maybeSingle();
+                .select("id, title, slug, research_area, summary, status, start_date, expected_end_date, archived_at, created_at")
+                .order("created_at", { ascending: false });
 
             if (error) {
-                console.error("Project loading failed:", error);
-                showMessage("Could not load this project. Please check your database permissions.", "error");
+                console.error("Could not load projects:", error);
+                renderTableMessage("Could not load projects. Please check your database permissions.");
+                setMessage("Projects could not be loaded: " + error.message, "error");
                 return;
             }
 
-            if (!data) {
-                showMessage("This project could not be found. It may have been deleted.", "error");
-                return;
-            }
-
-            currentProject = data;
-
-            setText("projectTitle", data.title);
-            setText("projectSummary", data.summary);
-            setText("researchArea", data.research_area);
-            setText("startDate", formatDate(data.start_date));
-            setText("endDate", formatDate(data.expected_end_date));
-            setText("projectDescription", data.description);
-            setText("projectObjectives", data.objectives);
-            setText("projectMethodology", data.methodology);
-
-            const status = document.getElementById("projectStatus");
-
-            status.textContent = ({
-                planning: "Planning",
-                active: "Active",
-                on_hold: "On hold",
-                completed: "Completed"
-            })[data.status] || data.status;
-
-            const existingArchivedLabel = document.getElementById("archivedLabel");
-
-            if (existingArchivedLabel) {
-                existingArchivedLabel.remove();
-            }
-
-            if (data.archived_at) {
-                const archivedLabel = document.createElement("span");
-                archivedLabel.id = "archivedLabel";
-                archivedLabel.className = "ml-2 text-xs font-semibold text-gray-500";
-                archivedLabel.textContent = "Archived";
-                status.after(archivedLabel);
-            }
-
-            // Edit / archive / delete are shown to administrators only.
-            if (canManage) {
-                editButton.href = `./project-form.html?id=${encodeURIComponent(data.id)}`;
-                editButton.classList.remove("hidden");
-
-                archiveButton.textContent = data.archived_at ? "Restore Project" : "Archive Project";
-                archiveButton.classList.remove("hidden");
-
-                deleteButton.classList.remove("hidden");
-            }
+            allProjects = data || [];
+            updateStatistics();
+            renderProjects();
         }
-
-        function createInitials(name) {
-            return (name || "Researcher")
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map(part => part.charAt(0).toUpperCase())
-                .join("");
-        }
-
-        async function loadAssignedResearchers() {
-            const container = document.getElementById("assignedResearchers");
-
-            container.textContent = "Loading assigned researchers...";
-
-            const { data: assignments, error: assignmentError } = await supabase
-                .from("project_researchers")
-                .select("profile_id")
-                .eq("project_id", projectId);
-
-            if (assignmentError) {
-                console.error("Could not load project researchers:", assignmentError);
-                container.textContent = "Could not load assigned researchers.";
-                return;
-            }
-
-            if (!assignments || assignments.length === 0) {
-                container.textContent = "No researchers assigned to this project yet.";
-                return;
-            }
-
-            const profileIds = assignments.map(item => item.profile_id);
-
-            const { data: researchers, error: researcherError } = await supabase
-                .from("profiles")
-                .select("id, full_name, email, avatar_path")
-                .in("id", profileIds)
-                .order("full_name");
-
-            if (researcherError) {
-                console.error("Could not load researcher profiles:", researcherError);
-                container.textContent = "Could not load researcher information.";
-                return;
-            }
-
-            container.replaceChildren();
-
-            for (const researcher of (researchers || [])) {
-                let photoUrl = null;
-
-                if (researcher.avatar_path) {
-                    const { data: imageData, error: imageError } = await supabase
-                        .storage
-                        .from("applicant-photos")
-                        .createSignedUrl(researcher.avatar_path, 3600);
-
-                    if (imageError) {
-                        console.error(
-                            `Could not load photo for ${researcher.full_name}:`,
-                            imageError
-                        );
-                    } else {
-                        photoUrl = imageData?.signedUrl || null;
-                    }
-                }
-
-                const card = document.createElement("div");
-                card.className = "flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3";
-
-                const details = document.createElement("div");
-                details.className = "min-w-0";
-
-                const name = document.createElement("p");
-                name.className = "font-semibold text-gray-800";
-                name.textContent = researcher.full_name || "Unnamed researcher";
-
-                const email = document.createElement("p");
-                email.className = "mt-1 break-all text-xs text-gray-500";
-                email.textContent = researcher.email || "";
-
-                if (photoUrl) {
-                    const image = document.createElement("img");
-                    image.src = photoUrl;
-                    image.alt = researcher.full_name || "Researcher";
-                    image.className = "h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover";
-
-                    image.onerror = () => {
-                        const fallback = document.createElement("div");
-                        fallback.className = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
-                        fallback.textContent = createInitials(researcher.full_name);
-                        image.replaceWith(fallback);
-                    };
-
-                    card.appendChild(image);
-                } else {
-                    const fallback = document.createElement("div");
-                    fallback.className = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
-                    fallback.textContent = createInitials(researcher.full_name);
-                    card.appendChild(fallback);
-                }
-
-                details.append(name, email);
-                card.appendChild(details);
-                container.appendChild(card);
-            }
-        }
-
-
-        async function loadAssignedAdvisors() {
-            const container = document.getElementById("assignedAdvisors");
-
-            container.textContent = "Loading assigned advisors...";
-
-            const { data: assignments, error: assignmentError } = await supabase
-                .from("project_advisors")
-                .select("advisor_id")
-                .eq("project_id", projectId);
-
-            if (assignmentError) {
-                console.error("Could not load project advisors:", assignmentError);
-                container.textContent = "Could not load assigned advisors.";
-                return;
-            }
-
-            if (!assignments || assignments.length === 0) {
-                container.textContent = "No advisors assigned to this project yet.";
-                return;
-            }
-
-            const advisorIds = assignments.map(item => item.advisor_id);
-
-            const { data: advisors, error: advisorError } = await supabase
-                .from("advisors")
-                .select("id, profile_id, expertise, affiliation, photo_url")
-                .in("id", advisorIds);
-
-            if (advisorError) {
-                console.error("Could not load advisor records:", advisorError);
-                container.textContent = "Could not load advisor information.";
-                return;
-            }
-
-            if (!advisors || advisors.length === 0) {
-                container.textContent = "No advisor information is available.";
-                return;
-            }
-
-            const profileIds = advisors.map(advisor => advisor.profile_id);
-
-            const { data: profiles, error: profileError } = await supabase
-                .from("profiles")
-                .select("id, full_name, email, avatar_path")
-                .in("id", profileIds);
-
-            if (profileError) {
-                console.error("Could not load advisor profiles:", profileError);
-                container.textContent = "Could not load advisor profiles.";
-                return;
-            }
-
-            const profileMap = new Map(
-                (profiles || []).map(profile => [profile.id, profile])
-            );
-
-            container.replaceChildren();
-
-            for (const advisor of advisors) {
-                const profile = profileMap.get(advisor.profile_id);
-
-                if (!profile) continue;
-
-                let photoUrl = advisor.photo_url || null;
-
-                // If an advisor has an uploaded profile photo, use it instead.
-                if (profile.avatar_path) {
-                    const { data: imageData, error: imageError } = await supabase
-                        .storage
-                        .from("applicant-photos")
-                        .createSignedUrl(profile.avatar_path, 3600);
-
-                    if (imageError) {
-                        console.error(
-                            `Could not load photo for ${profile.full_name}:`,
-                            imageError
-                        );
-                    } else {
-                        photoUrl = imageData?.signedUrl || photoUrl;
-                    }
-                }
-
-                const card = document.createElement("div");
-                card.className =
-                    "flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3";
-
-                const details = document.createElement("div");
-                details.className = "min-w-0";
-
-                const name = document.createElement("p");
-                name.className = "font-semibold text-gray-800";
-                name.textContent = profile.full_name || "Unnamed advisor";
-
-                const affiliation = document.createElement("p");
-                affiliation.className = "mt-1 text-xs text-gray-500";
-                affiliation.textContent = advisor.affiliation || "Affiliation not provided";
-
-                if (photoUrl) {
-                    const image = document.createElement("img");
-                    image.src = photoUrl;
-                    image.alt = profile.full_name || "Advisor";
-                    image.className =
-                        "h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover";
-
-                    image.onerror = () => {
-                        const fallback = document.createElement("div");
-                        fallback.className =
-                            "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
-                        fallback.textContent = createInitials(profile.full_name);
-                        image.replaceWith(fallback);
-                    };
-
-                    card.appendChild(image);
-                } else {
-                    const fallback = document.createElement("div");
-                    fallback.className =
-                        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
-                    fallback.textContent = createInitials(profile.full_name);
-                    card.appendChild(fallback);
-                }
-
-                details.append(name, affiliation);
-                card.appendChild(details);
-                container.appendChild(card);
-            }
-
-            if (!container.children.length) {
-                container.textContent = "No advisor profiles are available.";
-            }
-        }
-
-        function renderViewerTeam() {
-            const team = viewerTeam?.byProject?.get(projectId) || { researchers: [], advisors: [] };
-            const fill = (containerId, members, emptyText) => {
-                const container = document.getElementById(containerId);
-                container.replaceChildren();
-                if (!members.length) {
-                    container.textContent = emptyText;
-                    return;
-                }
-                members.forEach(member => container.appendChild(renderPersonCard(member, viewerTeam.meId)));
-            };
-            fill("assignedResearchers", team.researchers, "No researchers assigned to this project yet.");
-            fill("assignedAdvisors", team.advisors, "No advisors assigned to this project yet.");
-        }
-
-        function enableViewerMode(role) {
-            const dashboard = role === "advisor" ? "../advisor-dashboard.html" : "../researcher-dashboard.html";
-
-            document.getElementById("brandLink").href = dashboard;
-
-            const headerLink = document.getElementById("headerProjectsLink");
-            headerLink.href = dashboard;
-            headerLink.textContent = "My Dashboard";
-
-            const backLink = document.getElementById("backLink");
-            backLink.href = dashboard;
-            backLink.textContent = "← Back to Dashboard";
-
-            const note = document.createElement("span");
-            note.className = "text-xs font-semibold text-gray-500";
-            note.textContent = "View only";
-            document.getElementById("projectStatus").after(note);
-
-            return dashboard;
-        }
-
-        // Archive and restore
-        archiveButton.addEventListener("click", async () => {
-            if (!canManage || !currentProject) return;
-
-            const shouldArchive = !currentProject.archived_at;
-
-            const prompt = shouldArchive
-                ? `Archive "${currentProject.title}"? It can be restored later.`
-                : `Restore "${currentProject.title}"?`;
-
-            if (!window.confirm(prompt)) return;
-
-            const { error } = await supabase
-                .from("projects")
-                .update({
-                    archived_at: shouldArchive ? new Date().toISOString() : null
-                })
-                .eq("id", currentProject.id);
-
-            if (error) {
-                console.error("Project archive update failed:", error);
-                showMessage("Could not update the project. Check the archived_at column and update policy.", "error");
-                return;
-            }
-
-            showMessage(shouldArchive ? "Project archived." : "Project restored.");
-            await loadProject();
-        });
-
-        // Permanently delete project
-        deleteButton.addEventListener("click", async () => {
-            if (!canManage || !currentProject) return;
-
-            const confirmed = window.confirm(
-                `Permanently delete "${currentProject.title}"? This cannot be undone. Related records may prevent deletion to protect project data.`
-            );
-
-            if (!confirmed) return;
-
-            const { error } = await supabase
-                .from("projects")
-                .delete()
-                .eq("id", currentProject.id);
-
-            if (error) {
-                console.error("Project deletion failed:", error);
-
-                showMessage(
-                    error.code === "23503"
-                        ? "This project has related records and cannot be deleted. Archive it instead."
-                        : "The project could not be deleted. Please verify the delete permission.",
-                    "error"
-                );
-
-                return;
-            }
-
-            window.location.replace("./projects.html");
-        });
 
         async function initializePage() {
             const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -918,44 +340,17 @@
                 return;
             }
 
-            canManage = MANAGER_ROLES.includes(profile.role);
-            const isViewer = VIEWER_ROLES.includes(profile.role);
-
-            if (!canManage && !isViewer) {
-                showAccessDenied("Your account does not have access to project pages.");
+            if (!ADMIN_ROLES.includes(profile.role)) {
+                showAccessDenied("AIRC administrator access is required to manage projects.");
                 return;
             }
 
-            let dashboard = null;
-            if (isViewer) dashboard = enableViewerMode(profile.role);
-
-            if (!projectId) {
-                showMessage("No project ID was provided.", "error");
-                return;
-            }
-
-            if (isViewer) {
-                // Only projects the person is assigned to can be opened.
-                viewerTeam = await loadMyProjectTeam();
-                if (viewerTeam.available && !viewerTeam.byProject.has(projectId)) {
-                    showAccessDenied("This project is not assigned to you.", dashboard, "Back to Dashboard");
-                    return;
-                }
-            }
-
-            await loadProject();
-
-            if (currentProject) {
-                if (isViewer && viewerTeam?.available) {
-                    renderViewerTeam();
-                } else {
-                    await Promise.all([
-                        loadAssignedResearchers(),
-                        loadAssignedAdvisors()
-                    ]);
-                }
-            }
+            await loadProjects();
         }
+
+        ["projectSearch", "statusFilter", "archiveFilter"].forEach(id => {
+            document.getElementById(id).addEventListener(id === "projectSearch" ? "input" : "change", renderProjects);
+        });
 
         document.getElementById("logoutButton").addEventListener("click", async () => {
             await supabase.auth.signOut();
@@ -963,10 +358,11 @@
         });
 
         initializePage().catch(error => {
-            console.error("Project details initialization failed:", error);
-            showAccessDenied("Something went wrong while checking your access. Please sign in again.");
+            console.error("Projects page initialization failed:", error);
+            setMessage("Something went wrong: " + error.message, "error");
         });
     </script>
+
 </body>
 
 </html>

@@ -189,7 +189,7 @@
         </div>
     </footer>
 
-    <script src="../assets/js/main.js"></script>
+    <script type="module" src="../assets/js/main.js"></script>
 
     <script type="module">
         import { supabase } from "../assets/js/config.js";
@@ -318,7 +318,13 @@
                 return;
             }
 
-            await loadSupportingData();
+            // Supporting data (project names, researcher names) must never block the task list.
+            try {
+                await loadSupportingData();
+            } catch (supportError) {
+                console.warn("Supporting data could not be loaded:", supportError);
+            }
+
             await loadTasks();
         }
 
