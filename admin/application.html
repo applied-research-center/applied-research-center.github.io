@@ -104,6 +104,66 @@
                     </button>
                 </div>
 
+                <!-- Bulk assessment -->
+                <details id="bulkAssessmentBox" class="airc-card mb-6 p-5">
+                    <summary class="cursor-pointer text-sm font-bold text-[#5C1524]">
+                        Assign one assessment to everyone in the Assessment stage
+                    </summary>
+
+                    <div class="mt-5 grid gap-4 md:grid-cols-2">
+                        <div class="md:col-span-2">
+                            <label for="bulkTitle" class="mb-2 block text-sm font-semibold text-gray-700">Title</label>
+                            <input id="bulkTitle" type="text" maxlength="150"
+                                class="input input-bordered w-full bg-white" placeholder="e.g. Literature review task">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="bulkInstructions"
+                                class="mb-2 block text-sm font-semibold text-gray-700">Instructions</label>
+                            <textarea id="bulkInstructions" rows="5" maxlength="4000"
+                                class="textarea textarea-bordered w-full bg-white"
+                                placeholder="What applicants should do, expected format, evaluation criteria..."></textarea>
+                        </div>
+
+                        <div>
+                            <label for="bulkMaterials" class="mb-2 block text-sm font-semibold text-gray-700">
+                                Materials link (optional)
+                            </label>
+                            <input id="bulkMaterials" type="url" maxlength="2000"
+                                class="input input-bordered w-full bg-white" placeholder="https://...">
+                        </div>
+
+                        <div>
+                            <label for="bulkDue" class="mb-2 block text-sm font-semibold text-gray-700">
+                                Deadline (optional)
+                            </label>
+                            <input id="bulkDue" type="datetime-local" class="input input-bordered w-full bg-white">
+                        </div>
+
+                        <div>
+                            <label for="bulkScope" class="mb-2 block text-sm font-semibold text-gray-700">
+                                Who receives it
+                            </label>
+                            <select id="bulkScope" class="select select-bordered w-full bg-white"></select>
+                        </div>
+
+                        <label class="flex items-start gap-3 self-end text-sm text-gray-700">
+                            <input id="bulkOverwrite" type="checkbox" class="checkbox checkbox-sm mt-0.5">
+                            <span>Replace the assessment for applicants who already have one
+                                (links they already submitted are kept).</span>
+                        </label>
+                    </div>
+
+                    <p id="bulkSummary" class="mt-4 text-sm text-gray-600"></p>
+
+                    <button id="bulkAssignButton" type="button"
+                        class="btn mt-3 airc-bg-primary border-0 text-white hover:opacity-90">
+                        Assign to everyone
+                    </button>
+
+                    <p id="bulkMessage" class="mt-3 text-sm" role="status" aria-live="polite"></p>
+                </details>
+
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <p id="resultCount" class="text-sm text-gray-500">
                         Loading applications...
@@ -556,6 +616,8 @@
         // --------------------------------------------------
 
         function renderApplications() {
+            updateBulkAssessmentScope();
+
             const query = searchInput.value.trim().toLowerCase();
             const selectedStatus = statusFilter.value;
 
@@ -1214,6 +1276,156 @@
         }
 
         saveAssessmentButton.addEventListener("click", saveAssessment);
+
+        // --------------------------------------------------
+        // Bulk assessment: one assessment for everyone currently in the Assessment stage
+        // --------------------------------------------------
+
+        const bulkTitle = document.getElementById("bulkTitle");
+        const bulkInstructions = document.getElementById("bulkInstructions");
+        const bulkMaterials = document.getElementById("bulkMaterials");
+        const bulkDue = document.getElementById("bulkDue");
+        const bulkScope = document.getElementById("bulkScope");
+        const bulkOverwrite = document.getElementById("bulkOverwrite");
+        const bulkSummary = document.getElementById("bulkSummary");
+        const bulkAssignButton = document.getElementById("bulkAssignButton");
+        const bulkMessage = document.getElementById("bulkMessage");
+
+        function setBulkMessage(text, type) {
+            bulkMessage.textContent = text || "";
+            bulkMessage.className =
+                "mt-3 text-sm " + (type === "success" ? "text-green-700" : "text-red-700");
+        }
+
+        function bulkTargets() {
+            const scope = bulkScope.value;
+            return allApplications.filter(application =>
+                application.status === "assessment" &&
+                (!scope || application.position_id === scope)
+            );
+        }
+
+        function updateBulkSummary() {
+            const count = bulkTargets().length;
+            bulkSummary.textContent = count
+                ? `${count} applicant${count === 1 ? " is" : "s are"} currently in the Assessment stage` +
+                  (bulkScope.value ? " for this position." : ".")
+                : "No applicants are in the Assessment stage right now.";
+            bulkAssignButton.disabled = count === 0;
+        }
+
+        function updateBulkAssessmentScope() {
+            const previous = bulkScope.value;
+            const positions = new Map();
+
+            allApplications
+                .filter(application => application.status === "assessment")
+                .forEach(application => {
+                    positions.set(application.position_id, application.position_title || "Position");
+                });
+
+            bulkScope.replaceChildren(
+                new Option("All positions", ""),
+                ...[...positions].map(([id, title]) => new Option(title, id))
+            );
+
+            if ([...bulkScope.options].some(option => option.value === previous)) {
+                bulkScope.value = previous;
+            }
+
+            updateBulkSummary();
+        }
+
+        async function assignBulkAssessment() {
+            const targets = bulkTargets();
+            const title = bulkTitle.value.trim();
+            const instructions = bulkInstructions.value.trim();
+            const materials = bulkMaterials.value.trim();
+            const overwrite = bulkOverwrite.checked;
+
+            if (!targets.length) {
+                setBulkMessage("No applicants are in the Assessment stage.");
+                return;
+            }
+
+            if (!title) {
+                setBulkMessage("Please enter an assessment title.");
+                return;
+            }
+
+            if (materials) {
+                let parsed;
+                try { parsed = new URL(materials); } catch { parsed = null; }
+                if (!parsed || !["http:", "https:"].includes(parsed.protocol)) {
+                    setBulkMessage("The materials link must start with http:// or https://");
+                    return;
+                }
+            }
+
+            let dueIso = null;
+            if (bulkDue.value) {
+                const due = new Date(bulkDue.value);
+                if (Number.isNaN(due.getTime())) {
+                    setBulkMessage("The deadline is not a valid date.");
+                    return;
+                }
+                dueIso = due.toISOString();
+            }
+
+            const confirmed = confirm(
+                `Assign "${title}" to ${targets.length} applicant${targets.length === 1 ? "" : "s"} ` +
+                "currently in the Assessment stage?\n\n" +
+                (overwrite
+                    ? "Existing assessments will be replaced (submitted links are kept)."
+                    : "Applicants who already have an assessment will be skipped.")
+            );
+            if (!confirmed) return;
+
+            bulkAssignButton.disabled = true;
+            bulkAssignButton.textContent = "Assigning...";
+            setBulkMessage("");
+
+            try {
+                const now = new Date().toISOString();
+                const rows = targets.map(application => ({
+                    application_id: application.id,
+                    title,
+                    instructions: instructions || null,
+                    materials_url: materials || null,
+                    due_at: dueIso,
+                    updated_at: now
+                }));
+
+                const { data, error } = await supabase
+                    .from("application_assessments")
+                    .upsert(rows, overwrite
+                        ? { onConflict: "application_id" }
+                        : { onConflict: "application_id", ignoreDuplicates: true })
+                    .select("application_id");
+
+                if (error) throw error;
+
+                const written = (data || []).length;
+
+                setBulkMessage(
+                    overwrite
+                        ? `Assessment saved for ${written} applicant${written === 1 ? "" : "s"}.`
+                        : `Assigned to ${written} applicant${written === 1 ? "" : "s"}. ` +
+                          `${targets.length - written} already had an assessment and ${targets.length - written === 1 ? "was" : "were"} skipped.`,
+                    "success"
+                );
+
+                if (selectedApplication) loadAssessment(selectedApplication.id);
+            } catch (error) {
+                setBulkMessage("Could not assign the assessment: " + error.message);
+            } finally {
+                bulkAssignButton.textContent = "Assign to everyone";
+                updateBulkSummary();
+            }
+        }
+
+        bulkScope.addEventListener("change", updateBulkSummary);
+        bulkAssignButton.addEventListener("click", assignBulkAssessment);
 
         // --------------------------------------------------
         // Save application status
