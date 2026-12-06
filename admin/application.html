@@ -119,6 +119,7 @@
                         <table class="table table-zebra">
                             <thead>
                                 <tr>
+                                    <th>No.</th>
                                     <th>Applicant</th>
                                     <th>Position</th>
                                     <th>Submitted</th>
@@ -129,7 +130,7 @@
 
                             <tbody id="applicationsTable">
                                 <tr>
-                                    <td colspan="5" class="py-8 text-center text-gray-500">
+                                    <td colspan="6" class="py-8 text-center text-gray-500">
                                         Loading applications...
                                     </td>
                                 </tr>
@@ -493,7 +494,7 @@
                 message
             );
 
-            cell.colSpan = 5;
+            cell.colSpan = 6;
             row.append(cell);
 
             applicationsTable.replaceChildren(row);
@@ -542,8 +543,25 @@
                 return;
             }
 
+            // Permanent tracking number: 1 = earliest submission, counted across ALL
+            // applications, so a number does not change when searching or filtering.
+            const numberById = new Map(
+                [...allApplications]
+                    .sort((a, b) =>
+                        new Date(a.created_at) - new Date(b.created_at) ||
+                        String(a.id).localeCompare(String(b.id))
+                    )
+                    .map((application, index) => [application.id, index + 1])
+            );
+
             const rows = filtered.map(application => {
                 const row = document.createElement("tr");
+
+                const numberCell = createElement(
+                    "td",
+                    "whitespace-nowrap font-semibold text-gray-700",
+                    String(numberById.get(application.id))
+                );
 
                 const applicantCell = document.createElement("td");
 
@@ -591,6 +609,7 @@
                 actionCell.append(viewButton);
 
                 row.append(
+                    numberCell,
                     applicantCell,
                     positionCell,
                     dateCell,
