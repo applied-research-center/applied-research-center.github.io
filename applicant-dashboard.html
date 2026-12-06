@@ -97,6 +97,20 @@
             </div>
         </section>
 
+        <!-- Assessments -->
+        <section id="assessmentSection" class="hidden bg-white py-12 md:py-16">
+            <div class="airc-container">
+                <div class="mb-7">
+                    <p class="airc-text-primary mb-2 text-sm font-bold uppercase tracking-widest">Next step</p>
+                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Your Assessment</h2>
+                    <p class="mt-2 text-gray-600">
+                        Read the instructions, upload your work to Google Drive and submit the link below.
+                    </p>
+                </div>
+                <div id="assessmentCards" class="space-y-6"></div>
+            </div>
+        </section>
+
         <!-- Applicant applications -->
         <section class="airc-bg-light py-12 md:py-16">
             <div class="airc-container">
@@ -398,6 +412,202 @@
         }
 
 
+        // --------------------------------------------------
+        // Assessments (details are set by AIRC; applicants submit a Google Drive link)
+        // --------------------------------------------------
+
+        function formatDateTime(value) {
+            if (!value) return "—";
+            const date = new Date(value);
+            return Number.isNaN(date.getTime())
+                ? "—"
+                : date.toLocaleString(undefined, {
+                    year: "numeric", month: "short", day: "numeric",
+                    hour: "numeric", minute: "2-digit"
+                });
+        }
+
+        function isGoogleDriveLink(value) {
+            try {
+                const url = new URL(value);
+                return url.protocol === "https:" &&
+                    ["drive.google.com", "docs.google.com"].includes(url.hostname);
+            } catch {
+                return false;
+            }
+        }
+
+        function buildAssessmentCard(application, assessment) {
+            const positionData = application.recruitment_positions;
+            const positionTitle = Array.isArray(positionData) ? positionData[0]?.title : positionData?.title;
+
+            const dueDate = assessment.due_at ? new Date(assessment.due_at) : null;
+            const deadlinePassed = Boolean(dueDate && dueDate.getTime() < Date.now());
+            const open = application.status === "assessment" && !deadlinePassed;
+
+            const card = document.createElement("article");
+            card.className = "airc-card p-6 md:p-8";
+
+            card.append(
+                createTextElement("p", (positionTitle || "Position") + " · " + (application.application_ref || ""),
+                    "text-sm font-semibold text-[#5C1524]"),
+                createTextElement("h3", assessment.title, "mt-1 text-xl font-bold text-gray-900")
+            );
+
+            if (assessment.instructions) {
+                card.append(createTextElement("p", assessment.instructions,
+                    "mt-4 whitespace-pre-line leading-relaxed text-gray-700"));
+            }
+
+            if (assessment.materials_url && /^https?:\/\//i.test(assessment.materials_url)) {
+                const materials = document.createElement("a");
+                materials.href = assessment.materials_url;
+                materials.target = "_blank";
+                materials.rel = "noopener noreferrer";
+                materials.className = "mt-4 inline-flex rounded-lg border border-[#5C1524] px-4 py-2 text-sm font-semibold text-[#5C1524] hover:bg-[#F5EAED]";
+                materials.textContent = "Open assessment materials ↗";
+                card.append(materials);
+            }
+
+            if (dueDate) {
+                card.append(createTextElement(
+                    "p",
+                    (deadlinePassed ? "Deadline passed: " : "Deadline: ") + formatDateTime(assessment.due_at),
+                    "mt-4 text-sm font-semibold " + (deadlinePassed ? "text-red-700" : "text-gray-800")
+                ));
+            }
+
+            // Current submission
+            const submissionBox = document.createElement("div");
+            submissionBox.className = "mt-5 rounded-lg bg-gray-50 p-4 text-sm";
+
+            const renderSubmission = (url, when) => {
+                submissionBox.replaceChildren();
+                if (!url) {
+                    submissionBox.textContent = "You have not submitted a link yet.";
+                    return;
+                }
+                const heading = createTextElement("p", "Your submission", "font-semibold text-gray-800");
+                const link = document.createElement("a");
+                link.href = url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.className = "mt-1 block break-all text-[#5C1524] underline";
+                link.textContent = url;
+                submissionBox.append(heading, link,
+                    createTextElement("p", "Submitted: " + formatDateTime(when), "mt-2 text-xs text-gray-500"));
+            };
+            renderSubmission(assessment.submission_url, assessment.submitted_at);
+            card.append(submissionBox);
+
+            if (!open) {
+                card.append(createTextElement(
+                    "p",
+                    deadlinePassed
+                        ? "The submission deadline has passed."
+                        : "Submissions are closed for this assessment.",
+                    "mt-4 text-sm text-gray-600"
+                ));
+                return card;
+            }
+
+            // Submission form
+            const label = createTextElement("label",
+                assessment.submission_url ? "Update your Google Drive link" : "Google Drive link",
+                "mb-2 mt-5 block text-sm font-semibold text-gray-700");
+            const input = document.createElement("input");
+            input.type = "url";
+            input.className = "input input-bordered w-full bg-white";
+            input.placeholder = "https://drive.google.com/...";
+            input.maxLength = 2000;
+            input.id = "assessmentLink-" + application.id;
+            label.htmlFor = input.id;
+
+            const help = createTextElement(
+                "p",
+                'Upload your work to Google Drive and set sharing to "Anyone with the link can view" ' +
+                "(or share it with applied.irc@gmail.com). Then paste the link here. " +
+                "You can update the link until the deadline.",
+                "mt-2 text-xs text-gray-500"
+            );
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn mt-4 airc-bg-primary border-0 text-white hover:opacity-90";
+            button.textContent = assessment.submission_url ? "Update Link" : "Submit Link";
+
+            const feedback = createTextElement("p", "", "mt-3 text-sm");
+            feedback.setAttribute("role", "status");
+            feedback.setAttribute("aria-live", "polite");
+
+            button.addEventListener("click", async () => {
+                const value = input.value.trim();
+                feedback.className = "mt-3 text-sm text-red-700";
+
+                if (!isGoogleDriveLink(value)) {
+                    feedback.textContent = "Please enter a Google Drive or Google Docs link that starts with https://";
+                    return;
+                }
+
+                button.disabled = true;
+                button.textContent = "Submitting...";
+                feedback.textContent = "";
+
+                const { data, error } = await supabase.rpc("submit_assessment", {
+                    p_application_id: application.id,
+                    p_url: value
+                });
+
+                if (error) {
+                    console.error("Assessment submission failed:", error);
+                    feedback.textContent = error.message || "Could not submit your link. Please try again.";
+                } else {
+                    renderSubmission(value, data || new Date().toISOString());
+                    input.value = "";
+                    feedback.className = "mt-3 text-sm text-green-700";
+                    feedback.textContent = "Your link was submitted. You can update it until the deadline.";
+                    label.textContent = "Update your Google Drive link";
+                }
+
+                button.disabled = false;
+                button.textContent = "Update Link";
+            });
+
+            card.append(label, input, help, button, feedback);
+            return card;
+        }
+
+        async function loadAssessments(applications) {
+            const section = document.getElementById("assessmentSection");
+            const container = document.getElementById("assessmentCards");
+            if (!section || !container || !applications.length) return;
+
+            const { data, error } = await supabase
+                .from("application_assessments")
+                .select("application_id, title, instructions, materials_url, due_at, submission_url, submitted_at")
+                .in("application_id", applications.map(application => application.id));
+
+            if (error) {
+                console.error("Could not load assessments:", error);
+                return;
+            }
+
+            const byApplication = new Map((data || []).map(item => [item.application_id, item]));
+            const cards = [];
+
+            applications.forEach(application => {
+                const assessment = byApplication.get(application.id);
+                if (!assessment) return;
+                if (application.status !== "assessment" && !assessment.submission_url) return;
+                cards.push(buildAssessmentCard(application, assessment));
+            });
+
+            if (!cards.length) return;
+
+            container.replaceChildren(...cards);
+            section.classList.remove("hidden");
+        }
+
         async function loadApplications(userId) {
             const { data, error } = await supabase
                 .from("applications")
@@ -497,6 +707,8 @@
 
                 applicationsContainer.append(row);
             });
+
+            loadAssessments(data);
 
             return appliedPositionIds;
         }
