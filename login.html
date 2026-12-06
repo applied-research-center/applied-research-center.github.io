@@ -303,15 +303,19 @@
         window.onAircTurnstileError = function (errorCode) {
             window.aircTurnstileToken = "";
 
+            const code = String(errorCode || "Unknown");
             const message = document.getElementById("message");
 
             if (message) {
                 message.className =
                     "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700";
 
-                message.textContent =
-                    "Cloudflare verification failed. Error code: " +
-                    (errorCode || "Unknown");
+                message.textContent = /^(300|600)/.test(code)
+                    ? "The security check could not run in your browser (code " + code + "). " +
+                    "Please turn off any VPN, ad blocker or privacy extension for this site, " +
+                    "update your browser or try a different one, then reload the page. " +
+                    "If it keeps failing, contact applied.irc@gmail.com."
+                    : "Cloudflare verification failed. Error code: " + code;
             }
 
             return true;
