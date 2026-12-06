@@ -325,6 +325,7 @@
     <!-- Cloudflare Turnstile script -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
+
     <!-- Supabase authentication -->
     <script type="module">
         import { supabase } from "./assets/js/config.js";
@@ -363,7 +364,9 @@
             const captchaToken = window.aircTurnstileToken;
 
             if (!captchaToken) {
-                showMessage("Please complete the security verification before signing in.");
+                showMessage(
+                    "Please complete the security verification before signing in."
+                );
                 return;
             }
 
@@ -374,6 +377,7 @@
             const password = passwordInput.value;
 
             try {
+                // Step 1: Authenticate user
                 const { data, error } = await supabase.auth.signInWithPassword({
                     email,
                     password,
@@ -384,64 +388,96 @@
 
                 if (error) throw error;
 
+                if (!data.user) {
+                    throw new Error("Authentication succeeded but no user was returned.");
+                }
+
+                // Step 2: Retrieve the authenticated user's profile
                 const { data: profile, error: profileError } = await supabase
                     .from("profiles")
-                    .select("role")
+                    .select("id, role")
                     .eq("id", data.user.id)
-                    .single();
+                    .maybeSingle();
 
-                if (profileError || !profile) {
+                if (profileError) {
+                    console.error("AIRC profile lookup failed:", profileError);
+
                     await supabase.auth.signOut();
+
                     throw new Error(
-                        "We couldn't verify your portal account. Please contact AIRC for assistance."
+                        `Profile lookup failed: ${profileError.message}` +
+                        (profileError.code ? ` (Code: ${profileError.code})` : "")
                     );
                 }
 
-                if (profile.role === "founder" || profile.role === "recruitment_admin") {
+                if (!profile) {
+                    await supabase.auth.signOut();
 
+                    throw new Error(
+                        "No portal profile was found for this authenticated account."
+                    );
+                }
+
+                // Step 3: Route users according to their role
+                if (
+                    profile.role === "founder" ||
+                    profile.role === "recruitment_admin"
+                ) {
                     window.location.replace("./admin/index.html");
-
-                } else if (profile.role === "advisor") {
-
-                    window.location.replace("./advisor-dashboard.html");
-
-                } else if (profile.role === "applicant") {
-
-                    // Check whether the applicant has an active researcher membership
-                    const { data: profile, error: profileError } = await supabase
-                        .from("profiles")
-                        .select("id, role")
-                        .eq("id", data.user.id)
-                        .maybeSingle();
-
-                    if (profileError) {
-                        console.error("Profile lookup failed:", profileError);
-                        await supabase.auth.signOut();
-                        throw new Error(
-                            "Unable to retrieve your portal profile. Please contact AIRC."
-                        );
-                    }
-
-                    if (!profile) {
-                        await supabase.auth.signOut();
-                        throw new Error(
-                            "Your portal profile was not found. Please contact AIRC."
-                        );
-                    }
-
-                } else {
-
-                    await supabase.auth.signOut();
-
-                    throw new Error(
-                        "Your account does not have a valid portal role. Please contact AIRC."
-                    );
+                    return;
                 }
+
+                if (profile.role === "advisor") {
+                    window.location.replace("./advisor-dashboard.html");
+                    return;
+                }
+
+                if (profile.role === "applicant") {
+                    // Check for an active Research Associate membership
+                    const { data: membership, error: membershipError } =
+                        await supabase
+                            .from("researcher_memberships")
+                            .select("id, status")
+                            .eq("profile_id", data.user.id)
+                            .eq("status", "active")
+                            .maybeSingle();
+
+                    if (membershipError) {
+                        console.error(
+                            "AIRC researcher membership lookup failed:",
+                            membershipError
+                        );
+
+                        await supabase.auth.signOut();
+
+                        throw new Error(
+                            `Membership lookup failed: ${membershipError.message}`
+                        );
+                    }
+
+                    if (membership) {
+                        window.location.replace("./researcher-dashboard.html");
+                    } else {
+                        window.location.replace("./applicant-dashboard.html");
+                    }
+
+                    return;
+                }
+
+                // Step 4: Reject unsupported roles
+                await supabase.auth.signOut();
+
+                throw new Error(
+                    `Your account has an unsupported portal role: ${profile.role || "none"}.`
+                );
 
             } catch (error) {
-                showMessage(error.message || "Unable to sign in. Please try again.");
+                console.error("AIRC login error:", error);
 
-                // CAPTCHA tokens are single-use. Reset the widget for another attempt.
+                showMessage(
+                    error.message || "Unable to sign in. Please try again."
+                );
+
                 resetTurnstile();
 
                 button.disabled = false;
