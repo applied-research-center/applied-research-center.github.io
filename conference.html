@@ -31,7 +31,7 @@
                     <ul class="menu menu-horizontal items-center gap-1">
                         <li><a href="./index.html" class="text-white hover:!text-white">Home</a></li>
                         <li><a href="./about.html" class="text-white hover:!text-white">About</a></li>
-                        <li><a href="./team.html" class="text-white hover:!text-white">People</a></li>
+                        <li><a href="./leadership.html" class="text-white hover:!text-white">Leadership</a></li>
                         <li>
                             <details>
                                 <summary class="text-white">Research</summary>
@@ -76,7 +76,7 @@
                             class="menu dropdown-content z-50 mt-3 w-64 rounded-box bg-white p-3 text-gray-800 shadow-xl">
                             <li><a href="./index.html">Home</a></li>
                             <li><a href="./about.html">About AIRC</a></li>
-                            <li><a href="./team.html">People</a></li>
+                            <li><a href="./leadership.html">Leadership</a></li>
                             <li><a href="./research.html">Artificial Intelligence</a></li>
                             <li><a href="./research2.html">Computer Vision</a></li>
                             <li><a href="./journal.html">Journals</a></li>
@@ -159,16 +159,19 @@
     <!-- Footer -->
     <footer class="airc-footer">
         <div class="mt-6 airc-container">
-            <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
-                <div class="col-span-2">
+            <div class="grid grid-cols-1 gap-8 text-center md:grid-cols-4 md:text-left">
+
+                <!-- Brand -->
+                <div class="md:col-span-2">
                     <h2 class="text-xl font-bold text-white">Applied Intelligence Research Center</h2>
-                    <p class="mt-3 max-w-md text-sm leading-relaxed text-gray-300">
-                        An independent research center advancing artificial intelligence through scientific
-                        exploration and collaborative research.
+                    <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-300 md:mx-0">
+                        An independent, non-profit research organization advancing artificial
+                        intelligence through scientific exploration and collaborative research.
                     </p>
-                    <div class="mt-4 flex items-center gap-3">
+
+                    <div class="mt-4 flex items-center justify-center gap-3 md:justify-start">
                         <a href="https://www.facebook.com/applied.irc.official" target="_blank"
-                            rel="noopener noreferrer" aria-label="AIRC on Facebook (opens in a new tab)"
+                            rel="noopener noreferrer" aria-label="AIRC on Facebook"
                             class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10 hover:!text-white">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                 class="h-5 w-5" aria-hidden="true">
@@ -176,8 +179,9 @@
                                     d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                             </svg>
                         </a>
+
                         <a href="https://www.linkedin.com/company/applied-irc-official/" target="_blank"
-                            rel="noopener noreferrer" aria-label="AIRC on LinkedIn (opens in a new tab)"
+                            rel="noopener noreferrer" aria-label="AIRC on LinkedIn"
                             class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10 hover:!text-white">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
                                 class="h-5 w-5" aria-hidden="true">
@@ -188,40 +192,40 @@
                     </div>
                 </div>
 
-                <div class="col-span-2 md:ml-40 md:col-span-1">
+                <!-- Explore -->
+                <div>
                     <h3 class="mb-4 font-semibold text-white">Explore</h3>
                     <ul class="space-y-2 text-sm">
                         <li><a href="./about.html">About AIRC</a></li>
-                        <li><a href="./team.html">People</a></li>
+                        <li><a href="./leadership.html">Leadership</a></li>
                         <li><a href="./research.html">Research</a></li>
                         <li><a href="./journal.html">Publications</a></li>
                     </ul>
                 </div>
 
-                <div class="col-span-2 md:ml-36 md:col-span-1">
+                <!-- Get Involved -->
+                <div>
                     <h3 class="mb-4 font-semibold text-white">Get Involved</h3>
                     <ul class="space-y-2 text-sm">
                         <li><a href="./join.html" data-auth-nav>Join AIRC</a></li>
                         <li><a href="./register.html">Create Account</a></li>
                         <li><a href="./login.html">Applicant Login</a></li>
-                        <li>
-                            <a href="./privacy-policy.html" class="text-sm text-[#5C1524] hover:underline">
-                                Privacy Policy
-                            </a>
-                        </li>
-
+                        <li><a href="./privacy-policy.html">Privacy Policy</a></li>
                     </ul>
                 </div>
+
             </div>
 
+            <!-- Copyright -->
             <div class="mt-10 border-t border-white/15 pt-6 text-center">
                 <p class="text-sm text-gray-400">
                     &copy; <span id="currentYear"></span> Applied Intelligence Research Center. All rights reserved.
-                    Developed by <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">Nazmul
-                        Huda Badhon</a>.
+                    Developed by
+                    <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">
+                        Nazmul Huda Badhon
+                    </a>.
                 </p>
             </div>
-
         </div>
     </footer>
 
