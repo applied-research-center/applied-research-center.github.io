@@ -347,52 +347,12 @@
                             <p id="statusUpdatedAt" class="mt-3 text-xs text-gray-500"></p>
                         </article>
 
-                        <!-- Assessment -->
+                        <!-- Assessment (read-only: assigned assessment and the applicant's submission) -->
                         <article class="airc-card p-6">
                             <h3 class="text-lg font-bold text-gray-900">
                                 Assessment
                             </h3>
-
-                            <p class="mt-2 text-sm text-gray-600">
-                                Describe the assessment for this applicant. They see it on their dashboard while the
-                                status is "Assessment" and submit a Google Drive link.
-                            </p>
-
-                            <label for="assessmentTitle" class="mb-2 mt-5 block text-sm font-semibold text-gray-700">
-                                Title
-                            </label>
-                            <input id="assessmentTitle" type="text" maxlength="150"
-                                class="input input-bordered w-full bg-white" placeholder="e.g. Literature review task">
-
-                            <label for="assessmentInstructions"
-                                class="mb-2 mt-4 block text-sm font-semibold text-gray-700">
-                                Instructions
-                            </label>
-                            <textarea id="assessmentInstructions" rows="6" maxlength="4000"
-                                class="textarea textarea-bordered w-full bg-white"
-                                placeholder="What the applicant should do, expected format, evaluation criteria..."></textarea>
-
-                            <label for="assessmentMaterials"
-                                class="mb-2 mt-4 block text-sm font-semibold text-gray-700">
-                                Materials link (optional)
-                            </label>
-                            <input id="assessmentMaterials" type="url" maxlength="2000"
-                                class="input input-bordered w-full bg-white" placeholder="https://...">
-
-                            <label for="assessmentDue" class="mb-2 mt-4 block text-sm font-semibold text-gray-700">
-                                Deadline (optional)
-                            </label>
-                            <input id="assessmentDue" type="datetime-local"
-                                class="input input-bordered w-full bg-white">
-
-                            <button id="saveAssessmentButton" type="button"
-                                class="btn mt-4 w-full airc-bg-primary border-0 text-white hover:opacity-90">
-                                Save Assessment
-                            </button>
-
-                            <p id="assessmentMessage" class="mt-3 text-sm" role="status" aria-live="polite"></p>
-
-                            <div id="assessmentSubmission" class="mt-4 rounded-lg bg-gray-50 p-4 text-sm"></div>
+                            <div id="assessmentSubmission" class="mt-4 text-sm text-gray-600"></div>
                         </article>
 
                         <!-- Availability -->
@@ -1125,71 +1085,59 @@
         }
 
         // --------------------------------------------------
-        // Assessment (details set by admins, submission link from the applicant)
+        // Assessment summary (assigned in bulk; shows the applicant's submitted link)
         // --------------------------------------------------
 
-        const assessmentTitle = document.getElementById("assessmentTitle");
-        const assessmentInstructions = document.getElementById("assessmentInstructions");
-        const assessmentMaterials = document.getElementById("assessmentMaterials");
-        const assessmentDue = document.getElementById("assessmentDue");
-        const saveAssessmentButton = document.getElementById("saveAssessmentButton");
-        const assessmentMessage = document.getElementById("assessmentMessage");
         const assessmentSubmission = document.getElementById("assessmentSubmission");
 
-        function setAssessmentMessage(text, type) {
-            assessmentMessage.textContent = text || "";
-            assessmentMessage.className =
-                "mt-3 text-sm " + (type === "success" ? "text-green-700" : "text-red-700");
-        }
-
-        function toLocalInputValue(iso) {
-            if (!iso) return "";
-            const date = new Date(iso);
-            if (Number.isNaN(date.getTime())) return "";
-            const pad = n => String(n).padStart(2, "0");
-            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-                `T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-        }
-
-        function renderAssessmentSubmission(record) {
+        function renderAssessmentSummary(record) {
             assessmentSubmission.replaceChildren();
 
             if (!record) {
-                assessmentSubmission.textContent = "No assessment has been assigned yet.";
+                assessmentSubmission.textContent =
+                    "No assessment has been assigned to this applicant yet. " +
+                    "Use the bulk assignment above the applications table.";
                 return;
             }
+
+            assessmentSubmission.append(
+                createElement("p", "font-semibold text-gray-900", record.title)
+            );
+
+            if (record.due_at) {
+                assessmentSubmission.append(
+                    createElement("p", "mt-1 text-xs text-gray-500", "Deadline: " + formatDate(record.due_at, true))
+                );
+            }
+
+            const box = createElement("div", "mt-4 rounded-lg bg-gray-50 p-4");
 
             if (!record.submission_url) {
-                assessmentSubmission.textContent = "The applicant has not submitted a link yet.";
-                return;
+                box.textContent = "The applicant has not submitted a link yet.";
+            } else {
+                const link = document.createElement("a");
+                link.href = record.submission_url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.className = "block break-all text-[#5C1524] underline";
+                link.textContent = record.submission_url;
+
+                box.append(
+                    createElement("p", "font-semibold text-gray-800", "Applicant submission"),
+                    link,
+                    createElement("p", "mt-2 text-xs text-gray-500", "Submitted: " + formatDate(record.submitted_at, true))
+                );
             }
 
-            const label = createElement("p", "font-semibold text-gray-800", "Applicant submission");
-            const link = document.createElement("a");
-            link.href = record.submission_url;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.className = "mt-1 block break-all text-[#5C1524] underline";
-            link.textContent = record.submission_url;
-            const when = createElement(
-                "p",
-                "mt-2 text-xs text-gray-500",
-                "Submitted: " + formatDate(record.submitted_at, true)
-            );
-            assessmentSubmission.append(label, link, when);
+            assessmentSubmission.append(box);
         }
 
         async function loadAssessment(applicationId) {
-            assessmentTitle.value = "";
-            assessmentInstructions.value = "";
-            assessmentMaterials.value = "";
-            assessmentDue.value = "";
-            setAssessmentMessage("");
             assessmentSubmission.textContent = "Loading...";
 
             const { data, error } = await supabase
                 .from("application_assessments")
-                .select("title, instructions, materials_url, due_at, submission_url, submitted_at")
+                .select("title, due_at, submission_url, submitted_at")
                 .eq("application_id", applicationId)
                 .maybeSingle();
 
@@ -1202,80 +1150,9 @@
                 return;
             }
 
-            if (data) {
-                assessmentTitle.value = data.title || "";
-                assessmentInstructions.value = data.instructions || "";
-                assessmentMaterials.value = data.materials_url || "";
-                assessmentDue.value = toLocalInputValue(data.due_at);
-            }
-
-            renderAssessmentSubmission(data);
+            renderAssessmentSummary(data);
         }
 
-        async function saveAssessment() {
-            if (!selectedApplication) return;
-
-            const title = assessmentTitle.value.trim();
-            const instructions = assessmentInstructions.value.trim();
-            const materials = assessmentMaterials.value.trim();
-
-            if (!title) {
-                setAssessmentMessage("Please enter an assessment title.");
-                return;
-            }
-
-            if (materials) {
-                let parsed;
-                try { parsed = new URL(materials); } catch { parsed = null; }
-                if (!parsed || !["http:", "https:"].includes(parsed.protocol)) {
-                    setAssessmentMessage("The materials link must start with http:// or https://");
-                    return;
-                }
-            }
-
-            let dueIso = null;
-            if (assessmentDue.value) {
-                const due = new Date(assessmentDue.value);
-                if (Number.isNaN(due.getTime())) {
-                    setAssessmentMessage("The deadline is not a valid date.");
-                    return;
-                }
-                dueIso = due.toISOString();
-            }
-
-            saveAssessmentButton.disabled = true;
-            saveAssessmentButton.textContent = "Saving...";
-            setAssessmentMessage("");
-
-            try {
-                const { error } = await supabase
-                    .from("application_assessments")
-                    .upsert({
-                        application_id: selectedApplication.id,
-                        title,
-                        instructions: instructions || null,
-                        materials_url: materials || null,
-                        due_at: dueIso,
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: "application_id" });
-
-                if (error) throw error;
-
-                const savedText = selectedApplication.status === "assessment"
-                    ? "Assessment saved. The applicant can see it now."
-                    : 'Assessment saved. The applicant will see it once the status is "Assessment".';
-
-                await loadAssessment(selectedApplication.id);
-                setAssessmentMessage(savedText, "success");
-            } catch (error) {
-                setAssessmentMessage("Could not save the assessment: " + error.message);
-            } finally {
-                saveAssessmentButton.disabled = false;
-                saveAssessmentButton.textContent = "Save Assessment";
-            }
-        }
-
-        saveAssessmentButton.addEventListener("click", saveAssessment);
 
         // --------------------------------------------------
         // Bulk assessment: one assessment for everyone currently in the Assessment stage
@@ -1309,7 +1186,7 @@
             const count = bulkTargets().length;
             bulkSummary.textContent = count
                 ? `${count} applicant${count === 1 ? " is" : "s are"} currently in the Assessment stage` +
-                  (bulkScope.value ? " for this position." : ".")
+                (bulkScope.value ? " for this position." : ".")
                 : "No applicants are in the Assessment stage right now.";
             bulkAssignButton.disabled = count === 0;
         }
@@ -1411,7 +1288,7 @@
                     overwrite
                         ? `Assessment saved for ${written} applicant${written === 1 ? "" : "s"}.`
                         : `Assigned to ${written} applicant${written === 1 ? "" : "s"}. ` +
-                          `${targets.length - written} already had an assessment and ${targets.length - written === 1 ? "was" : "were"} skipped.`,
+                        `${targets.length - written} already had an assessment and ${targets.length - written === 1 ? "was" : "were"} skipped.`,
                     "success"
                 );
 

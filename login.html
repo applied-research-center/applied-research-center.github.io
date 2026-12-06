@@ -408,24 +408,25 @@
                 } else if (profile.role === "applicant") {
 
                     // Check whether the applicant has an active researcher membership
-                    const { data: membership, error: membershipError } = await supabase
-                        .from("researcher_memberships")
-                        .select("id, status")
-                        .eq("profile_id", data.user.id)
-                        .eq("status", "active")
+                    const { data: profile, error: profileError } = await supabase
+                        .from("profiles")
+                        .select("id, role")
+                        .eq("id", data.user.id)
                         .maybeSingle();
 
-                    if (membershipError) {
+                    if (profileError) {
+                        console.error("Profile lookup failed:", profileError);
                         await supabase.auth.signOut();
                         throw new Error(
-                            "We couldn't verify your researcher membership. Please contact AIRC."
+                            "Unable to retrieve your portal profile. Please contact AIRC."
                         );
                     }
 
-                    if (membership) {
-                        window.location.replace("./researcher-dashboard.html");
-                    } else {
-                        window.location.replace("./applicant-dashboard.html");
+                    if (!profile) {
+                        await supabase.auth.signOut();
+                        throw new Error(
+                            "Your portal profile was not found. Please contact AIRC."
+                        );
                     }
 
                 } else {
