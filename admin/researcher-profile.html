@@ -13,19 +13,21 @@
     <style>
         .applicant-card {
             display: grid;
-            grid-template-columns: 30px 88px minmax(0, 1fr) 220px;
+            grid-template-columns: 28px 82px minmax(350px, 580px) 195px;
             align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
+            gap: 10px;
+            width: fit-content;
+            max-width: 100%;
+            padding: 8px 10px;
         }
 
         .applicant-number {
-            width: 28px;
-            height: 28px;
+            width: 26px;
+            height: 26px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 7px;
+            border-radius: 6px;
             background: #f8f1f3;
             color: #5C1524;
             font-size: 13px;
@@ -34,9 +36,9 @@
 
         .applicant-photo,
         .applicant-placeholder {
-            width: 88px;
-            height: 88px;
-            border-radius: 9px;
+            width: 82px;
+            height: 82px;
+            border-radius: 8px;
             border: 1px solid #e5e7eb;
         }
 
@@ -61,9 +63,8 @@
         .applicant-meta {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
-            gap: 3px 12px;
-            margin-top: 5px;
+            gap: 2px 10px;
+            margin-top: 3px;
             font-size: 13px;
             color: #4b5563;
         }
@@ -72,8 +73,8 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 4px;
-            margin-top: 7px;
+            gap: 3px;
+            margin-top: 4px;
         }
 
         .interest-tag {
@@ -82,46 +83,52 @@
             color: #5C1524;
             border: 1px solid #ead9de;
             border-radius: 5px;
-            padding: 3px 7px;
+            padding: 2px 6px;
             font-size: 12px;
-            line-height: 1.4;
         }
 
         .applicant-links {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 5px 14px;
-            margin-top: 7px;
+            gap: 4px 12px;
+            margin-top: 5px;
             font-size: 12px;
         }
 
         .applicant-actions {
             min-width: 0;
             border-left: 1px solid #e5e7eb;
-            padding-left: 14px;
+            padding-left: 10px;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 5px;
+        }
+
+        .applicant-actions .select,
+        .applicant-actions .btn {
+            min-height: 36px;
+            height: 36px;
         }
 
         @media (max-width: 900px) {
             .applicant-card {
-                grid-template-columns: 28px 76px minmax(0, 1fr);
-                gap: 10px;
+                width: 100%;
+                grid-template-columns: 26px 70px minmax(0, 1fr);
+                gap: 9px;
             }
 
             .applicant-photo,
             .applicant-placeholder {
-                width: 76px;
-                height: 76px;
+                width: 70px;
+                height: 70px;
             }
 
             .applicant-actions {
                 grid-column: 1 / -1;
                 border-left: 0;
                 border-top: 1px solid #e5e7eb;
-                padding: 10px 0 0;
+                padding: 8px 0 0;
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 align-items: end;
@@ -134,15 +141,15 @@
 
         @media (max-width: 520px) {
             .applicant-card {
-                grid-template-columns: 24px 64px minmax(0, 1fr);
-                gap: 8px;
-                padding: 10px;
+                grid-template-columns: 24px 58px minmax(0, 1fr);
+                gap: 7px;
+                padding: 8px;
             }
 
             .applicant-photo,
             .applicant-placeholder {
-                width: 64px;
-                height: 64px;
+                width: 58px;
+                height: 58px;
             }
 
             .applicant-actions {
