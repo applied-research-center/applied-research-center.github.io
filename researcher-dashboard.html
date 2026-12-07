@@ -163,18 +163,6 @@
                     aria-label="Close navigation">✕</button>
             </div>
 
-            <div class="mb-7 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] p-3">
-                <img id="sidebarAvatar" class="avatar-ring h-11 w-11 rounded-full bg-white/20 object-cover"
-                    alt="Profile photo" hidden>
-                <div id="sidebarAvatarFallback"
-                    class="avatar-ring grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/15 text-sm font-bold text-white">
-                    —</div>
-                <div class="min-w-0">
-                    <p id="sidebarName" class="truncate text-sm font-semibold text-white">Loading profile...</p>
-                    <p class="mt-0.5 text-xs text-white/60">Researcher</p>
-                </div>
-            </div>
-
             <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-white/40">Workspace</p>
             <nav class="space-y-1" aria-label="Main navigation">
                 <button class="portal-nav active" data-panel="overview"><span>▦</span> Overview</button>
@@ -213,9 +201,9 @@
                         class="flex items-center gap-3 rounded-full py-1 pl-2 pr-1 text-left hover:bg-[#F8F5F5]"
                         title="Open my profile">
                         <div class="hidden text-right sm:block">
-                            <p id="headerName" class="max-w-[180px] truncate text-sm font-semibold text-gray-800">
+                            <p id="headerName" class="max-w-[180px] truncate text font-semibold text-gray-800">
                                 Loading...</p>
-                            <p class="text-xs text-gray-500">Researcher</p>
+                            <p class="text-sm text-gray-500">Research Associate</p>
                         </div>
                         <img id="headerAvatar" class="h-10 w-10 rounded-full border border-[#EAE5E5] object-cover"
                             alt="Profile photo" hidden>
@@ -1020,38 +1008,54 @@
                 return card;
             }
 
+
             /**
-             * "My Advisors" overview for a researcher: each distinct advisor once,
-             * with the titles of the projects they advise.
+             * "My Project Supervisors" overview:
+             * Each distinct supervisor appears once, with the projects they supervise.
              */
-            function renderAdvisorOverview(container, teamData, projects) {
+            function renderSupervisorOverview(container, teamData, projects) {
                 container.replaceChildren();
 
                 if (!teamData?.available) {
-                    container.appendChild(el("p", "text-sm text-gray-500", "Advisor information is not available yet."));
+                    container.appendChild(
+                        el("p", "text-sm text-gray-500", "Project supervisor information is not available yet.")
+                    );
                     return;
                 }
 
-                const titleById = new Map((projects || []).map(project => [project.id, project.title]));
-                const advisors = new Map();
+                const supervisors = teamData.supervisors;
 
-                teamData.byProject.forEach((team, projectId) => {
-                    if (!titleById.has(projectId)) return;
-                    team.advisors.forEach(advisor => {
-                        if (!advisors.has(advisor.profile_id)) advisors.set(advisor.profile_id, { advisor, projects: [] });
-                        advisors.get(advisor.profile_id).projects.push(titleById.get(projectId));
-                    });
-                });
-
-                if (!advisors.size) {
-                    container.appendChild(el("p", "text-sm text-gray-500", "No advisor has been assigned to your projects yet."));
+                if (!supervisors || !supervisors.size) {
+                    container.appendChild(
+                        el("p", "text-sm text-gray-500", "No project supervisor has been assigned yet.")
+                    );
                     return;
                 }
 
-                advisors.forEach(({ advisor, projects: titles }) => {
+                supervisors.forEach(supervisor => {
                     const wrap = el("div");
-                    wrap.appendChild(renderPersonCard(advisor, null));
-                    wrap.appendChild(el("p", "mt-1 px-1 text-xs text-gray-400", `Advising: ${titles.join(", ")}`));
+
+                    const person = {
+                        ...supervisor,
+                        member_role: "supervisor"
+                    };
+
+                    wrap.appendChild(renderPersonCard(person, null));
+
+                    const projectTitles = (supervisor.projects || [])
+                        .filter(project => projects.some(item => item.id === project.id))
+                        .map(project => project.title);
+
+                    if (projectTitles.length) {
+                        wrap.appendChild(
+                            el(
+                                "p",
+                                "mt-1 px-1 text-xs text-gray-400",
+                                `Supervising: ${projectTitles.join(", ")}`
+                            )
+                        );
+                    }
+
                     container.appendChild(wrap);
                 });
             }
@@ -1239,20 +1243,24 @@
         async function loadMyProjects(profileId) {
             const projectList = $("projectList"), overviewList = $("overviewProjectList");
             const { data: assignments, error: assignmentError } = await supabase.from("project_researchers").select("project_id").eq("profile_id", profileId);
-            if (assignmentError) { console.error("Project assignment error:", assignmentError); projectList.textContent = "Unable to load your project assignments."; overviewList.textContent = "Unable to load projects."; $("overviewAdvisors").textContent = "Unable to load advisors."; $("projectCount").textContent = "—"; return []; }
-            if (!assignments?.length) { projectList.textContent = "No projects have been assigned to you yet."; overviewList.textContent = "No assigned projects yet."; $("overviewAdvisors").textContent = "No advisor has been assigned yet."; $("projectCount").textContent = "0"; return []; }
+            if (assignmentError) { console.error("Project assignment error:", assignmentError); projectList.textContent = "Unable to load your project assignments."; overviewList.textContent = "Unable to load projects."; $("overviewSupervisors").textContent = "Unable to load advisors."; $("projectCount").textContent = "—"; return []; }
+            if (!assignments?.length) { projectList.textContent = "No projects have been assigned to you yet."; overviewList.textContent = "No assigned projects yet."; $("overviewSupervisors").textContent = "No advisor has been assigned yet."; $("projectCount").textContent = "0"; return []; }
             const projectIds = [...new Set(assignments.map(item => item.project_id))];
             let { data: projects, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,description,objectives,methodology,status,start_date,expected_end_date,archived_at,created_at,supervisor_id").in("id", projectIds).is("archived_at", null);
             if (projectError) { console.warn("Full project details unavailable, falling back to summary fields:", projectError); ({ data: projects, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,status,start_date,expected_end_date,archived_at, supervisor_id").in("id", projectIds).is("archived_at", null)); }
-            if (projectError) { console.error("Project loading error:", projectError); projectList.textContent = "Unable to load your project information."; overviewList.textContent = "Unable to load projects."; $("overviewAdvisors").textContent = "Unable to load advisors."; $("projectCount").textContent = "—"; return []; }
+            if (projectError) { console.error("Project loading error:", projectError); projectList.textContent = "Unable to load your project information."; overviewList.textContent = "Unable to load projects."; $("overviewSupervisors").textContent = "Unable to load advisors."; $("projectCount").textContent = "—"; return []; }
             assignedProjects = projects || []; $("projectCount").textContent = assignedProjects.length;
             projectList.replaceChildren(); overviewList.replaceChildren();
-            if (!assignedProjects.length) { projectList.textContent = "No active assigned projects are available."; overviewList.textContent = "No active projects yet."; $("overviewAdvisors").textContent = "No advisor has been assigned yet."; return []; }
+            if (!assignedProjects.length) { projectList.textContent = "No active assigned projects are available."; overviewList.textContent = "No active projects yet."; $("overviewSupervisors").textContent = "No advisor has been assigned yet."; return []; }
 
             const projectTeam = projectTeamData = await loadMyProjectTeam(assignedProjects);
 
             assignedProjects.forEach(project => { projectList.appendChild(renderFullProjectCard(project, projectTeam)); renderProjectCard(overviewList, project, true); });
-            renderAdvisorOverview($("overviewAdvisors"), projectTeam, assignedProjects);
+            renderSupervisorOverview(
+                $("overviewSupervisors"),
+                projectTeam,
+                assignedProjects
+            );
             return assignedProjects;
         }
 
