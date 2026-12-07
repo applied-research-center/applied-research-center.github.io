@@ -106,8 +106,10 @@
             </div>
 
             <div class="mb-7 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] p-3">
-                <div id="sideInitial"
-                    class="grid h-11 w-11 place-items-center rounded-full bg-white/15 font-bold text-white">—</div>
+                <div class="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-white/15">
+                    <img id="supervisorSideAvatar" class="h-full w-full object-cover" alt="Profile photo" hidden>
+                    <div id="sideInitial" class="grid h-full w-full place-items-center font-bold text-white">—</div>
+                </div>
                 <div class="min-w-0">
                     <p id="sideName" class="truncate text-sm font-semibold text-white">Loading...</p>
                     <p class="mt-0.5 text-xs text-white/60">Project Supervisor</p>
@@ -122,6 +124,7 @@
                 <button class="nav" data-panel="team">♙ Research Teams</button>
                 <button class="nav" data-panel="tasks">☷ Tasks</button>
                 <button class="nav" data-panel="reports">▧ Progress Reports</button>
+                <button class="nav" data-panel="profile">◎ My Profile</button>
             </nav>
 
             <div class="mt-auto pt-8">
@@ -276,12 +279,40 @@
 
                 <div id="notice" class="mt-6 text-sm text-gray-600" role="status" aria-live="polite"></div>
 
+                <section id="panel-profile" class="panel">
+                    <h1 class="text-2xl font-bold">My Profile</h1>
+                    <p class="mt-1 text-sm text-gray-500">Manage your profile photo. It is shared across AIRC wherever
+                        your profile appears.</p>
+                    <div class="cardx mt-6 flex flex-wrap items-center gap-5 p-6">
+                        <div
+                            class="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-[#F6EAED] text-2xl font-bold text-[#5C1524]">
+                            <img id="supervisorProfilePhoto" class="h-full w-full object-cover" alt="Your profile photo"
+                                hidden>
+                            <span id="supervisorProfileFallback">S</span>
+                        </div>
+                        <div>
+                            <p id="supervisorProfileName" class="font-semibold text-gray-900">Project Supervisor</p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <label for="supervisorPhotoInput"
+                                    class="btn border-0 bg-[#5C1524] text-white hover:bg-[#43111E]">Choose photo</label>
+                                <input id="supervisorPhotoInput" type="file" accept="image/jpeg,image/png,image/webp"
+                                    class="hidden">
+                                <button id="removeSupervisorPhoto" type="button"
+                                    class="btn btn-outline border-[#5C1524] text-[#5C1524]">Remove photo</button>
+                            </div>
+                            <p id="supervisorPhotoMessage" class="mt-2 text-xs text-gray-500" role="status">JPG, PNG, or
+                                WebP. Maximum 5 MB.</p>
+                        </div>
+                    </div>
+                </section>
+
             </main>
         </div>
     </div>
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
+        import { getProfilePhoto, getProfilePhotos, uploadProfilePhoto, removeProfilePhoto } from "./assets/js/profile-photos.js";
 
         const $ = id => document.getElementById(id);
 
@@ -331,7 +362,8 @@
                 projects: "My Projects",
                 team: "Research Teams",
                 tasks: "Tasks",
-                reports: "Progress Reports"
+                reports: "Progress Reports",
+                profile: "My Profile"
             })[name] || "Overview";
 
             $("sidebar").classList.remove("open");
@@ -355,9 +387,9 @@
 
             return `
                 <div class="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
-                    <div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]">
-                        ${esc(initials || "—")}
-                    </div>
+                    ${person.avatar_url
+                    ? `<img src="${esc(person.avatar_url)}" alt="${esc(name)} profile photo" class="h-10 w-10 shrink-0 rounded-full object-cover">`
+                    : `<div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]">${esc(initials || "—")}</div>`}
                     <div class="min-w-0">
                         <p class="truncate text-sm font-semibold text-gray-800">${esc(name)}</p>
                         <p class="mt-0.5 text-xs text-gray-500">${esc(roleLabel)}</p>
@@ -530,6 +562,27 @@
                 : empty("No progress reports found.");
         }
 
+        async function refreshSupervisorPhoto() {
+            const photo = await getProfilePhoto(supabase, user.id);
+            const images = [$("supervisorSideAvatar"), $("supervisorProfilePhoto")];
+            const fallbacks = [$("sideInitial"), $("supervisorProfileFallback")];
+            images.forEach(image => { image.hidden = !photo.avatar_url; if (photo.avatar_url) image.src = photo.avatar_url; else image.removeAttribute("src"); });
+            fallbacks.forEach(fallback => fallback.hidden = Boolean(photo.avatar_url));
+            $("removeSupervisorPhoto").disabled = !photo.avatar_path;
+        }
+        $("supervisorPhotoInput").addEventListener("change", async event => {
+            const file = event.target.files?.[0]; if (!file) return;
+            const status = $("supervisorPhotoMessage"); status.textContent = "Uploading photo...";
+            try { const result = await uploadProfilePhoto(supabase, file); await refreshSupervisorPhoto(); status.textContent = result.cleanupWarning || "Profile photo updated."; }
+            catch (error) { status.textContent = error.message || "Photo upload failed."; }
+            event.target.value = "";
+        });
+        $("removeSupervisorPhoto").addEventListener("click", async () => {
+            const button = $("removeSupervisorPhoto"); const status = $("supervisorPhotoMessage"); button.disabled = true; status.textContent = "Removing photo...";
+            try { const result = await removeProfilePhoto(supabase); await refreshSupervisorPhoto(); status.textContent = result.cleanupWarning || "Profile photo removed."; }
+            catch (error) { status.textContent = error.message || "Could not remove photo."; button.disabled = false; }
+        });
+
         async function load() {
             // Authentication
             const { data: auth, error: authError } = await supabase.auth.getUser();
@@ -562,6 +615,9 @@
             $("sideName").textContent = name;
             $("headerName").textContent = name;
             $("welcomeName").textContent = name;
+            $("supervisorProfileName").textContent = name;
+            $("supervisorProfileFallback").textContent = name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+            await refreshSupervisorPhoto();
 
             $("sideInitial").textContent = name
                 .split(/\s+/)
@@ -625,26 +681,32 @@
             const rawAdvisors = advisorResult.data || [];
 
             // Load profile details for all assigned team members.
-            const profileIds = [
-                ...new Set([
-                    ...rawMembers.map(member => member.profile_id),
-                    ...rawAdvisors.map(advisor => advisor.advisor_id)
-                ])
-            ];
+            const advisorRecordIds = [...new Set(rawAdvisors.map(advisor => advisor.advisor_id).filter(Boolean))];
+            let advisorProfileByRecordId = new Map();
+            if (advisorRecordIds.length) {
+                const { data: advisorRecords, error: advisorRecordsError } = await supabase
+                    .from("advisors")
+                    .select("id,profile_id")
+                    .in("id", advisorRecordIds);
+                if (advisorRecordsError) throw advisorRecordsError;
+                advisorProfileByRecordId = new Map((advisorRecords || []).map(record => [record.id, record.profile_id]));
+            }
+            const profileIds = [...new Set([
+                ...rawMembers.map(member => member.profile_id),
+                ...advisorProfileByRecordId.values()
+            ].filter(Boolean))];
 
             let peopleById = new Map();
-
             if (profileIds.length) {
                 const { data: people, error: peopleError } = await supabase
                     .from("profiles")
                     .select("id,full_name,email,university")
                     .in("id", profileIds);
-
                 if (peopleError) throw peopleError;
-
-                peopleById = new Map(
-                    (people || []).map(person => [person.id, person])
-                );
+                const photosByProfileId = await getProfilePhotos(supabase, profileIds);
+                peopleById = new Map((people || []).map(person => [person.id, {
+                    ...person, avatar_url: photosByProfileId.get(person.id)?.avatar_url || ""
+                }]));
             }
 
             members = rawMembers.map(member => ({
@@ -654,7 +716,7 @@
 
             advisors = rawAdvisors.map(advisor => ({
                 ...advisor,
-                ...(peopleById.get(advisor.advisor_id) || {})
+                ...(peopleById.get(advisorProfileByRecordId.get(advisor.advisor_id)) || {})
             }));
 
             tasks = taskResult.data || [];
