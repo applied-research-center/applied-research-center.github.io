@@ -194,6 +194,20 @@
                             </p>
                         </div>
 
+                        <!-- Project supervisor -->
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="font-semibold text-gray-800">Project supervisor</h3>
+                                <p class="mt-1 text-sm text-gray-500">Select one eligible person to supervise this project. A person can supervise only one project at a time.</p>
+                            </div>
+                            <select id="projectSupervisor" name="supervisor_id" class="select select-bordered w-full bg-white">
+                                <option value="">No supervisor assigned</option>
+                            </select>
+                            <p class="text-xs text-gray-500">Eligible candidates include Founders, Research Advisors, and applicants with an accepted application.</p>
+                        </div>
+
+                        <div class="divider"></div>
+
                         <!-- Researchers -->
                         <div class="space-y-4">
                             <div>
@@ -473,7 +487,7 @@
                 .select(`
                     id, title, slug, research_area, summary,
                     description, objectives, methodology,
-                    status, start_date, expected_end_date
+                    status, start_date, expected_end_date, supervisor_id
                 `)
                 .eq("id", projectId)
                 .maybeSingle();
@@ -502,11 +516,95 @@
             document.getElementById("status").value = data.status || "planning";
             document.getElementById("startDate").value = data.start_date || "";
             document.getElementById("expectedEndDate").value = data.expected_end_date || "";
+            document.getElementById("projectSupervisor").dataset.currentSupervisorId = data.supervisor_id || "";
 
             saveButton.disabled = false;
         }
 
-        // Load active researchers and existing project assignments.
+        // Load eligible project supervisors and exclude people supervising another active project.
+        async function loadProjectSupervisors() {
+            const select = document.getElementById("projectSupervisor");
+            const currentSupervisorId = select.dataset.currentSupervisorId || "";
+            select.disabled = true;
+            select.replaceChildren(new Option("Loading eligible supervisors...", ""));
+
+            const [{ data: leadershipProfiles, error: leadershipError },
+                   { data: acceptedApplications, error: applicationsError }] = await Promise.all([
+                supabase.from("profiles").select("id, full_name, email, role")
+                    .in("role", ["founder", "advisor"]).order("full_name"),
+                supabase.from("applications").select("applicant_id").eq("status", "accepted")
+            ]);
+
+            if (leadershipError || applicationsError) {
+                console.error("Could not load supervisor candidates:", leadershipError || applicationsError);
+                select.replaceChildren(new Option("Could not load supervisor candidates", ""));
+                return;
+            }
+
+            const acceptedApplicantIds = [...new Set((acceptedApplications || [])
+                .map(item => item.applicant_id).filter(Boolean))];
+            let acceptedProfiles = [];
+
+            if (acceptedApplicantIds.length) {
+                const { data, error } = await supabase.from("profiles")
+                    .select("id, full_name, email, role").in("id", acceptedApplicantIds).order("full_name");
+                if (error) {
+                    console.error("Could not load accepted applicant profiles:", error);
+                    select.replaceChildren(new Option("Could not load accepted applicants", ""));
+                    return;
+                }
+                acceptedProfiles = data || [];
+            }
+
+            const candidateMap = new Map();
+            (leadershipProfiles || []).forEach(profile => candidateMap.set(profile.id, profile));
+            acceptedProfiles.forEach(profile => {
+                if (!candidateMap.has(profile.id)) candidateMap.set(profile.id, { ...profile, role: "accepted_applicant" });
+            });
+
+            const candidateIds = [...candidateMap.keys()];
+            let occupiedSupervisorIds = [];
+            if (candidateIds.length) {
+                const { data: occupiedProjects, error } = await supabase.from("projects")
+                    .select("id, supervisor_id").in("supervisor_id", candidateIds);
+                if (error) {
+                    console.error("Could not check existing supervisor assignments:", error);
+                    select.replaceChildren(new Option("Could not verify supervisor availability", ""));
+                    return;
+                }
+                occupiedSupervisorIds = (occupiedProjects || [])
+                    .filter(project => !projectId || project.id !== projectId)
+                    .map(project => project.supervisor_id);
+            }
+
+            const available = [...candidateMap.values()]
+                .filter(profile => !occupiedSupervisorIds.includes(profile.id) || profile.id === currentSupervisorId)
+                .sort((a, b) => (a.full_name || "").localeCompare(b.full_name || ""));
+
+            select.replaceChildren(new Option("No supervisor assigned", ""));
+            available.forEach(profile => {
+                const label = profile.role === "founder" ? "Founder"
+                    : profile.role === "advisor" ? "Research Advisor" : "Accepted Applicant";
+                select.add(new Option(`${profile.full_name || "Unnamed"} · ${label}`, profile.id));
+            });
+
+            // Preserve an existing assignment if the person's eligibility has since changed.
+            if (currentSupervisorId && !available.some(profile => profile.id === currentSupervisorId)) {
+                const { data: currentProfile } = await supabase.from("profiles")
+                    .select("id, full_name, role").eq("id", currentSupervisorId).maybeSingle();
+                if (currentProfile) {
+                    select.add(new Option(
+                        `${currentProfile.full_name || "Unnamed"} · Current Supervisor`,
+                        currentProfile.id
+                    ));
+                }
+            }
+
+            select.value = currentSupervisorId;
+            select.disabled = false;
+        }
+
+        // Load active Research Associate memberships only. Interns remain in a separate pool.
         async function loadResearchers() {
             const researcherList = document.getElementById("researcherList");
 
@@ -515,7 +613,8 @@
             const { data: memberships, error: membershipError } = await supabase
                 .from("researcher_memberships")
                 .select("profile_id")
-                .eq("status", "active");
+                .eq("status", "active")
+                .eq("membership_type", "research_associate");
 
             if (membershipError) {
                 console.error("Could not load researcher memberships:", membershipError);
@@ -971,7 +1070,8 @@
                 methodology: document.getElementById("methodology").value.trim() || null,
                 status: document.getElementById("status").value,
                 start_date: startDate,
-                expected_end_date: expectedEndDate
+                expected_end_date: expectedEndDate,
+                supervisor_id: document.getElementById("projectSupervisor").value || null
             };
 
             saveButton.disabled = true;
@@ -994,7 +1094,10 @@
                 let message = "The project could not be saved. Please try again.";
 
                 if (error.code === "23505") {
-                    message = "This project slug is already in use. Please choose a different slug.";
+                    const constraintText = `${error.message || ""} ${error.details || ""} ${error.hint || ""}`.toLowerCase();
+                    message = constraintText.includes("supervisor")
+                        ? "This person is already supervising another project. Choose another supervisor."
+                        : "This project slug is already in use. Please choose a different slug.";
                 } else if (error.code === "42501") {
                     message = "Your account does not have permission to save this project. Please verify your access.";
                 } else if (error.code === "23514") {
@@ -1039,7 +1142,7 @@
             }
 
             showFormMessage(
-                `Project "${data.title}" and its researcher and advisor assignments were saved successfully. Opening project details...`,
+                `Project "${data.title}" and its supervisor, researcher, and advisor assignments were saved successfully. Opening project details...`,
                 "success"
             );
 
@@ -1056,6 +1159,7 @@
                 await loadProjectForEditing();
 
                 await Promise.all([
+                    loadProjectSupervisors(),
                     loadResearchers(),
                     loadAdvisors(),
                     loadResources()

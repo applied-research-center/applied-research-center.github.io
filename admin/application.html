@@ -45,7 +45,6 @@
                     Sign Out
                 </button>
             </div>
-
         </div>
     </header>
 
@@ -95,7 +94,6 @@
                         <option value="waitlisted">Waitlisted</option>
                         <option value="accepted">Accepted</option>
                         <option value="rejected">Rejected</option>
-                        <option value="withdrawn">Withdrawn</option>
                     </select>
 
                     <button id="refreshButton" type="button"
@@ -164,6 +162,27 @@
                     <p id="bulkMessage" class="mt-3 text-sm" role="status" aria-live="polite"></p>
                 </details>
 
+                <!-- Rejected application bulk deletion -->
+                <div id="bulkDeleteToolbar" class="airc-card mb-6 hidden p-5">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p class="font-semibold text-gray-900">
+                                Rejected applications
+                            </p>
+                            <p class="mt-1 text-sm text-gray-600">
+                                Select rejected applications to permanently delete their application records and
+                                associated CV files.
+                                Applicant accounts and profiles will not be deleted.
+                            </p>
+                        </div>
+
+                        <button id="deleteSelectedButton" type="button"
+                            class="btn border-0 bg-red-700 text-white hover:bg-red-800" disabled>
+                            Delete selected (0)
+                        </button>
+                    </div>
+                </div>
+
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <p id="resultCount" class="text-sm text-gray-500">
                         Loading applications...
@@ -179,6 +198,12 @@
                         <table class="table table-zebra">
                             <thead>
                                 <tr>
+                                    <th id="selectAllHeader" class="hidden">
+                                        <label class="flex items-center gap-2 whitespace-nowrap">
+                                            <input id="selectAllRejected" type="checkbox" class="checkbox checkbox-sm">
+                                            <span class="text-xs">Select all</span>
+                                        </label>
+                                    </th>
                                     <th>No.</th>
                                     <th>Applicant</th>
                                     <th>Position</th>
@@ -320,8 +345,7 @@
                             </h3>
 
                             <p class="mt-2 text-sm text-gray-600">
-                                Update the applicant's current stage. Status changes are recorded in the application
-                                history.
+                                Update the applicant's current stage.
                             </p>
 
                             <label for="statusSelect" class="mb-2 mt-5 block text-sm font-semibold text-gray-700">
@@ -329,6 +353,7 @@
                             </label>
 
                             <select id="statusSelect" class="select select-bordered w-full bg-white">
+                                <option value="" disabled>Select a status</option>
                                 <option value="submitted">Submitted</option>
                                 <option value="screening">Screening</option>
                                 <option value="assessment">Assessment</option>
@@ -336,8 +361,12 @@
                                 <option value="waitlisted">Waitlisted</option>
                                 <option value="accepted">Accepted</option>
                                 <option value="rejected">Rejected</option>
-                                <option value="withdrawn">Withdrawn</option>
                             </select>
+
+                            <p id="legacyStatusNote" class="mt-2 hidden text-xs text-amber-700">
+                                This application has a historical status that is no longer selectable.
+                                Choose a new status if you want to update it.
+                            </p>
 
                             <button id="saveStatusButton" type="button"
                                 class="btn mt-4 w-full airc-bg-primary border-0 text-white hover:opacity-90">
@@ -345,14 +374,6 @@
                             </button>
 
                             <p id="statusUpdatedAt" class="mt-3 text-xs text-gray-500"></p>
-                        </article>
-
-                        <!-- Assessment (read-only: assigned assessment and the applicant's submission) -->
-                        <article class="airc-card p-6">
-                            <h3 class="text-lg font-bold text-gray-900">
-                                Assessment
-                            </h3>
-                            <div id="assessmentSubmission" class="mt-4 text-sm text-gray-600"></div>
                         </article>
 
                         <!-- Availability -->
@@ -419,8 +440,7 @@
             "interview",
             "waitlisted",
             "accepted",
-            "rejected",
-            "withdrawn"
+            "rejected"
         ];
 
         const APPLICATION_FIELDS = [
@@ -462,8 +482,17 @@
         const statusSelect = document.getElementById("statusSelect");
         const saveStatusButton = document.getElementById("saveStatusButton");
 
+        const bulkDeleteToolbar = document.getElementById("bulkDeleteToolbar");
+        const deleteSelectedButton = document.getElementById("deleteSelectedButton");
+        const selectAllHeader = document.getElementById("selectAllHeader");
+        const selectAllRejected = document.getElementById("selectAllRejected");
+
         let allApplications = [];
         let selectedApplication = null;
+        let isFounder = false;
+
+        // Selected rejected application IDs.
+        const selectedRejectedIds = new Set();
 
         // --------------------------------------------------
         // General helpers
@@ -476,7 +505,9 @@
             pageMessage.classList.add(
                 ...(type === "success"
                     ? ["border-green-200", "bg-green-50", "text-green-800"]
-                    : ["border-red-200", "bg-red-50", "text-red-700"])
+                    : type === "warning"
+                        ? ["border-amber-200", "bg-amber-50", "text-amber-800"]
+                        : ["border-red-200", "bg-red-50", "text-red-700"])
             );
 
             pageMessage.classList.remove("hidden");
@@ -551,6 +582,233 @@
         }
 
         // --------------------------------------------------
+        // Rejected application selection
+        // --------------------------------------------------
+
+        function getVisibleRejectedApplications() {
+            const query = searchInput.value.trim().toLowerCase();
+            const selectedStatus = statusFilter.value;
+
+            return allApplications.filter(application => {
+                if (application.status !== "rejected") return false;
+
+                const matchesStatus =
+                    !selectedStatus || application.status === selectedStatus;
+
+                const searchable = [
+                    application.full_name,
+                    application.email,
+                    application.phone,
+                    application.position_title,
+                    application.university,
+                    application.department,
+                    application.application_ref
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+                return matchesStatus && searchable.includes(query);
+            });
+        }
+
+        function updateSelectionControls() {
+            if (!isFounder) return;
+
+            const visibleRejected = getVisibleRejectedApplications();
+
+            // Remove IDs that are no longer rejected or no longer exist.
+            const currentlyRejectedIds = new Set(
+                allApplications
+                    .filter(application => application.status === "rejected")
+                    .map(application => application.id)
+            );
+
+            for (const id of selectedRejectedIds) {
+                if (!currentlyRejectedIds.has(id)) {
+                    selectedRejectedIds.delete(id);
+                }
+            }
+
+            const selectedCount = selectedRejectedIds.size;
+
+            deleteSelectedButton.textContent =
+                `Delete selected (${selectedCount})`;
+
+            deleteSelectedButton.disabled = selectedCount === 0;
+
+            const visibleIds = visibleRejected.map(item => item.id);
+            const visibleSelectedCount = visibleIds.filter(
+                id => selectedRejectedIds.has(id)
+            ).length;
+
+            selectAllRejected.checked =
+                visibleIds.length > 0 &&
+                visibleSelectedCount === visibleIds.length;
+
+            selectAllRejected.indeterminate =
+                visibleSelectedCount > 0 &&
+                visibleSelectedCount < visibleIds.length;
+
+            selectAllRejected.disabled = visibleIds.length === 0;
+        }
+
+        function toggleRejectedSelection(applicationId, checked) {
+            const application = allApplications.find(
+                item => item.id === applicationId
+            );
+
+            if (!application || application.status !== "rejected") return;
+
+            if (checked) {
+                selectedRejectedIds.add(applicationId);
+            } else {
+                selectedRejectedIds.delete(applicationId);
+            }
+
+            updateSelectionControls();
+        }
+
+        function selectAllVisibleRejected(checked) {
+            const visibleRejected = getVisibleRejectedApplications();
+
+            for (const application of visibleRejected) {
+                if (checked) {
+                    selectedRejectedIds.add(application.id);
+                } else {
+                    selectedRejectedIds.delete(application.id);
+                }
+            }
+
+            updateSelectionControls();
+
+            // Update the visible row checkboxes without rebuilding the table.
+            applicationsTable
+                .querySelectorAll("[data-rejected-application-id]")
+                .forEach(checkbox => {
+                    checkbox.checked = selectedRejectedIds.has(
+                        checkbox.dataset.rejectedApplicationId
+                    );
+                });
+        }
+
+        // --------------------------------------------------
+        // Delete selected rejected applications
+        // --------------------------------------------------
+
+        async function deleteSelectedRejectedApplications() {
+            if (!isFounder) {
+                showMessage("Founder permission is required for this action.");
+                return;
+            }
+
+            const applicationIds = [...selectedRejectedIds];
+
+            if (!applicationIds.length) {
+                showMessage("Select at least one rejected application.");
+                return;
+            }
+
+            const confirmed = confirm(
+                `Permanently delete ${applicationIds.length} selected rejected application(s)?\n\n` +
+                "This will delete the selected application records and their associated CV files. " +
+                "Related application records will be removed through existing database relationships.\n\n" +
+                "Applicant profiles and Auth accounts will NOT be deleted.\n\n" +
+                "This action cannot be undone."
+            );
+
+            if (!confirmed) return;
+
+            deleteSelectedButton.disabled = true;
+            deleteSelectedButton.textContent = "Deleting...";
+
+            clearMessage();
+
+            try {
+                const { data, error } = await supabase.functions.invoke(
+                    "delete-rejected-applications",
+                    {
+                        body: {
+                            application_ids: applicationIds
+                        }
+                    }
+                );
+
+                if (error) {
+                    throw new Error(error.message || "The deletion request failed.");
+                }
+
+                if (!data || data.success !== true) {
+                    throw new Error(
+                        data?.error || "The server could not complete the deletion."
+                    );
+                }
+
+                const deletedIds = new Set(
+                    (data.deleted_application_ids || [])
+                );
+
+                // The current Edge Function returns deleted_count and skipped IDs.
+                // Clear the submitted selection; refresh will show what remains.
+                selectedRejectedIds.clear();
+
+                if (
+                    selectedApplication &&
+                    applicationIds.includes(selectedApplication.id) &&
+                    !data.skipped_application_ids?.includes(selectedApplication.id)
+                ) {
+                    selectedApplication = null;
+                    detailSection.classList.add("hidden");
+                }
+
+                await loadApplications();
+
+                const deletedCount = Number(data.deleted_count || 0);
+                const skippedCount = Number(data.skipped_count || 0);
+
+                let message =
+                    `${deletedCount} rejected application(s) deleted successfully.`;
+
+                if (skippedCount > 0) {
+                    message +=
+                        ` ${skippedCount} application(s) were not deleted because they were no longer rejected or could not be found.`;
+                }
+
+                if (data.file_cleanup_complete === false) {
+                    const cleanupCount =
+                        Array.isArray(data.cleanup_required)
+                            ? data.cleanup_required.length
+                            : 0;
+
+                    message +=
+                        ` Warning: ${cleanupCount} CV file(s) may need storage cleanup.`;
+
+                    if (data.storage_error) {
+                        message += ` Storage error: ${data.storage_error}`;
+                    }
+
+                    showMessage(message, "warning");
+                } else if (skippedCount > 0) {
+                    showMessage(message, "warning");
+                } else {
+                    showMessage(message, "success");
+                }
+
+            } catch (error) {
+                showMessage(
+                    `Could not delete selected applications: ${error.message}`
+                );
+
+            } finally {
+                updateSelectionControls();
+                deleteSelectedButton.textContent =
+                    `Delete selected (${selectedRejectedIds.size})`;
+                deleteSelectedButton.disabled =
+                    selectedRejectedIds.size === 0;
+            }
+        }
+
+        // --------------------------------------------------
         // Empty table
         // --------------------------------------------------
 
@@ -562,13 +820,15 @@
                 message
             );
 
-            cell.colSpan = 6;
+            cell.colSpan = isFounder ? 7 : 6;
             row.append(cell);
 
             applicationsTable.replaceChildren(row);
 
             document.getElementById("resultCount").textContent =
                 "0 applications";
+
+            updateSelectionControls();
         }
 
         // --------------------------------------------------
@@ -626,6 +886,33 @@
 
             const rows = filtered.map(application => {
                 const row = document.createElement("tr");
+
+                if (isFounder) {
+                    const selectionCell = document.createElement("td");
+
+                    if (application.status === "rejected") {
+                        const checkbox = document.createElement("input");
+                        checkbox.type = "checkbox";
+                        checkbox.className = "checkbox checkbox-sm";
+                        checkbox.checked = selectedRejectedIds.has(application.id);
+                        checkbox.dataset.rejectedApplicationId = application.id;
+                        checkbox.setAttribute(
+                            "aria-label",
+                            `Select rejected application from ${application.full_name}`
+                        );
+
+                        checkbox.addEventListener("change", () => {
+                            toggleRejectedSelection(
+                                application.id,
+                                checkbox.checked
+                            );
+                        });
+
+                        selectionCell.append(checkbox);
+                    }
+
+                    row.append(selectionCell);
+                }
 
                 const numberCell = createElement(
                     "td",
@@ -691,6 +978,8 @@
             });
 
             applicationsTable.replaceChildren(...rows);
+
+            updateSelectionControls();
         }
 
         // --------------------------------------------------
@@ -1039,9 +1328,18 @@
             }
 
             // Recruitment status
-            statusSelect.value = application.status || "submitted";
+            const legacyStatusNote =
+                document.getElementById("legacyStatusNote");
 
-            loadAssessment(application.id);
+            if (VALID_STATUSES.includes(application.status)) {
+                statusSelect.value = application.status;
+                legacyStatusNote.classList.add("hidden");
+            } else {
+                // Historical statuses such as withdrawn remain visible in the list,
+                // but are no longer selectable as a new status.
+                statusSelect.value = "";
+                legacyStatusNote.classList.remove("hidden");
+            }
 
             document.getElementById("statusUpdatedAt").textContent =
                 `Last updated: ${formatDate(application.updated_at, true)}`;
@@ -1083,76 +1381,6 @@
                 block: "start"
             });
         }
-
-        // --------------------------------------------------
-        // Assessment summary (assigned in bulk; shows the applicant's submitted link)
-        // --------------------------------------------------
-
-        const assessmentSubmission = document.getElementById("assessmentSubmission");
-
-        function renderAssessmentSummary(record) {
-            assessmentSubmission.replaceChildren();
-
-            if (!record) {
-                assessmentSubmission.textContent =
-                    "No assessment has been assigned to this applicant yet. " +
-                    "Use the bulk assignment above the applications table.";
-                return;
-            }
-
-            assessmentSubmission.append(
-                createElement("p", "font-semibold text-gray-900", record.title)
-            );
-
-            if (record.due_at) {
-                assessmentSubmission.append(
-                    createElement("p", "mt-1 text-xs text-gray-500", "Deadline: " + formatDate(record.due_at, true))
-                );
-            }
-
-            const box = createElement("div", "mt-4 rounded-lg bg-gray-50 p-4");
-
-            if (!record.submission_url) {
-                box.textContent = "The applicant has not submitted a link yet.";
-            } else {
-                const link = document.createElement("a");
-                link.href = record.submission_url;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.className = "block break-all text-[#5C1524] underline";
-                link.textContent = record.submission_url;
-
-                box.append(
-                    createElement("p", "font-semibold text-gray-800", "Applicant submission"),
-                    link,
-                    createElement("p", "mt-2 text-xs text-gray-500", "Submitted: " + formatDate(record.submitted_at, true))
-                );
-            }
-
-            assessmentSubmission.append(box);
-        }
-
-        async function loadAssessment(applicationId) {
-            assessmentSubmission.textContent = "Loading...";
-
-            const { data, error } = await supabase
-                .from("application_assessments")
-                .select("title, due_at, submission_url, submitted_at")
-                .eq("application_id", applicationId)
-                .maybeSingle();
-
-            // Ignore a late answer if another application was opened meanwhile
-            if (!selectedApplication || selectedApplication.id !== applicationId) return;
-
-            if (error) {
-                console.error("Could not load assessment:", error);
-                assessmentSubmission.textContent = "The assessment could not be loaded.";
-                return;
-            }
-
-            renderAssessmentSummary(data);
-        }
-
 
         // --------------------------------------------------
         // Bulk assessment: one assessment for everyone currently in the Assessment stage
@@ -1292,7 +1520,6 @@
                     "success"
                 );
 
-                if (selectedApplication) loadAssessment(selectedApplication.id);
             } catch (error) {
                 setBulkMessage("Could not assign the assessment: " + error.message);
             } finally {
@@ -1358,6 +1585,8 @@
                     allApplications[index].updated_at = data.updated_at;
                 }
 
+                document.getElementById("legacyStatusNote").classList.add("hidden");
+
                 renderApplications();
 
                 document.getElementById("statusUpdatedAt").textContent =
@@ -1373,7 +1602,11 @@
                     `Could not update application status: ${error.message}`
                 );
 
-                statusSelect.value = selectedApplication.status;
+                if (VALID_STATUSES.includes(selectedApplication.status)) {
+                    statusSelect.value = selectedApplication.status;
+                } else {
+                    statusSelect.value = "";
+                }
 
             } finally {
                 saveStatusButton.disabled = false;
@@ -1417,6 +1650,14 @@
                 return;
             }
 
+            isFounder = profile.role === "founder";
+
+            // The bulk deletion controls are never shown to Recruitment Admins.
+            if (isFounder) {
+                bulkDeleteToolbar.classList.remove("hidden");
+                selectAllHeader.classList.remove("hidden");
+            }
+
             document.getElementById("adminName").textContent =
                 profile.full_name ||
                 profile.email ||
@@ -1433,6 +1674,15 @@
         searchInput.addEventListener("input", renderApplications);
 
         statusFilter.addEventListener("change", renderApplications);
+
+        selectAllRejected.addEventListener("change", () => {
+            selectAllVisibleRejected(selectAllRejected.checked);
+        });
+
+        deleteSelectedButton.addEventListener(
+            "click",
+            deleteSelectedRejectedApplications
+        );
 
         document.getElementById("refreshButton").addEventListener(
             "click",
@@ -1502,10 +1752,7 @@
             }
         );
 
-        // --------------------------------------------------
         // Initialize
-        // --------------------------------------------------
-
         document.getElementById("currentYear").textContent =
             new Date().getFullYear();
 

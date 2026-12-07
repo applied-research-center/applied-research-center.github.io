@@ -105,7 +105,14 @@
                     <section class="rounded-xl border border-gray-200 p-5">
                         <h2 class="text-lg font-bold text-gray-900">Project team</h2>
                         <div class="mt-4">
-                            <p class="text-sm font-semibold text-gray-700">Researchers</p>
+                            <p class="text-sm font-semibold text-gray-700">Supervisor</p>
+                            <div id="assignedSupervisor" class="mt-2">
+                                <p class="text-sm text-gray-500">Loading project supervisor...</p>
+                            </div>
+                        </div>
+                        <div class="my-4 border-t border-gray-100"></div>
+                        <div>
+                            <p class="text-sm font-semibold text-gray-700">Research Associates</p>
                             <div id="assignedResearchers" class="mt-2 space-y-3">
                                 <p class="text-sm text-gray-500">Loading assigned researchers...</p>
                             </div>
@@ -199,7 +206,7 @@
         async function loadProject() {
             const { data, error } = await supabase
                 .from("projects")
-                .select("id, title, slug, research_area, summary, description, objectives, methodology, status, start_date, expected_end_date, archived_at, created_at")
+                .select("id, title, slug, research_area, summary, description, objectives, methodology, status, start_date, expected_end_date, archived_at, created_at, supervisor_id")
                 .eq("id", projectId)
                 .maybeSingle();
 
@@ -264,6 +271,41 @@
                 .slice(0, 2)
                 .map(part => part.charAt(0).toUpperCase())
                 .join("");
+        }
+
+        async function loadAssignedSupervisor() {
+            const container = document.getElementById("assignedSupervisor");
+            container.textContent = "Loading project supervisor...";
+
+            if (!currentProject?.supervisor_id) {
+                container.textContent = "No supervisor assigned to this project.";
+                return;
+            }
+
+            const { data: supervisor, error } = await supabase.from("profiles")
+                .select("id, full_name, email, role")
+                .eq("id", currentProject.supervisor_id).maybeSingle();
+
+            if (error || !supervisor) {
+                console.error("Could not load project supervisor:", error);
+                container.textContent = "Supervisor information is unavailable.";
+                return;
+            }
+
+            const card = document.createElement("div");
+            card.className = "rounded-lg border border-gray-200 bg-gray-50 p-3";
+            const name = document.createElement("p");
+            name.className = "font-semibold text-gray-800";
+            name.textContent = supervisor.full_name || "Unnamed supervisor";
+            const role = document.createElement("p");
+            role.className = "mt-1 text-xs text-gray-500";
+            role.textContent = supervisor.role === "founder" ? "Founder"
+                : supervisor.role === "advisor" ? "Research Advisor" : "Accepted Applicant";
+            const email = document.createElement("p");
+            email.className = "mt-1 break-all text-xs text-gray-500";
+            email.textContent = supervisor.email || "";
+            card.append(name, role, email);
+            container.replaceChildren(card);
         }
 
         async function loadAssignedResearchers() {
@@ -720,6 +762,7 @@
 
             if (currentProject) {
                 await Promise.all([
+                    loadAssignedSupervisor(),
                     loadAssignedResearchers(),
                     loadAssignedAdvisors(),
                     loadResources(),
