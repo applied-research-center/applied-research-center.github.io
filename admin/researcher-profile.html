@@ -13,49 +13,67 @@
     <style>
         .applicant-card {
             display: grid;
-            grid-template-columns: 34px 64px minmax(0, 1fr) 230px;
+            grid-template-columns: 30px 88px minmax(0, 1fr) 220px;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
+            padding: 12px 14px;
         }
 
         .applicant-number {
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 8px;
-            background: #f8f6f5;
+            border-radius: 7px;
+            background: #f8f1f3;
             color: #5C1524;
             font-size: 13px;
             font-weight: 700;
         }
 
-        .applicant-photo {
-            width: 64px;
-            height: 64px;
+        .applicant-photo,
+        .applicant-placeholder {
+            width: 88px;
+            height: 88px;
             border-radius: 9px;
-            object-fit: cover;
             border: 1px solid #e5e7eb;
         }
 
+        .applicant-photo {
+            object-fit: cover;
+        }
+
         .applicant-placeholder {
-            width: 64px;
-            height: 64px;
-            border-radius: 9px;
-            border: 1px solid #e5e7eb;
             background: #f9fafb;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #9ca3af;
-            font-size: 10px;
+            font-size: 12px;
             text-align: center;
         }
 
-        .applicant-actions {
-            border-left: 1px solid #e5e7eb;
-            padding-left: 16px;
+        .applicant-info {
+            min-width: 0;
+        }
+
+        .applicant-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 3px 12px;
+            margin-top: 5px;
+            font-size: 13px;
+            color: #4b5563;
+        }
+
+        .applicant-interests {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            margin-top: 7px;
         }
 
         .interest-tag {
@@ -64,33 +82,49 @@
             color: #5C1524;
             border: 1px solid #ead9de;
             border-radius: 5px;
-            padding: 3px 8px;
-            margin: 3px 4px 0 0;
-            font-size: 11px;
+            padding: 3px 7px;
+            font-size: 12px;
             line-height: 1.4;
+        }
+
+        .applicant-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px 14px;
+            margin-top: 7px;
+            font-size: 12px;
+        }
+
+        .applicant-actions {
+            min-width: 0;
+            border-left: 1px solid #e5e7eb;
+            padding-left: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
         }
 
         @media (max-width: 900px) {
             .applicant-card {
-                grid-template-columns: 30px 58px minmax(0, 1fr);
+                grid-template-columns: 28px 76px minmax(0, 1fr);
                 gap: 10px;
             }
 
             .applicant-photo,
             .applicant-placeholder {
-                width: 58px;
-                height: 58px;
+                width: 76px;
+                height: 76px;
             }
 
             .applicant-actions {
                 grid-column: 1 / -1;
                 border-left: 0;
                 border-top: 1px solid #e5e7eb;
-                padding: 12px 0 0;
+                padding: 10px 0 0;
                 display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: 1fr 1fr;
                 align-items: end;
-                gap: 10px;
             }
 
             .applicant-actions .designation-heading {
@@ -100,22 +134,19 @@
 
         @media (max-width: 520px) {
             .applicant-card {
-                grid-template-columns: 26px 52px minmax(0, 1fr);
+                grid-template-columns: 24px 64px minmax(0, 1fr);
                 gap: 8px;
+                padding: 10px;
             }
 
             .applicant-photo,
             .applicant-placeholder {
-                width: 52px;
-                height: 52px;
+                width: 64px;
+                height: 64px;
             }
 
             .applicant-actions {
                 grid-template-columns: 1fr;
-            }
-
-            .applicant-actions .designation-heading {
-                grid-column: auto;
             }
         }
     </style>
