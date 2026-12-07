@@ -98,12 +98,11 @@
             </form>
         </section>
 
-
         <!-- Founder details -->
         <section class="bg-base-100 rounded-xl shadow-sm p-6">
             <h2 class="text-lg font-bold mb-1">Founder Profile Details</h2>
             <p class="text-sm text-base-content/60 mb-5">
-                Manage each Founder's organizational title and research interests.
+                Manage each Founder's organizational title, university or affiliation, and research interests.
             </p>
 
             <form id="founderDetailsForm" class="space-y-4">
@@ -125,6 +124,14 @@
                 </div>
 
                 <div>
+                    <label class="label" for="founderUniversity">
+                        <span class="label-text font-medium">University / Affiliation</span>
+                    </label>
+                    <input id="founderUniversity" type="text" class="input input-bordered w-full"
+                        placeholder="e.g. Daffodil International University" maxlength="200">
+                </div>
+
+                <div>
                     <label class="label" for="founderResearchInterests">
                         <span class="label-text font-medium">Research Interests</span>
                     </label>
@@ -140,7 +147,6 @@
                 </button>
             </form>
         </section>
-
 
         <!-- Own profile photo -->
         <section class="bg-base-100 rounded-xl shadow-sm p-6">
@@ -290,19 +296,20 @@
         // Founder directory
         async function loadFounders() {
             founderList.innerHTML = `
-        <p class="text-sm text-base-content/60">Loading founders...</p>
-    `;
+                <p class="text-sm text-base-content/60">Loading founders...</p>
+            `;
 
             const { data: founders, error } = await supabase
                 .from("profiles")
                 .select(`
-            id,
-            full_name,
-            email,
-            created_at,
-            organizational_title,
-            research_interests
-        `)
+                    id,
+                    full_name,
+                    email,
+                    university,
+                    created_at,
+                    organizational_title,
+                    research_interests
+                `)
                 .eq("role", "founder")
                 .order("created_at", { ascending: true });
 
@@ -310,10 +317,10 @@
                 console.error("Load founders error:", error);
 
                 founderList.innerHTML = `
-            <p class="text-sm text-error">
-                Unable to load Founder accounts.
-            </p>
-        `;
+                    <p class="text-sm text-error">
+                        Unable to load Founder accounts.
+                    </p>
+                `;
 
                 showMessage(error.message, "error");
                 return;
@@ -321,10 +328,10 @@
 
             if (!founders?.length) {
                 founderList.innerHTML = `
-            <p class="text-sm text-base-content/60">
-                No Founder accounts found.
-            </p>
-        `;
+                    <p class="text-sm text-base-content/60">
+                        No Founder accounts found.
+                    </p>
+                `;
                 return;
             }
 
@@ -348,101 +355,110 @@
                     : [];
 
                 return `
-            <div class="border border-base-300 rounded-lg p-4
-                        flex flex-col sm:flex-row sm:items-start
-                        justify-between gap-4">
+                    <div class="border border-base-300 rounded-lg p-4
+                                flex flex-col sm:flex-row sm:items-start
+                                justify-between gap-4">
 
-                <div class="flex items-start gap-4 min-w-0">
+                        <div class="flex items-start gap-4 min-w-0">
 
-                    <div class="avatar flex-shrink-0">
-                        <div class="w-14 h-14 rounded-full bg-base-200">
-                            ${photo
+                            <div class="avatar flex-shrink-0">
+                                <div class="w-14 h-14 rounded-full bg-base-200">
+                                    ${photo
                         ? `<img src="${escapeHTML(photo)}"
-                                            alt="Founder profile photo"
-                                            class="object-cover">`
+                                        alt="Founder profile photo"
+                                        class="object-cover">`
                         : `<div class="w-full h-full flex items-center justify-center
-                                                  text-xl font-semibold text-base-content/50">
-                                            ${escapeHTML(
+                                          text-xl font-semibold text-base-content/50">
+                                        ${escapeHTML(
                             (founder.full_name || "F")
                                 .charAt(0)
                                 .toUpperCase()
                         )}
-                                       </div>`
+                                   </div>`
+                    }
+                                </div>
+                            </div>
+
+                            <div class="min-w-0">
+                                <h3 class="font-semibold break-words">
+                                    ${escapeHTML(founder.full_name || "Unnamed Founder")}
+                                </h3>
+
+                                <p class="text-sm font-medium text-[#5C1524] mt-0.5">
+                                    ${escapeHTML(founder.organizational_title || "Founder")}
+                                </p>
+
+                                ${founder.university
+                        ? `
+                                        <p class="text-sm text-base-content/70 mt-1">
+                                            ${escapeHTML(founder.university)}
+                                        </p>
+                                    `
+                        : ""
+                    }
+
+                                <p class="text-sm text-base-content/60 break-all mt-1">
+                                    ${escapeHTML(founder.email)}
+                                </p>
+
+                                <p class="text-xs text-base-content/50 mt-1">
+                                    Account created ${formatDate(founder.created_at)}
+                                </p>
+
+                                ${interests.length
+                        ? `
+                                            <div class="mt-3">
+                                                <p class="text-xs font-semibold text-base-content/70 mb-1">
+                                                    Research Interests
+                                                </p>
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    ${interests.map(interest => `
+                                                        <span class="badge badge-outline badge-sm">
+                                                            ${escapeHTML(interest)}
+                                                        </span>
+                                                    `).join("")}
+                                                </div>
+                                            </div>
+                                        `
+                        : `
+                                            <p class="text-xs text-base-content/50 mt-3">
+                                                No research interests added yet.
+                                            </p>
+                                        `
+                    }
+
+                                ${isDesignated
+                        ? `
+                                            <span class="badge badge-sm mt-3
+                                                         bg-[#5C1524] text-white border-0">
+                                                Designated Founder
+                                            </span>
+                                        `
+                        : ""
+                    }
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 sm:flex-shrink-0">
+                            ${isDesignated
+                        ? `
+                                    <span class="text-xs text-base-content/50 self-center">
+                                        Protected account
+                                    </span>
+                                `
+                        : `
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline btn-error delete-founder-btn"
+                                        data-id="${escapeHTML(founder.id)}"
+                                        data-name="${escapeHTML(founder.full_name || founder.email)}">
+                                        Delete Founder
+                                    </button>
+                                `
                     }
                         </div>
                     </div>
-
-                    <div class="min-w-0">
-                        <h3 class="font-semibold break-words">
-                            ${escapeHTML(founder.full_name || "Unnamed Founder")}
-                        </h3>
-
-                        <p class="text-sm font-medium text-[#5C1524] mt-0.5">
-                            ${escapeHTML(founder.organizational_title || "Founder")}
-                        </p>
-
-                        <p class="text-sm text-base-content/60 break-all mt-1">
-                            ${escapeHTML(founder.email)}
-                        </p>
-
-                        <p class="text-xs text-base-content/50 mt-1">
-                            Account created ${formatDate(founder.created_at)}
-                        </p>
-
-                        ${interests.length
-                        ? `
-                                    <div class="mt-3">
-                                        <p class="text-xs font-semibold text-base-content/70 mb-1">
-                                            Research Interests
-                                        </p>
-                                        <div class="flex flex-wrap gap-1.5">
-                                            ${interests.map(interest => `
-                                                <span class="badge badge-outline badge-sm">
-                                                    ${escapeHTML(interest)}
-                                                </span>
-                                            `).join("")}
-                                        </div>
-                                    </div>
-                                `
-                        : `
-                                    <p class="text-xs text-base-content/50 mt-3">
-                                        No research interests added yet.
-                                    </p>
-                                `
-                    }
-
-                        ${isDesignated
-                        ? `
-                                    <span class="badge badge-sm mt-3
-                                                 bg-[#5C1524] text-white border-0">
-                                        Designated Founder
-                                    </span>
-                                `
-                        : ""
-                    }
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap gap-2 sm:flex-shrink-0">
-                    ${isDesignated
-                        ? `
-                                <span class="text-xs text-base-content/50 self-center">
-                                    Protected account
-                                </span>
-                            `
-                        : `
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline btn-error delete-founder-btn"
-                                    data-id="${escapeHTML(founder.id)}"
-                                    data-name="${escapeHTML(founder.full_name || founder.email)}">
-                                    Delete Founder
-                                </button>
-                            `
-                    }
-                </div>
-            </div>
-        `;
+                `;
             }).join("");
 
             document.querySelectorAll(".delete-founder-btn").forEach(button => {
@@ -574,7 +590,7 @@
             }
         }
 
-        // Founder organizational titles and research interests
+        // Populate Founder selector
         async function populateFounderSelect() {
             const select = document.getElementById("founderDetailsSelect");
 
@@ -601,22 +617,25 @@
             });
         }
 
+        // Load Founder organizational details
         async function loadFounderDetails() {
             const founderId = document
                 .getElementById("founderDetailsSelect")
                 .value;
 
             const titleInput = document.getElementById("founderTitle");
+            const universityInput = document.getElementById("founderUniversity");
             const interestsInput = document.getElementById("founderResearchInterests");
 
             titleInput.value = "";
+            universityInput.value = "";
             interestsInput.value = "";
 
             if (!founderId) return;
 
             const { data, error } = await supabase
                 .from("profiles")
-                .select("organizational_title, research_interests")
+                .select("organizational_title, university, research_interests")
                 .eq("id", founderId)
                 .eq("role", "founder")
                 .single();
@@ -628,12 +647,14 @@
             }
 
             titleInput.value = data.organizational_title || "";
+            universityInput.value = data.university || "";
 
             interestsInput.value = Array.isArray(data.research_interests)
                 ? data.research_interests.join("\n")
                 : "";
         }
 
+        // Save Founder organizational details
         async function saveFounderDetails(event) {
             event.preventDefault();
 
@@ -645,6 +666,10 @@
 
             const title = document
                 .getElementById("founderTitle")
+                .value.trim();
+
+            const university = document
+                .getElementById("founderUniversity")
                 .value.trim();
 
             const interests = document
@@ -669,6 +694,7 @@
                     .from("profiles")
                     .update({
                         organizational_title: title,
+                        university: university || null,
                         research_interests: interests,
                         updated_at: new Date().toISOString()
                     })
