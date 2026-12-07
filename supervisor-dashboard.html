@@ -4,309 +4,808 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project Supervisor Portal | AIRC</title>
+    <meta name="description"
+        content="AIRC supervisor workspace for research project coordination, task assignment, meetings, and progress monitoring.">
+    <title>Supervisor Workspace | AIRC</title>
     <link rel="icon" type="image/png" href="./assets/images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="./assets/css/style.css">
-
     <style>
+        [hidden] {
+            display: none !important
+        }
+
         :root {
             --wine: #5C1524;
             --wine-dark: #35101A;
-            --bg: #F6F4F3;
+            --wine-soft: #F7ECEF;
+            --ink: #252124;
+            --muted: #756D70;
+            --line: #EAE4E5;
+            --canvas: #F7F6F5
+        }
+
+        * {
+            box-sizing: border-box
         }
 
         body {
-            background: var(--bg);
+            background: var(--canvas);
+            color: var(--ink)
         }
 
         .sidebar {
-            background: linear-gradient(180deg, #35101A 0%, #4B1422 100%);
+            background: linear-gradient(180deg, #321019 0%, #4B1422 100%)
         }
 
-        .nav {
+        .nav-link {
             display: flex;
             align-items: center;
             gap: .8rem;
             width: 100%;
-            padding: .78rem .9rem;
-            border-radius: .8rem;
-            color: #E9DDE0;
-            font-size: .91rem;
-            font-weight: 500;
+            padding: .76rem .9rem;
+            border-radius: .75rem;
+            color: #EADDE0;
+            font-size: .9rem;
+            font-weight: 550;
             text-align: left;
+            transition: background .16s ease, color .16s ease
         }
 
-        .nav:hover,
-        .nav.active {
-            background: #ffffff20;
-            color: #fff;
+        .nav-link:hover,
+        .nav-link.active {
+            background: #ffffff19;
+            color: #fff
         }
 
-        .nav.active {
-            box-shadow: inset 3px 0 0 #E9B9C4;
+        .nav-link.active {
+            box-shadow: inset 3px 0 #E8B6C2
+        }
+
+        .nav-icon {
+            width: 1.35rem;
+            text-align: center;
+            font-size: 1.05rem;
+            opacity: .9
         }
 
         .panel {
-            display: none;
+            display: none
         }
 
         .panel.active {
-            display: block;
+            display: block
         }
 
-        .cardx {
+        .surface {
             background: #fff;
-            border: 1px solid #EAE5E5;
+            border: 1px solid var(--line);
             border-radius: 1rem;
-            box-shadow: 0 5px 22px #2d141a09;
+            box-shadow: 0 4px 18px rgba(48, 20, 27, .035)
         }
 
-        .stat {
-            width: 2.65rem;
-            height: 2.65rem;
+        .surface-muted {
+            background: #FBFAFA;
+            border: 1px solid var(--line);
+            border-radius: .85rem
+        }
+
+        .eyebrow {
+            font-size: .68rem;
+            font-weight: 750;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+            color: #8A777C
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 750;
+            letter-spacing: -.025em;
+            color: #30272A
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: .38rem;
+            font-size: .78rem;
+            font-weight: 650;
+            color: #51494B
+        }
+
+        .field {
+            width: 100%;
+            border: 1px solid #DCD5D7;
+            border-radius: .68rem;
+            background: #fff;
+            padding: .7rem .82rem;
+            color: #282326;
+            outline: none;
+            min-height: 42px
+        }
+
+        .field:focus {
+            border-color: var(--wine);
+            box-shadow: 0 0 0 3px rgba(92, 21, 36, .09)
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            background: var(--wine);
+            border: 1px solid var(--wine);
+            color: #fff;
+            border-radius: .68rem;
+            padding: .68rem 1rem;
+            font-size: .86rem;
+            font-weight: 650;
+            transition: .15s
+        }
+
+        .btn-primary:hover {
+            background: #42101B
+        }
+
+        .btn-primary:disabled {
+            opacity: .55;
+            cursor: not-allowed
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+            border: 1px solid #DDD5D7;
+            background: #fff;
+            color: #51494B;
+            border-radius: .68rem;
+            padding: .65rem .9rem;
+            font-size: .84rem;
+            font-weight: 650
+        }
+
+        .btn-secondary:hover {
+            background: #F8F5F5
+        }
+
+        .btn-danger {
+            border: 1px solid #F0CACA;
+            color: #A52E35;
+            background: #FFF8F8;
+            border-radius: .65rem;
+            padding: .55rem .75rem;
+            font-size: .8rem;
+            font-weight: 650
+        }
+
+        .stat-icon {
             display: grid;
             place-items: center;
-            border-radius: .85rem;
-            background: #F6EAED;
+            width: 2.7rem;
+            height: 2.7rem;
+            border-radius: .8rem;
+            background: var(--wine-soft);
             color: var(--wine);
+            font-size: 1.1rem
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: .28rem .62rem;
+            font-size: .7rem;
+            font-weight: 700;
+            background: #F2EFF0;
+            color: #5D5558
+        }
+
+        .pill-wine {
+            background: #F7E9ED;
+            color: #6A1E30
+        }
+
+        .pill-green {
+            background: #EAF5EE;
+            color: #28633F
+        }
+
+        .pill-amber {
+            background: #FFF4DF;
+            color: #875A0B
+        }
+
+        .pill-red {
+            background: #FCEBEC;
+            color: #9C3037
+        }
+
+        .avatar {
+            width: 2.7rem;
+            height: 2.7rem;
+            display: grid;
+            place-items: center;
+            flex: none;
+            border-radius: 50%;
+            background: #F5E9EC;
+            color: var(--wine);
+            font-weight: 750;
+            overflow: hidden
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .action-tile {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            padding: 1rem;
+            border: 1px solid var(--line);
+            border-radius: .85rem;
+            background: #fff;
+            text-align: left;
+            transition: .15s
+        }
+
+        .action-tile:hover {
+            border-color: #D7B8C0;
+            background: #FFFCFD;
+            transform: translateY(-1px)
+        }
+
+        .action-icon {
+            width: 2.4rem;
+            height: 2.4rem;
+            border-radius: .7rem;
+            display: grid;
+            place-items: center;
+            background: var(--wine-soft);
+            color: var(--wine);
+            font-size: 1rem;
+            flex: none
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: .85rem
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px
+        }
+
+        th {
+            background: #FBF9F9;
+            color: #766B6E;
+            font-size: .68rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            text-align: left;
+            font-weight: 750;
+            padding: .8rem 1rem
+        }
+
+        td {
+            padding: .9rem 1rem;
+            border-top: 1px solid #F0EBEC;
+            font-size: .84rem;
+            vertical-align: middle
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(25, 12, 16, .55);
+            display: grid;
+            place-items: center;
+            padding: 1rem
+        }
+
+        .modal-card {
+            width: min(100%, 650px);
+            max-height: 90vh;
+            overflow: auto;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 24px 80px #0003
+        }
+
+        .help {
+            font-size: .73rem;
+            color: #887D80;
+            line-height: 1.5
         }
 
         @media(max-width:767px) {
             .sidebar {
-                display: none;
+                display: none
             }
 
-            .sidebar.open {
+            .sidebar.mobile-open {
                 display: flex;
                 position: fixed;
                 inset: 0 auto 0 0;
-                width: min(84vw, 300px);
-                z-index: 50;
-                box-shadow: 20px 0 50px #0003;
+                width: min(86vw, 300px);
+                z-index: 60;
+                box-shadow: 20px 0 50px #0004
+            }
+
+            .main-header {
+                height: 66px
             }
         }
     </style>
 </head>
 
-<body class="min-h-screen text-[#262326]">
+<body class="min-h-screen">
     <div class="min-h-screen md:flex">
-
         <aside id="sidebar"
-            class="sidebar w-[260px] shrink-0 flex-col px-5 py-6 md:flex md:min-h-screen md:sticky md:top-0 md:h-screen">
-
-            <div class="mb-9 flex items-center gap-3 px-1">
-                <img src="./assets/images/logo.png" class="h-11 w-11 rounded-xl bg-white object-contain p-1" alt="AIRC">
+            class="sidebar w-[268px] shrink-0 flex-col px-5 py-6 md:flex md:sticky md:top-0 md:h-screen">
+            <div class="mb-8 flex items-center gap-3 px-1">
+                <img src="./assets/images/logo.png" class="h-11 w-11 rounded-xl bg-white object-contain p-1"
+                    alt="AIRC logo">
                 <div class="text-white">
-                    <p class="text-sm font-bold">AIRC</p>
-                    <p class="mt-1 text-[11px] tracking-wide text-white/65">RESEARCH PORTAL</p>
+                    <p class="text-sm font-bold tracking-wide">AIRC</p>
+                    <p class="mt-1 text-[10px] tracking-[.16em] text-white/60">SUPERVISOR WORKSPACE</p>
                 </div>
-                <button id="closeNav" class="ml-auto text-white md:hidden">✕</button>
-            </div>
-
-            <div class="mb-7 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] p-3">
-                <div class="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-white/15">
-                    <img id="supervisorSideAvatar" class="h-full w-full object-cover" alt="Profile photo" hidden>
-                    <div id="sideInitial" class="grid h-full w-full place-items-center font-bold text-white">—</div>
-                </div>
-                <div class="min-w-0">
-                    <p id="sideName" class="truncate text-sm font-semibold text-white">Loading...</p>
-                    <p class="mt-0.5 text-xs text-white/60">Project Supervisor</p>
-                </div>
+                <button id="closeNav" class="ml-auto text-white md:hidden" aria-label="Close navigation">✕</button>
             </div>
 
             <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-white/40">Workspace</p>
-
-            <nav class="space-y-1">
-                <button class="nav active" data-panel="overview">▦ Overview</button>
-                <button class="nav" data-panel="projects">▤ My Projects</button>
-                <button class="nav" data-panel="team">♙ Research Teams</button>
-                <button class="nav" data-panel="tasks">☷ Tasks</button>
-                <button class="nav" data-panel="reports">▧ Progress Reports</button>
-                <button class="nav" data-panel="profile">◎ My Profile</button>
+            <nav class="space-y-1" aria-label="Main navigation">
+                <button class="nav-link active" data-panel="overview"><span class="nav-icon">▦</span>Overview</button>
+                <button class="nav-link" data-panel="projects"><span class="nav-icon">▤</span>My Projects</button>
+                <button class="nav-link" data-panel="team"><span class="nav-icon">♙</span>Research Teams</button>
+                <button class="nav-link" data-panel="tasks"><span class="nav-icon">☷</span>Task Management</button>
+                <button class="nav-link" data-panel="reports"><span class="nav-icon">▧</span>Progress Reports</button>
+                <button class="nav-link" data-panel="meetings"><span class="nav-icon">▦</span>Meetings &
+                    Calendar</button>
+                <button class="nav-link" data-panel="profile"><span class="nav-icon">◎</span>My Profile</button>
             </nav>
-
-            <div class="mt-auto pt-8">
-                <a href="./index.html" class="nav">↗ AIRC Website</a>
-                <button id="signOut" class="nav mt-1">⇥ Sign Out</button>
-                <p class="mt-5 px-3 text-[10px] text-white/40">© <span id="year"></span> AIRC</p>
+            <div class="mt-auto pt-8"><a href="./index.html" class="nav-link"><span class="nav-icon">↗</span>AIRC
+                    Website</a><button id="signOut" class="nav-link mt-1"><span class="nav-icon">⇥</span>Sign
+                    Out</button>
+                <p class="mt-5 px-3 text-[10px] text-white/40">© <span id="year"></span> Applied Intelligence Research
+                    Center</p>
             </div>
         </aside>
 
         <div class="min-w-0 flex-1">
-
-            <header class="sticky top-0 z-30 border-b border-[#EAE5E5] bg-white/95 backdrop-blur">
-                <div class="flex h-[72px] items-center justify-between px-4 sm:px-7 lg:px-10">
-                    <div class="flex items-center gap-3">
-                        <button id="openNav" class="md:hidden">☰</button>
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[.14em] text-[#8A777C]">
-                                Project supervision
-                            </p>
-                            <p id="pageTitle" class="font-bold text-[#2D2427]">Overview</p>
-                        </div>
+            <header
+                class="main-header sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-[#EAE4E5] bg-white/95 px-4 backdrop-blur sm:px-7 lg:px-10">
+                <div class="flex items-center gap-3"><button id="openNav"
+                        class="rounded-lg border border-gray-200 px-2.5 py-1.5 md:hidden"
+                        aria-label="Open navigation">☰</button>
+                    <div>
+                        <p class="eyebrow">AIRC research operations</p>
+                        <p id="pageTitle" class="mt-0.5 font-bold text-[#30272A]">Overview</p>
                     </div>
-                    <div class="text-right">
-                        <p id="headerName" class="text-sm font-semibold">Loading...</p>
-                        <p class="text-xs text-gray-500">Supervisor workspace</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="hidden text-right sm:block">
+                        <p id="headerName" class="text-sm font-semibold">Loading…</p>
+                        <p class="text-[11px] text-gray-500">Supervisor account</p>
+                    </div>
+                    <div class="avatar h-9 w-9"><img id="headerAvatar" alt="" hidden><span id="headerInitial">—</span>
                     </div>
                 </div>
             </header>
 
-            <main class="mx-auto max-w-[1440px] px-4 py-7 sm:px-7 lg:px-10 lg:py-9">
+            <main class="mx-auto max-w-[1500px] px-4 py-6 sm:px-7 lg:px-10 lg:py-8">
+                <div id="globalNotice" class="mb-5 hidden rounded-xl border px-4 py-3 text-sm" role="status"
+                    aria-live="polite"></div>
 
-                <!-- Overview -->
                 <section id="panel-overview" class="panel active">
-
                     <div
-                        class="mb-8 rounded-2xl bg-gradient-to-r from-[#43111E] via-[#5C1524] to-[#7A293B] px-6 py-8 text-white">
-                        <p class="text-xs font-semibold uppercase tracking-[.18em] text-white/65">
-                            Applied Intelligence Research Center
-                        </p>
-                        <h1 class="mt-3 text-2xl font-bold sm:text-3xl">
-                            Welcome, <span id="welcomeName">Supervisor</span>
-                        </h1>
-                        <p class="mt-2 max-w-2xl text-sm leading-6 text-white/75">
-                            Coordinate your assigned research projects, guide teams, and monitor research progress.
-                        </p>
+                        class="mb-7 overflow-hidden rounded-2xl bg-gradient-to-r from-[#35101A] via-[#5C1524] to-[#783043] px-6 py-7 text-white sm:px-8 sm:py-9">
+                        <div class="flex flex-wrap items-end justify-between gap-5">
+                            <div class="max-w-2xl">
+                                <p class="text-[10px] font-bold uppercase tracking-[.2em] text-white/60">Applied
+                                    Intelligence Research Center</p>
+                                <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Welcome back, <span
+                                        id="welcomeName">Supervisor</span></h1>
+                                <p class="mt-2 text-sm leading-6 text-white/75">Your research operations at a glance.
+                                    Coordinate teams, assign work, review progress, and keep projects moving.</p>
+                            </div>
+                            <div class="text-sm text-white/70">
+                                <p id="todayLabel"></p>
+                                <p class="mt-1 text-xs text-white/50">Supervisor workspace</p>
+                            </div>
+                        </div>
                     </div>
-
-                    <div class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-                        <article class="cardx flex items-center gap-4 p-5">
-                            <div class="stat">▤</div>
+                    <div class="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <article class="surface flex items-center gap-4 p-5">
+                            <div class="stat-icon">▤</div>
                             <div>
-                                <p class="text-sm text-gray-500">Assigned Projects</p>
+                                <p class="text-xs font-medium text-gray-500">Assigned projects</p>
                                 <p id="projectCount" class="mt-1 text-2xl font-bold">—</p>
                             </div>
                         </article>
-
-                        <article class="cardx flex items-center gap-4 p-5">
-                            <div class="stat">♙</div>
+                        <article class="surface flex items-center gap-4 p-5">
+                            <div class="stat-icon">♙</div>
                             <div>
-                                <p class="text-sm text-gray-500">Research Associates</p>
+                                <p class="text-xs font-medium text-gray-500">Project team members</p>
                                 <p id="teamCount" class="mt-1 text-2xl font-bold">—</p>
                             </div>
                         </article>
-
-                        <article class="cardx flex items-center gap-4 p-5">
-                            <div class="stat">☷</div>
+                        <article class="surface flex items-center gap-4 p-5">
+                            <div class="stat-icon">☷</div>
                             <div>
-                                <p class="text-sm text-gray-500">Open Tasks</p>
+                                <p class="text-xs font-medium text-gray-500">Open tasks</p>
                                 <p id="taskCount" class="mt-1 text-2xl font-bold">—</p>
                             </div>
                         </article>
-
-                        <article class="cardx flex items-center gap-4 p-5">
-                            <div class="stat">▧</div>
+                        <article class="surface flex items-center gap-4 p-5">
+                            <div class="stat-icon">▧</div>
                             <div>
-                                <p class="text-sm text-gray-500">Reports to Review</p>
+                                <p class="text-xs font-medium text-gray-500">Reports to review</p>
                                 <p id="reportCount" class="mt-1 text-2xl font-bold">—</p>
                             </div>
                         </article>
-
                     </div>
-
-                    <div class="grid gap-5 xl:grid-cols-2">
-
-                        <section class="cardx p-5 sm:p-6">
-                            <h2 class="text-lg font-bold">My Projects</h2>
-                            <p class="mt-1 text-sm text-gray-500">
-                                Projects assigned to you for supervision.
-                            </p>
-                            <div id="overviewProjects" class="mt-5 space-y-3">
-                                <p class="text-sm text-gray-500">Loading projects...</p>
+                    <section class="mb-7">
+                        <div class="mb-3 flex items-end justify-between gap-3">
+                            <div>
+                                <p class="eyebrow">Get things done</p>
+                                <h2 class="section-title mt-1">Quick actions</h2>
+                            </div>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                            <button class="action-tile" id="quickTask"><span class="action-icon">＋</span><span><b
+                                        class="block text-sm">Assign a task</b><span
+                                        class="mt-1 block text-xs text-gray-500">Create project-specific
+                                        work</span></span></button>
+                            <button class="action-tile" id="quickMeeting"><span class="action-icon">▦</span><span><b
+                                        class="block text-sm">Schedule a meeting</b><span
+                                        class="mt-1 block text-xs text-gray-500">Bring your project team
+                                        together</span></span></button>
+                            <button class="action-tile" id="quickReports"><span class="action-icon">▧</span><span><b
+                                        class="block text-sm">Review reports</b><span
+                                        class="mt-1 block text-xs text-gray-500">See the latest
+                                        submissions</span></span></button>
+                            <button class="action-tile" id="quickProjects"><span class="action-icon">▤</span><span><b
+                                        class="block text-sm">Open projects</b><span
+                                        class="mt-1 block text-xs text-gray-500">Review project
+                                        workspaces</span></span></button>
+                        </div>
+                    </section>
+                    <div class="grid gap-5 xl:grid-cols-[1.15fr_.85fr]">
+                        <section class="surface p-5 sm:p-6">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="eyebrow">Your portfolio</p>
+                                    <h2 class="section-title mt-1">Assigned projects</h2>
+                                </div><button class="text-xs font-bold text-[#6A1E30]" data-goto="projects">View all
+                                    →</button>
+                            </div>
+                            <div id="overviewProjects" class="mt-5 grid gap-3">
+                                <p class="text-sm text-gray-500">Loading projects…</p>
                             </div>
                         </section>
-
-                        <section class="cardx p-5 sm:p-6">
-                            <h2 class="text-lg font-bold">Latest Progress Reports</h2>
-                            <p class="mt-1 text-sm text-gray-500">
-                                Recent submissions from your project teams.
-                            </p>
+                        <section class="surface p-5 sm:p-6">
+                            <div>
+                                <p class="eyebrow">Needs attention</p>
+                                <h2 class="section-title mt-1">Latest progress reports</h2>
+                            </div>
                             <div id="overviewReports" class="mt-5 space-y-3">
-                                <p class="text-sm text-gray-500">Loading reports...</p>
+                                <p class="text-sm text-gray-500">Loading reports…</p>
                             </div>
                         </section>
-
                     </div>
+                    <section class="surface mt-5 p-5 sm:p-6">
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <p class="eyebrow">Coming up</p>
+                                <h2 class="section-title mt-1">Upcoming supervisor meetings</h2>
+                            </div><button class="text-xs font-bold text-[#6A1E30]" data-goto="meetings">Manage meetings
+                                →</button>
+                        </div>
+                        <div id="overviewMeetings" class="mt-4">
+                            <p class="text-sm text-gray-500">Loading meetings…</p>
+                        </div>
+                    </section>
                 </section>
 
-                <!-- Projects -->
                 <section id="panel-projects" class="panel">
-                    <h1 class="text-2xl font-bold">My Projects</h1>
-                    <p class="mt-1 text-sm text-gray-500">
-                        Only projects assigned to you as Project Supervisor are shown.
-                    </p>
-                    <div id="projectList" class="mt-6 grid gap-4 lg:grid-cols-2">
-                        <p class="cardx p-5 text-sm text-gray-500">Loading...</p>
+                    <div class="mb-6">
+                        <p class="eyebrow">Portfolio</p>
+                        <h1 class="mt-1 text-2xl font-bold">My Projects</h1>
+                        <p class="mt-1 text-sm text-gray-500">A separate workspace for every project assigned to you as
+                            supervisor.</p>
+                    </div>
+                    <div id="projectList" class="grid gap-4 xl:grid-cols-2">
+                        <p class="surface p-5 text-sm text-gray-500">Loading projects…</p>
                     </div>
                 </section>
 
-                <!-- Project Teams -->
                 <section id="panel-team" class="panel">
-                    <h1 class="text-2xl font-bold">Research Teams</h1>
-                    <p class="mt-1 text-sm text-gray-500">
-                        View the assigned Supervisor, Research Associates, and Advisors for each project.
-                    </p>
-                    <div id="teamList" class="mt-6 space-y-5">
-                        <p class="cardx p-5 text-sm text-gray-500">Loading...</p>
+                    <div class="mb-6">
+                        <p class="eyebrow">People & collaboration</p>
+                        <h1 class="mt-1 text-2xl font-bold">Research Teams</h1>
+                        <p class="mt-1 text-sm text-gray-500">Team members are grouped by project, with responsibilities
+                            and roles kept distinct.</p>
+                    </div>
+                    <div id="teamList" class="space-y-5">
+                        <p class="surface p-5 text-sm text-gray-500">Loading project teams…</p>
                     </div>
                 </section>
 
-                <!-- Tasks -->
                 <section id="panel-tasks" class="panel">
-                    <h1 class="text-2xl font-bold">Project Tasks</h1>
-                    <p class="mt-1 text-sm text-gray-500">
-                        Review task allocation and progress across your assigned projects.
-                    </p>
-                    <div id="taskList" class="mt-6 space-y-3">
-                        <p class="cardx p-5 text-sm text-gray-500">Loading...</p>
+                    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p class="eyebrow">Work allocation</p>
+                            <h1 class="mt-1 text-2xl font-bold">Task Management</h1>
+                            <p class="mt-1 text-sm text-gray-500">Assign and review tasks within projects you supervise.
+                            </p>
+                        </div><button id="newTaskButton" class="btn-primary">＋ Assign task</button>
+                    </div>
+                    <div class="mb-4 grid gap-3 sm:grid-cols-3">
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Open</p>
+                            <p id="openTaskCount" class="mt-1 text-xl font-bold">—</p>
+                        </div>
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Submitted for review</p>
+                            <p id="submittedTaskCount" class="mt-1 text-xl font-bold">—</p>
+                        </div>
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Completed</p>
+                            <p id="completedTaskCount" class="mt-1 text-xl font-bold">—</p>
+                        </div>
+                    </div>
+                    <div class="surface p-4 sm:p-5">
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="font-bold">Tasks across your projects</h2><select id="taskProjectFilter"
+                                class="field max-w-xs">
+                                <option value="">All projects</option>
+                            </select>
+                        </div>
+                        <div id="taskList">
+                            <p class="text-sm text-gray-500">Loading tasks…</p>
+                        </div>
                     </div>
                 </section>
 
-                <!-- Reports -->
                 <section id="panel-reports" class="panel">
-                    <h1 class="text-2xl font-bold">Progress Reports</h1>
-                    <p class="mt-1 text-sm text-gray-500">
-                        Track submissions from Research Associates.
-                    </p>
-                    <div id="reportList" class="mt-6 space-y-4">
-                        <p class="cardx p-5 text-sm text-gray-500">Loading...</p>
+                    <div class="mb-6">
+                        <p class="eyebrow">Research monitoring</p>
+                        <h1 class="mt-1 text-2xl font-bold">Progress Reports</h1>
+                        <p class="mt-1 text-sm text-gray-500">Review progress updates submitted by members of your
+                            supervised projects.</p>
+                    </div>
+                    <div class="mb-4 flex flex-wrap gap-2"><select id="reportProjectFilter" class="field max-w-xs">
+                            <option value="">All projects</option>
+                        </select><select id="reportStatusFilter" class="field max-w-[190px]">
+                            <option value="">All statuses</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="draft">Draft</option>
+                            <option value="reviewed">Reviewed</option>
+                            <option value="revision_requested">Revision requested</option>
+                        </select></div>
+                    <div id="reportList" class="space-y-3">
+                        <p class="surface p-5 text-sm text-gray-500">Loading reports…</p>
                     </div>
                 </section>
 
-                <div id="notice" class="mt-6 text-sm text-gray-600" role="status" aria-live="polite"></div>
+                <section id="panel-meetings" class="panel">
+                    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p class="eyebrow">Research coordination</p>
+                            <h1 class="mt-1 text-2xl font-bold">Meetings & Calendar</h1>
+                            <p class="mt-1 text-sm text-gray-500">Schedule weekly supervision meetings or arrange
+                                additional sessions whenever your team needs them.</p>
+                        </div><button id="newMeetingButton" class="btn-primary">＋ Schedule meeting</button>
+                    </div>
+                    <div class="mb-5 grid gap-3 sm:grid-cols-2">
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Supervisor meeting cadence</p>
+                            <p class="mt-1 font-bold">Weekly coordination</p>
+                            <p class="mt-1 text-xs text-gray-500">A suggested routine, not a scheduling restriction.</p>
+                        </div>
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Additional meetings</p>
+                            <p class="mt-1 font-bold">Whenever needed</p>
+                            <p class="mt-1 text-xs text-gray-500">Arrange extra project meetings at any time.</p>
+                        </div>
+                    </div>
+                    <div id="meetingList" class="space-y-3">
+                        <p class="surface p-5 text-sm text-gray-500">Loading meetings…</p>
+                    </div>
+                </section>
 
                 <section id="panel-profile" class="panel">
-                    <h1 class="text-2xl font-bold">My Profile</h1>
-                    <p class="mt-1 text-sm text-gray-500">Manage your profile photo. It is shared across AIRC wherever
-                        your profile appears.</p>
-                    <div class="cardx mt-6 flex flex-wrap items-center gap-5 p-6">
-                        <div
-                            class="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-[#F6EAED] text-2xl font-bold text-[#5C1524]">
-                            <img id="supervisorProfilePhoto" class="h-full w-full object-cover" alt="Your profile photo"
-                                hidden>
-                            <span id="supervisorProfileFallback">S</span>
-                        </div>
-                        <div>
-                            <p id="supervisorProfileName" class="font-semibold text-gray-900">Project Supervisor</p>
-                            <div class="mt-3 flex flex-wrap gap-2">
-                                <label for="supervisorPhotoInput"
-                                    class="btn border-0 bg-[#5C1524] text-white hover:bg-[#43111E]">Choose photo</label>
-                                <input id="supervisorPhotoInput" type="file" accept="image/jpeg,image/png,image/webp"
-                                    class="hidden">
-                                <button id="removeSupervisorPhoto" type="button"
-                                    class="btn btn-outline border-[#5C1524] text-[#5C1524]">Remove photo</button>
-                            </div>
-                            <p id="supervisorPhotoMessage" class="mt-2 text-xs text-gray-500" role="status">JPG, PNG, or
-                                WebP. Maximum 5 MB.</p>
-                        </div>
+                    <div class="mb-6">
+                        <p class="eyebrow">Account & identity</p>
+                        <h1 class="mt-1 text-2xl font-bold">My Profile</h1>
+                        <p class="mt-1 text-sm text-gray-500">Maintain the personal and academic information shown
+                            across AIRC.</p>
                     </div>
+                    <form id="profileForm" class="space-y-5">
+                        <div class="surface p-5 sm:p-7">
+                            <div class="flex flex-wrap items-center gap-5">
+                                <div class="avatar h-24 w-24 border-4 border-[#F4E9EC] text-2xl"><img id="profilePhoto"
+                                        alt="Your profile photo" hidden><span id="profileInitial">S</span></div>
+                                <div class="min-w-0 flex-1">
+                                    <h2 class="font-bold">Profile photo</h2>
+                                    <p class="mt-1 text-sm text-gray-500">Use a clear professional photo. JPG, PNG, or
+                                        WebP; maximum 5 MB.</p>
+                                    <div class="mt-3 flex flex-wrap gap-2"><label for="photoInput"
+                                            class="btn-secondary cursor-pointer">Choose photo</label><input
+                                            id="photoInput" type="file" accept="image/jpeg,image/png,image/webp"
+                                            class="sr-only"><button id="removePhotoButton" type="button"
+                                            class="btn-secondary">Remove photo</button></div>
+                                    <p id="photoMessage" class="mt-2 text-xs text-gray-500" role="status">No new photo
+                                        selected.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="surface p-5 sm:p-7">
+                            <h2 class="font-bold">Personal & institutional information</h2>
+                            <p class="mt-1 text-xs text-gray-500">Your login email is managed by the authentication
+                                service.</p>
+                            <div class="mt-5 grid gap-4 md:grid-cols-2">
+                                <div><label class="field-label" for="profileFullName">Full name *</label><input
+                                        id="profileFullName" class="field" maxlength="150" required></div>
+                                <div><label class="field-label" for="profileEmail">Email address</label><input
+                                        id="profileEmail" class="field bg-gray-50 text-gray-500" type="email" readonly>
+                                </div>
+                                <div><label class="field-label" for="profileUniversity">University /
+                                        Institution</label><input id="profileUniversity" class="field" maxlength="200">
+                                </div>
+                                <div><label class="field-label" for="profileDepartment">Department</label><input
+                                        id="profileDepartment" class="field" maxlength="200"></div>
+                                <div><label class="field-label" for="profileDesignation">Designation /
+                                        Position</label><input id="profileDesignation" class="field" maxlength="200"
+                                        placeholder="e.g. Assistant Professor"></div>
+                                <div><label class="field-label" for="profileDegreeLevel">Highest degree</label><select
+                                        id="profileDegreeLevel" class="field">
+                                        <option value="">Select degree level</option>
+                                        <option>Undergraduate</option>
+                                        <option>Graduate</option>
+                                        <option>Master's</option>
+                                        <option>PhD</option>
+                                        <option>Other</option>
+                                    </select></div>
+                                <div class="md:col-span-2"><label class="field-label"
+                                        for="profileResearchInterests">Research interests / expertise</label><textarea
+                                        id="profileResearchInterests" rows="3" class="field"
+                                        placeholder="Separate interests with commas"></textarea>
+                                    <p class="help mt-1">Use comma-separated topics, for example: Computer vision,
+                                        machine learning, medical image analysis.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="surface p-5 sm:p-7">
+                            <h2 class="font-bold">Professional links</h2>
+                            <div class="mt-5 grid gap-4 md:grid-cols-2">
+                                <div><label class="field-label" for="profileGithub">GitHub URL</label><input
+                                        id="profileGithub" type="url" class="field"
+                                        placeholder="https://github.com/username"></div>
+                                <div><label class="field-label" for="profileLinkedin">LinkedIn URL</label><input
+                                        id="profileLinkedin" type="url" class="field"
+                                        placeholder="https://linkedin.com/in/username"></div>
+                                <div><label class="field-label" for="profileScholar">Google Scholar URL</label><input
+                                        id="profileScholar" type="url" class="field"
+                                        placeholder="https://scholar.google.com/..."></div>
+                                <div><label class="field-label" for="profilePortfolio">Portfolio / Website
+                                        URL</label><input id="profilePortfolio" type="url" class="field"
+                                        placeholder="https://yourwebsite.com"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3"><button id="saveProfileButton"
+                                class="btn-primary" type="submit">Save profile changes</button>
+                            <p id="profileMessage" class="text-sm text-gray-500" role="status"></p>
+                        </div>
+                    </form>
                 </section>
-
             </main>
+            <footer class="border-t border-[#EAE4E5] bg-white px-4 py-5 text-center text-xs text-gray-400 sm:px-7">
+                Applied Intelligence Research Center · Supervisor Workspace</footer>
+        </div>
+    </div>
+
+    <!-- Task creation modal -->
+    <div id="taskModal" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+            <div class="flex items-start justify-between border-b border-gray-100 px-5 py-4 sm:px-6">
+                <div>
+                    <p class="eyebrow">Project work allocation</p>
+                    <h2 id="taskModalTitle" class="mt-1 text-lg font-bold">Assign a task</h2>
+                </div><button class="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-100" data-close="taskModal"
+                    aria-label="Close">✕</button>
+            </div>
+            <form id="taskForm" class="space-y-4 p-5 sm:p-6">
+                <div><label class="field-label" for="taskProject">Project *</label><select id="taskProject"
+                        class="field" required>
+                        <option value="">Select a supervised project</option>
+                    </select></div>
+                <div><label class="field-label" for="taskAssignee">Assign to project member *</label><select
+                        id="taskAssignee" class="field" required disabled>
+                        <option value="">Choose a project first</option>
+                    </select>
+                    <p class="help mt-1">Only active researchers assigned to the selected project are eligible.</p>
+                </div>
+                <div><label class="field-label" for="taskTitle">Task title *</label><input id="taskTitle" class="field"
+                        maxlength="200" required placeholder="e.g. Prepare baseline model evaluation"></div>
+                <div><label class="field-label" for="taskDescription">Description / expected
+                        deliverable</label><textarea id="taskDescription" class="field" rows="4" maxlength="5000"
+                        placeholder="Describe the work, expected output, and any relevant instructions."></textarea>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div><label class="field-label" for="taskPriority">Priority</label><select id="taskPriority"
+                            class="field">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select></div>
+                    <div><label class="field-label" for="taskDueDate">Deadline</label><input id="taskDueDate"
+                            type="date" class="field"></div>
+                </div>
+                <p id="taskFormMessage" class="text-sm text-red-700" role="alert"></p>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-4"><button type="button"
+                        class="btn-secondary" data-close="taskModal">Cancel</button><button id="saveTaskButton"
+                        type="submit" class="btn-primary">Assign task</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Meeting creation modal -->
+    <div id="meetingModal" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="meetingModalTitle">
+            <div class="flex items-start justify-between border-b border-gray-100 px-5 py-4 sm:px-6">
+                <div>
+                    <p class="eyebrow">Research coordination</p>
+                    <h2 id="meetingModalTitle" class="mt-1 text-lg font-bold">Schedule a supervisor meeting</h2>
+                </div><button class="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-100" data-close="meetingModal"
+                    aria-label="Close">✕</button>
+            </div>
+            <form id="meetingForm" class="space-y-4 p-5 sm:p-6">
+                <div><label class="field-label" for="meetingProject">Project *</label><select id="meetingProject"
+                        class="field" required>
+                        <option value="">Select a supervised project</option>
+                    </select></div>
+                <div><label class="field-label" for="meetingTitle">Meeting title *</label><input id="meetingTitle"
+                        class="field" maxlength="200" required value="Weekly research supervision meeting"></div>
+                <div><label class="field-label" for="meetingDescription">Agenda / notes</label><textarea
+                        id="meetingDescription" class="field" rows="3" maxlength="5000"
+                        placeholder="Topics, updates, decisions, or preparation required."></textarea></div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div><label class="field-label" for="meetingDateTime">Date and time *</label><input
+                            id="meetingDateTime" type="datetime-local" class="field" required></div>
+                    <div><label class="field-label" for="meetingDuration">Duration</label><select id="meetingDuration"
+                            class="field">
+                            <option value="30">30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60" selected>60 minutes</option>
+                            <option value="90">90 minutes</option>
+                            <option value="120">2 hours</option>
+                        </select></div>
+                </div>
+                <div><label class="field-label" for="meetingUrl">Meeting link (optional)</label><input id="meetingUrl"
+                        type="url" class="field" placeholder="https://meet.google.com/..."></div>
+                <div><label class="field-label" for="meetingParticipants">Invite project members</label><select
+                        id="meetingParticipants" class="field" multiple size="5" disabled></select>
+                    <p class="help mt-1">Use Ctrl (Windows) or Command (Mac) to select multiple members. The meeting is
+                        also associated with the selected project.</p>
+                </div>
+                <p id="meetingFormMessage" class="text-sm text-red-700" role="alert"></p>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-4"><button type="button"
+                        class="btn-secondary" data-close="meetingModal">Cancel</button><button id="saveMeetingButton"
+                        type="submit" class="btn-primary">Schedule meeting</button></div>
+            </form>
         </div>
     </div>
 
@@ -315,425 +814,84 @@
         import { getProfilePhoto, getProfilePhotos, uploadProfilePhoto, removeProfilePhoto } from "./assets/js/profile-photos.js";
 
         const $ = id => document.getElementById(id);
-
-        let user = null;
-        let profile = null;
-        let projects = [];
-        let members = [];
-        let advisors = [];
-        let tasks = [];
-        let reports = [];
+        let user = null, profile = null, projects = [], members = [], advisors = [], tasks = [], reports = [], meetings = [], participantRows = [];
+        let previewUrl = null, removePhotoRequested = false;
+        const projectById = new Map();
+        const memberById = new Map();
 
         $("year").textContent = new Date().getFullYear();
+        $("todayLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 
-        function esc(value = "") {
-            return String(value).replace(/[&<>"']/g, char => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            }[char]));
-        }
+        function esc(value = "") { return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+        function initials(name = "") { return String(name || "?").trim().split(/\s+/).slice(0, 2).map(p => p[0] || "").join("").toUpperCase() || "?"; }
+        function emptyState(text) { return `<div class="rounded-xl border border-dashed border-gray-300 bg-[#FCFBFB] p-7 text-center text-sm text-gray-500">${esc(text)}</div>`; }
+        function statusLabel(status = "unknown") { return String(status).replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase()); }
+        function statusClass(status = "") { if (["completed", "reviewed", "accepted"].includes(status)) return "pill pill-green"; if (["submitted", "in_progress", "scheduled"].includes(status)) return "pill pill-wine"; if (["revision_requested", "overdue", "cancelled"].includes(status)) return "pill pill-red"; if (["pending", "draft", "on_hold"].includes(status)) return "pill pill-amber"; return "pill"; }
+        function showNotice(message, type = "info") { const box = $("globalNotice"); box.textContent = message; box.className = "mb-5 rounded-xl border px-4 py-3 text-sm " + (type === "error" ? "border-red-200 bg-red-50 text-red-800" : type === "success" ? "border-green-200 bg-green-50 text-green-800" : "border-blue-200 bg-blue-50 text-blue-800"); box.hidden = false; }
+        function hideNotice() { $("globalNotice").hidden = true; }
+        function setPanel(name) { document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${name}`)); document.querySelectorAll(".nav-link[data-panel]").forEach(b => b.classList.toggle("active", b.dataset.panel === name)); const titles = { overview: "Overview", projects: "My Projects", team: "Research Teams", tasks: "Task Management", reports: "Progress Reports", meetings: "Meetings & Calendar", profile: "My Profile" }; $("pageTitle").textContent = titles[name] || "Overview"; $("sidebar").classList.remove("mobile-open"); hideNotice(); }
+        document.querySelectorAll(".nav-link[data-panel]").forEach(b => b.addEventListener("click", () => setPanel(b.dataset.panel)));
+        document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => setPanel(b.dataset.goto)));
+        $("openNav").addEventListener("click", () => $("sidebar").classList.add("mobile-open")); $("closeNav").addEventListener("click", () => $("sidebar").classList.remove("mobile-open"));
+        $("signOut").addEventListener("click", async () => { const { error } = await supabase.auth.signOut(); if (error) { showNotice(error.message, "error"); return; } location.href = "./login.html"; });
+        function openModal(id) { $(id).hidden = false; document.body.style.overflow = "hidden"; }
+        function closeModal(id) { $(id).hidden = true; document.body.style.overflow = ""; }
+        document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.dataset.close)));
+        ["taskModal", "meetingModal"].forEach(id => $(id).addEventListener("click", e => { if (e.target.id === id) closeModal(id); }));
 
-        function msg(message) {
-            $("notice").textContent = message;
-        }
+        function personCard(person, role) { const name = person.full_name || "Unnamed member"; const avatar = person.avatar_url ? `<img src="${esc(person.avatar_url)}" alt="">` : `<span>${esc(initials(name))}</span>`; return `<article class="flex min-w-0 items-center gap-3 rounded-xl border border-[#EEE8E9] bg-[#FCFBFB] p-3"><div class="avatar">${avatar}</div><div class="min-w-0 flex-1"><p class="truncate text-sm font-bold text-gray-800">${esc(name)}</p><p class="mt-0.5 text-xs font-medium text-[#6A1E30]">${esc(role)}</p>${person.university || person.affiliation ? `<p class="mt-1 truncate text-xs text-gray-500">${esc(person.university || person.affiliation)}</p>` : ""}${person.email ? `<p class="mt-1 truncate text-xs text-gray-400">${esc(person.email)}</p>` : ""}</div></article>`; }
+        function renderGroup(title, people, role, emptyText) { return `<section><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold text-gray-800">${esc(title)}</h3><span class="pill pill-wine">${people.length}</span></div><div class="grid gap-2 sm:grid-cols-2">${people.length ? people.map(p => personCard(p, role)).join("") : emptyState(emptyText)}</div></section>`; }
+        function projectCard(project) { const projectTasks = tasks.filter(t => t.project_id === project.id); const open = projectTasks.filter(t => !["completed", "cancelled"].includes(t.status)).length; const people = members.filter(m => m.project_id === project.id).length; return `<article class="surface p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="eyebrow">Research project</p><h3 class="mt-1 text-base font-bold">${esc(project.title || "Untitled project")}</h3><p class="mt-1 text-sm text-gray-500">${esc(project.research_area || "Research area not specified")}</p></div><span class="${statusClass(project.status)}">${esc(statusLabel(project.status))}</span></div><p class="mt-3 line-clamp-3 text-sm leading-6 text-gray-600">${esc(project.summary || project.description || "No project summary has been added.")}</p><div class="mt-4 grid grid-cols-2 gap-2 border-t border-gray-100 pt-4"><div><p class="text-[11px] text-gray-500">Team members</p><p class="mt-1 text-lg font-bold">${people}</p></div><div><p class="text-[11px] text-gray-500">Open tasks</p><p class="mt-1 text-lg font-bold">${open}</p></div></div><div class="mt-4 flex flex-wrap gap-2"><button class="btn-secondary text-xs" data-project-team="${esc(project.id)}">View team</button><button class="btn-secondary text-xs" data-project-task="${esc(project.id)}">Assign task</button><button class="btn-secondary text-xs" data-project-meeting="${esc(project.id)}">Schedule meeting</button></div></article>`; }
+        function renderProjects() { const html = projects.map(projectCard).join("") || emptyState("No projects are currently assigned to you as supervisor."); $("projectList").innerHTML = html; $("overviewProjects").innerHTML = projects.slice(0, 4).map(projectCard).join("") || emptyState("No projects are assigned to you yet."); document.querySelectorAll("[data-project-team]").forEach(b => b.addEventListener("click", () => setPanel("team"))); document.querySelectorAll("[data-project-task]").forEach(b => b.addEventListener("click", () => { openTaskModal(b.dataset.projectTask); })); document.querySelectorAll("[data-project-meeting]").forEach(b => b.addEventListener("click", () => openMeetingModal(b.dataset.projectMeeting))); }
+        function renderTeams() { if (!projects.length) { $("teamList").innerHTML = emptyState("No project teams are available."); return; } $("teamList").innerHTML = projects.map(project => { const researchers = members.filter(m => m.project_id === project.id); const projectAdvisors = advisors.filter(a => a.project_id === project.id); const supervisor = { full_name: profile.full_name || user.email, email: user.email, avatar_url: profilePhotoUrl }; return `<article class="surface p-5 sm:p-6"><div class="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4"><div><p class="eyebrow">Project team</p><h2 class="mt-1 text-lg font-bold">${esc(project.title)}</h2><p class="mt-1 text-sm text-gray-500">${esc(project.research_area || "Research project")}</p></div><span class="${statusClass(project.status)}">${esc(statusLabel(project.status))}</span></div><div class="grid gap-6 xl:grid-cols-3">${renderGroup("Project supervisor", [supervisor], "Supervisor", "No supervisor information.")}${renderGroup("Research team members", researchers, "Project researcher", "No active researchers are listed for this project.")}${renderGroup("Assigned advisors", projectAdvisors, "Research advisor", "No advisor is assigned to this project.")}</div></article>`; }).join(""); }
+        function renderTasks() { const filtered = tasks.filter(t => !$("taskProjectFilter").value || t.project_id === $("taskProjectFilter").value); $("openTaskCount").textContent = tasks.filter(t => !["completed", "cancelled"].includes(t.status)).length; $("submittedTaskCount").textContent = tasks.filter(t => t.status === "submitted").length; $("completedTaskCount").textContent = tasks.filter(t => t.status === "completed").length; $("taskCount").textContent = tasks.filter(t => !["completed", "cancelled"].includes(t.status)).length; if (!filtered.length) { $("taskList").innerHTML = emptyState("No tasks match this project filter."); return; } $("taskList").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Task</th><th>Project</th><th>Assigned to</th><th>Priority</th><th>Deadline</th><th>Status</th><th>Review</th></tr></thead><tbody>${filtered.map(t => { const assignee = memberById.get(`${t.project_id}:${t.assigned_to}`); return `<tr><td><p class="font-bold text-gray-800">${esc(t.title || "Untitled task")}</p><p class="mt-1 max-w-xs truncate text-xs text-gray-500">${esc(t.description || "")}</p></td><td>${esc(projectById.get(t.project_id)?.title || "Project")}</td><td>${esc(assignee?.full_name || "Project member")}</td><td><span class="pill">${esc(statusLabel(t.priority || "medium"))}</span></td><td>${t.due_date ? esc(new Date(`${t.due_date}T00:00:00`).toLocaleDateString()) : "—"}</td><td><span class="${statusClass(t.status)}">${esc(statusLabel(t.status))}</span></td><td>${t.status === "submitted" ? `<div class="flex gap-1"><button class="btn-secondary text-xs" data-task-review="${esc(t.id)}" data-review-status="completed">Complete</button><button class="btn-danger" data-task-review="${esc(t.id)}" data-review-status="revision_requested">Revise</button></div>` : "—"}</td></tr>`; }).join("")}</tbody></table></div>`; document.querySelectorAll("[data-task-review]").forEach(b => b.addEventListener("click", () => reviewTask(b.dataset.taskReview, b.dataset.reviewStatus, b))); }
+        function renderReports() { const filtered = reports.filter(r => (!$("reportProjectFilter").value || r.project_id === $("reportProjectFilter").value) && (!$("reportStatusFilter").value || r.status === $("reportStatusFilter").value)); $("reportCount").textContent = reports.filter(r => r.status === "submitted").length; if (!filtered.length) { $("reportList").innerHTML = emptyState("No progress reports match the selected filters."); $("overviewReports").innerHTML = emptyState("No progress reports have been submitted yet."); return; } const card = r => `<article class="surface p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><h3 class="font-bold">${esc(r.title || "Progress report")}</h3><p class="mt-1 text-xs text-gray-500">${esc(projectById.get(r.project_id)?.title || "Project")} · ${r.submitted_at ? esc(new Date(r.submitted_at).toLocaleString()) : "Submission date unavailable"}</p></div><span class="${statusClass(r.status)}">${esc(statusLabel(r.status))}</span></div><p class="mt-3 whitespace-pre-wrap text-sm leading-6 text-gray-700">${esc(r.summary || "No summary provided.")}</p></article>`; $("reportList").innerHTML = filtered.map(card).join(""); $("overviewReports").innerHTML = reports.slice(0, 3).map(card).join(""); }
+        function renderMeetings() { const now = Date.now(); const upcoming = meetings.filter(m => m.status === "scheduled" && m.scheduled_at && new Date(m.scheduled_at).getTime() >= now); const cards = meetings.map(m => { const project = projectById.get(m.project_id); const count = participantRows.filter(p => p.meeting_id === m.id).length; return `<article class="surface p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="eyebrow">Supervisor meeting</p><h3 class="mt-1 font-bold">${esc(m.title || "Research meeting")}</h3><p class="mt-1 text-sm text-[#6A1E30]">${esc(project?.title || "Project meeting")}</p></div><span class="${statusClass(m.status)}">${esc(statusLabel(m.status))}</span></div>${m.description ? `<p class="mt-3 whitespace-pre-wrap text-sm leading-6 text-gray-600">${esc(m.description)}</p>` : ""}<div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-500"><span>◷ ${m.scheduled_at ? esc(new Date(m.scheduled_at).toLocaleString()) : "Time not set"}</span><span>Duration: ${Number(m.duration_minutes) || 60} min</span><span>${count} invited participant(s)</span></div><div class="mt-4 flex flex-wrap gap-2">${/^https?:\/\//i.test(m.meeting_url || "") ? `<a class="btn-secondary text-xs" href="${esc(m.meeting_url)}" target="_blank" rel="noopener noreferrer">Open meeting link ↗</a>` : ""}${m.status === "scheduled" ? `<button class="btn-danger" data-cancel-meeting="${esc(m.id)}">Cancel meeting</button>` : ""}</div></article>`; }); $("meetingList").innerHTML = cards.join("") || emptyState("No meetings have been scheduled for your projects yet."); $("overviewMeetings").innerHTML = upcoming.slice(0, 3).map(m => `<div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 py-3 last:border-0"><div><p class="text-sm font-bold">${esc(m.title)}</p><p class="mt-1 text-xs text-gray-500">${esc(projectById.get(m.project_id)?.title || "Project")} · ${esc(new Date(m.scheduled_at).toLocaleString())}</p></div><span class="pill pill-wine">Upcoming</span></div>`).join("") || emptyState("No upcoming supervisor meetings."); document.querySelectorAll("[data-cancel-meeting]").forEach(b => b.addEventListener("click", () => cancelMeeting(b.dataset.cancelMeeting, b))); }
+        function fillProjectSelects() { const opts = projects.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join("");["taskProject", "meetingProject"].forEach(id => $(id).innerHTML = `<option value="">Select a supervised project</option>${opts}`);["taskProjectFilter", "reportProjectFilter"].forEach(id => $(id).innerHTML = `<option value="">All projects</option>${opts}`); }
+        function populateProjectPeople(projectId, assigneeSelect, participantSelect) { const people = members.filter(m => m.project_id === projectId); if (assigneeSelect) { assigneeSelect.innerHTML = `<option value="">Select a project researcher</option>` + people.map(p => `<option value="${esc(p.profile_id)}">${esc(p.full_name || p.email || "Researcher")}</option>`).join(""); assigneeSelect.disabled = !people.length; if (!people.length) assigneeSelect.innerHTML = `<option value="">No active researchers found</option>`; } if (participantSelect) { participantSelect.innerHTML = people.map(p => `<option value="${esc(p.profile_id)}">${esc(p.full_name || p.email || "Researcher")}</option>`).join(""); participantSelect.disabled = !people.length; } }
+        function openTaskModal(projectId = "") { if (!projects.length) { showNotice("You need an assigned project before assigning a task.", "error"); return; } $("taskForm").reset(); $("taskFormMessage").textContent = ""; $("taskProject").value = projectId || ""; populateProjectPeople($("taskProject").value, $("taskAssignee"), null); openModal("taskModal"); }
+        function openMeetingModal(projectId = "") { if (!projects.length) { showNotice("You need an assigned project before scheduling a meeting.", "error"); return; } $("meetingForm").reset(); $("meetingFormMessage").textContent = ""; $("meetingProject").value = projectId || ""; $("meetingTitle").value = "Weekly research supervision meeting"; populateProjectPeople($("meetingProject").value, null, $("meetingParticipants")); const d = new Date(Date.now() + 60 * 60 * 1000); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); $("meetingDateTime").value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); openModal("meetingModal"); }
+        $("quickTask").addEventListener("click", () => openTaskModal()); $("newTaskButton").addEventListener("click", () => openTaskModal()); $("quickMeeting").addEventListener("click", () => openMeetingModal()); $("newMeetingButton").addEventListener("click", () => openMeetingModal()); $("quickReports").addEventListener("click", () => setPanel("reports")); $("quickProjects").addEventListener("click", () => setPanel("projects"));
+        $("taskProject").addEventListener("change", () => populateProjectPeople($("taskProject").value, $("taskAssignee"), null)); $("meetingProject").addEventListener("change", () => populateProjectPeople($("meetingProject").value, null, $("meetingParticipants")));
+        $("taskProjectFilter").addEventListener("change", renderTasks); $("reportProjectFilter").addEventListener("change", renderReports); $("reportStatusFilter").addEventListener("change", renderReports);
 
-        function empty(message) {
-            return `
-                <div class="rounded-xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
-                    ${esc(message)}
-                </div>
-            `;
-        }
+        async function createTask(event) { event.preventDefault(); const projectId = $("taskProject").value, assignee = $("taskAssignee").value, title = $("taskTitle").value.trim(); if (!projectById.has(projectId) || !members.some(m => m.project_id === projectId && m.profile_id === assignee)) { $("taskFormMessage").textContent = "Choose a researcher who belongs to the selected project."; return; } if (!title) { $("taskFormMessage").textContent = "Enter a task title."; return; } const button = $("saveTaskButton"); button.disabled = true; button.textContent = "Assigning…"; $("taskFormMessage").textContent = ""; try { const payload = { project_id: projectId, title, description: $("taskDescription").value.trim() || null, assigned_to: assignee, assigned_by: user.id, priority: $("taskPriority").value, status: "pending", due_date: $("taskDueDate").value || null }; const { data, error } = await supabase.from("tasks").insert(payload).select("id,project_id,title,description,assigned_to,assigned_by,priority,status,due_date,created_at").single(); if (error) throw error; if (!data) throw new Error("The task was not returned after saving. Check your task permissions."); tasks.unshift(data); memberById.set(`${projectId}:${assignee}`, members.find(m => m.project_id === projectId && m.profile_id === assignee)); renderTasks(); renderProjects(); closeModal("taskModal"); showNotice("Task assigned successfully.", "success"); } catch (error) { console.error("Task assignment:", error); $("taskFormMessage").textContent = error.message || "Unable to assign this task. Check supervisor task permissions."; } finally { button.disabled = false; button.textContent = "Assign task"; } }
+        $("taskForm").addEventListener("submit", createTask);
+        async function reviewTask(taskId, status, button) { const original = button.textContent; button.disabled = true; button.textContent = "Saving…"; try { const { data, error } = await supabase.from("tasks").update({ status }).eq("id", taskId).eq("assigned_by", user.id).select("id,status").maybeSingle(); if (error) throw error; if (!data) throw new Error("The task was not updated. Confirm that your account can review tasks assigned by you."); const task = tasks.find(t => t.id === taskId); if (task) task.status = status; renderTasks(); renderProjects(); showNotice(status === "completed" ? "Task marked as completed." : "Revision requested for this task.", "success"); } catch (error) { console.error("Task review:", error); showNotice(error.message || "Unable to update task status.", "error"); button.disabled = false; button.textContent = original; } }
 
-        function switchPanel(name) {
-            document.querySelectorAll(".panel").forEach(panel => {
-                panel.classList.toggle("active", panel.id === `panel-${name}`);
-            });
+        async function createMeeting(event) { event.preventDefault(); const projectId = $("meetingProject").value, title = $("meetingTitle").value.trim(), dateValue = $("meetingDateTime").value, url = $("meetingUrl").value.trim(); if (!projectById.has(projectId)) { $("meetingFormMessage").textContent = "Select one of your supervised projects."; return; } if (!dateValue || new Date(dateValue).getTime() <= Date.now()) { $("meetingFormMessage").textContent = "Choose a future meeting date and time."; return; } if (url && !/^https?:\/\//i.test(url)) { $("meetingFormMessage").textContent = "Meeting links must start with http:// or https://."; return; } const button = $("saveMeetingButton"); button.disabled = true; button.textContent = "Scheduling…"; $("meetingFormMessage").textContent = ""; try { const payload = { title, description: $("meetingDescription").value.trim() || null, project_id: projectId, team_id: null, created_by: user.id, scheduled_at: new Date(dateValue).toISOString(), duration_minutes: Number($("meetingDuration").value) || 60, meeting_url: url || null, status: "scheduled" }; const { data, error } = await supabase.from("meetings").insert(payload).select("id,title,description,project_id,team_id,created_by,scheduled_at,duration_minutes,meeting_url,status,created_at").single(); if (error) throw error; if (!data) throw new Error("Meeting creation was not confirmed."); const ids = [...$("meetingParticipants").selectedOptions].map(o => o.value); let participantWarning = ""; if (ids.length) { const rows = ids.map(profile_id => ({ meeting_id: data.id, profile_id, attendance_status: "invited" })); const result = await supabase.from("meeting_participants").insert(rows); if (result.error) { console.error("Meeting participant invitations:", result.error); participantWarning = ` Meeting created, but participant invitations could not be saved: ${result.error.message}`; } } meetings.unshift(data); await loadMeetingParticipants(); renderMeetings(); closeModal("meetingModal"); showNotice(`Meeting scheduled.${participantWarning}`, participantWarning ? "error" : "success"); } catch (error) { console.error("Meeting creation:", error); $("meetingFormMessage").textContent = error.message || "Unable to schedule the meeting. Check meeting permissions."; } finally { button.disabled = false; button.textContent = "Schedule meeting"; } }
+        $("meetingForm").addEventListener("submit", createMeeting);
+        async function loadMeetingParticipants() { if (!meetings.length) { participantRows = []; return; } const { data, error } = await supabase.from("meeting_participants").select("id,meeting_id,profile_id,attendance_status").in("meeting_id", meetings.map(m => m.id)); if (error) { console.warn("Meeting participant list:", error); participantRows = []; return; } participantRows = data || []; }
+        async function cancelMeeting(id, button) { if (!confirm("Cancel this meeting? Researchers will see its updated status.")) return; button.disabled = true; try { const { data, error } = await supabase.from("meetings").update({ status: "cancelled" }).eq("id", id).eq("created_by", user.id).select("id,status").maybeSingle(); if (error) throw error; if (!data) throw new Error("The meeting was not updated. Only the meeting organizer can cancel it."); const meeting = meetings.find(m => m.id === id); if (meeting) meeting.status = "cancelled"; renderMeetings(); showNotice("Meeting cancelled.", "success"); } catch (error) { showNotice(error.message || "Unable to cancel the meeting.", "error"); button.disabled = false; } }
 
-            document.querySelectorAll(".nav[data-panel]").forEach(button => {
-                button.classList.toggle("active", button.dataset.panel === name);
-            });
+        let profilePhotoUrl = "";
+        async function refreshPhoto() { const result = await getProfilePhoto(supabase, user.id); profilePhotoUrl = result?.avatar_url || ""; const imgIds = ["sideAvatar", "headerAvatar", "profilePhoto"], fallbackIds = ["sideInitial", "headerInitial", "profileInitial"]; imgIds.forEach(id => { const img = $(id); img.hidden = !profilePhotoUrl; if (profilePhotoUrl) { img.src = profilePhotoUrl; img.onerror = () => { img.hidden = true; profilePhotoUrl = ""; }; } else img.removeAttribute("src"); }); fallbackIds.forEach(id => $(id).hidden = Boolean(profilePhotoUrl)); $("removePhotoButton").disabled = !result?.avatar_path; }
+        function populateProfile() { const fields = { profileFullName: profile.full_name, profileEmail: user.email, profileUniversity: profile.university, profileDepartment: profile.department, profileDesignation: profile.organizational_title, profileDegreeLevel: profile.degree_level, profileResearchInterests: Array.isArray(profile.research_interests) ? profile.research_interests.join(", ") : profile.research_interests, profileGithub: profile.github_url, profileLinkedin: profile.linkedin_url, profileScholar: profile.google_scholar_url, profilePortfolio: profile.portfolio_url }; Object.entries(fields).forEach(([id, value]) => $(id).value = value || ""); $("profileInitial").textContent = initials(profile.full_name || user.email); }
+        $("photoInput").addEventListener("change", event => { const file = event.target.files?.[0]; if (!file) return; if (file.size > 5 * 1024 * 1024) { $("photoMessage").textContent = "The selected photo exceeds 5 MB."; event.target.value = ""; return; } if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = URL.createObjectURL(file); $("profilePhoto").src = previewUrl; $("profilePhoto").hidden = false; $("profileInitial").hidden = true; $("photoMessage").textContent = `Selected: ${file.name}. Save profile changes to upload.`; removePhotoRequested = false; });
+        $("removePhotoButton").addEventListener("click", () => { if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; } $("photoInput").value = ""; $("profilePhoto").hidden = true; $("profileInitial").hidden = false; removePhotoRequested = true; $("photoMessage").textContent = "Photo will be removed when you save profile changes."; });
+        $("profileForm").addEventListener("submit", async event => { event.preventDefault(); const fullName = $("profileFullName").value.trim(); if (!fullName) { $("profileMessage").textContent = "Please enter your full name."; return; } const button = $("saveProfileButton"); button.disabled = true; button.textContent = "Saving…"; $("profileMessage").textContent = ""; try { const interests = $("profileResearchInterests").value.split(",").map(x => x.trim()).filter(Boolean); const updates = { full_name: fullName, university: $("profileUniversity").value.trim() || null, department: $("profileDepartment").value.trim() || null, organizational_title: $("profileDesignation").value.trim() || null, degree_level: $("profileDegreeLevel").value || null, research_interests: interests, github_url: $("profileGithub").value.trim() || null, linkedin_url: $("profileLinkedin").value.trim() || null, google_scholar_url: $("profileScholar").value.trim() || null, portfolio_url: $("profilePortfolio").value.trim() || null, updated_at: new Date().toISOString() }; const { error } = await supabase.from("profiles").update(updates).eq("id", user.id); if (error) throw error; const file = $("photoInput").files?.[0]; if (file) { const result = await uploadProfilePhoto(supabase, file); if (result.cleanupWarning) console.warn(result.cleanupWarning); } else if (removePhotoRequested) { const result = await removeProfilePhoto(supabase); if (result.cleanupWarning) console.warn(result.cleanupWarning); } profile = { ...profile, ...updates }; $("sideName").textContent = fullName; $("headerName").textContent = fullName; $("welcomeName").textContent = fullName; $("profileInitial").textContent = initials(fullName); $("sideInitial").textContent = initials(fullName); $("headerInitial").textContent = initials(fullName); $("photoInput").value = ""; removePhotoRequested = false; if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; } await refreshPhoto(); $("profileMessage").textContent = "Your profile has been updated."; showNotice("Profile changes saved.", "success"); } catch (error) { console.error("Profile update:", error); $("profileMessage").textContent = error.message || "Unable to save profile changes."; } finally { button.disabled = false; button.textContent = "Save profile changes"; } });
 
-            $("pageTitle").textContent = ({
-                overview: "Overview",
-                projects: "My Projects",
-                team: "Research Teams",
-                tasks: "Tasks",
-                reports: "Progress Reports",
-                profile: "My Profile"
-            })[name] || "Overview";
-
-            $("sidebar").classList.remove("open");
-        }
-
-        document.querySelectorAll("[data-panel]").forEach(button => {
-            button.addEventListener("click", () => switchPanel(button.dataset.panel));
-        });
-
-        $("openNav").onclick = () => $("sidebar").classList.add("open");
-        $("closeNav").onclick = () => $("sidebar").classList.remove("open");
-
-        $("signOut").onclick = async () => {
-            await supabase.auth.signOut();
-            location.href = "./login.html";
-        };
-
-        function personCard(person, roleLabel) {
-            const name = person.full_name || "Unnamed member";
-            const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
-
-            return `
-                <div class="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
-                    ${person.avatar_url
-                    ? `<img src="${esc(person.avatar_url)}" alt="${esc(name)} profile photo" class="h-10 w-10 shrink-0 rounded-full object-cover">`
-                    : `<div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]">${esc(initials || "—")}</div>`}
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-gray-800">${esc(name)}</p>
-                        <p class="mt-0.5 text-xs text-gray-500">${esc(roleLabel)}</p>
-                        ${person.email ? `<p class="mt-0.5 break-all text-xs text-gray-400">${esc(person.email)}</p>` : ""}
-                        ${person.university ? `<p class="mt-0.5 text-xs text-gray-400">${esc(person.university)}</p>` : ""}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderTeamGroup(title, people, roleLabel, emptyMessage) {
-            return `
-                <section>
-                    <div class="mb-3 flex items-center justify-between gap-3">
-                        <h3 class="font-semibold text-gray-800">${esc(title)}</h3>
-                        <span class="rounded-full bg-[#F5EAED] px-3 py-1 text-xs font-semibold text-[#5C1524]">
-                            ${people.length}
-                        </span>
-                    </div>
-                    <div class="grid gap-3 sm:grid-cols-2">
-                        ${people.length
-                    ? people.map(person => personCard(person, roleLabel)).join("")
-                    : `<p class="text-sm text-gray-500">${esc(emptyMessage)}</p>`
-                }
-                    </div>
-                </section>
-            `;
-        }
-
-        function render() {
-            $("projectCount").textContent = projects.length;
-
-            $("teamCount").textContent = new Set(
-                members.map(member => member.profile_id)
-            ).size;
-
-            $("taskCount").textContent = tasks.filter(task =>
-                !["completed", "cancelled"].includes(task.status)
-            ).length;
-
-            $("reportCount").textContent = reports.filter(report =>
-                report.status === "submitted"
-            ).length;
-
-            const projectCard = project => `
-                <article class="rounded-xl border border-gray-200 p-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <h3 class="font-bold">${esc(project.title)}</h3>
-                        <span class="badge badge-outline">${esc(project.status || "—")}</span>
-                    </div>
-                    <p class="mt-2 text-sm text-gray-600">
-                        ${esc(project.research_area || "Research project")}
-                    </p>
-                    <p class="mt-2 text-xs text-gray-500">
-                        ${esc(project.summary || "No project summary available.")}
-                    </p>
-                </article>
-            `;
-
-            $("overviewProjects").innerHTML = projects.length
-                ? projects.slice(0, 4).map(projectCard).join("")
-                : empty("No projects are currently assigned to you.");
-
-            $("projectList").innerHTML = projects.length
-                ? projects.map(projectCard).join("")
-                : empty("No supervised projects found.");
-
-            // Each project has its own Supervisor, Research Associate, and Advisor groups.
-            $("teamList").innerHTML = projects.length
-                ? projects.map(project => {
-                    const projectMembers = members.filter(member =>
-                        member.project_id === project.id
-                    );
-
-                    const projectAdvisors = advisors.filter(advisor =>
-                        advisor.project_id === project.id
-                    );
-
-                    const supervisor = [{
-                        id: profile.id,
-                        full_name: profile.full_name || user.email,
-                        email: user.email
-                    }];
-
-                    return `
-                        <article class="cardx p-5 sm:p-6">
-                            <div class="mb-5 border-b border-gray-100 pb-4">
-                                <div class="flex flex-wrap items-center justify-between gap-3">
-                                    <div>
-                                        <p class="text-xs font-semibold uppercase tracking-wider text-[#5C1524]">
-                                            Project team
-                                        </p>
-                                        <h2 class="mt-1 text-lg font-bold">${esc(project.title)}</h2>
-                                        <p class="mt-1 text-sm text-gray-500">
-                                            ${esc(project.research_area || "Research project")}
-                                        </p>
-                                    </div>
-                                    <span class="badge badge-outline">${esc(project.status || "—")}</span>
-                                </div>
-                            </div>
-
-                            <div class="grid gap-6 xl:grid-cols-3">
-                                ${renderTeamGroup(
-                        "Assigned Supervisor",
-                        supervisor,
-                        "Project Supervisor",
-                        "No supervisor assigned."
-                    )}
-
-                                ${renderTeamGroup(
-                        "Research Associates",
-                        projectMembers,
-                        "Research Associate",
-                        "No Research Associates assigned yet."
-                    )}
-
-                                ${renderTeamGroup(
-                        "Advisors",
-                        projectAdvisors,
-                        "Research Advisor",
-                        "No Advisors assigned yet."
-                    )}
-                            </div>
-                        </article>
-                    `;
-                }).join("")
-                : empty("No projects are currently assigned to you.");
-
-            $("taskList").innerHTML = tasks.length
-                ? tasks.map(task => `
-                    <article class="cardx flex flex-wrap items-center justify-between gap-3 p-4">
-                        <div>
-                            <p class="font-semibold">${esc(task.title || "Untitled task")}</p>
-                            <p class="mt-1 text-xs text-gray-500">
-                                ${esc(projects.find(project => project.id === task.project_id)?.title || "Project")}
-                                · Due ${esc(task.due_date || "Not set")}
-                            </p>
-                        </div>
-                        <span class="badge badge-outline">${esc(task.status || "pending")}</span>
-                    </article>
-                `).join("")
-                : empty("No tasks were found for your assigned projects.");
-
-            const reportCard = report => `
-                <article class="cardx p-5">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <h3 class="font-bold">${esc(report.title || "Progress report")}</h3>
-                            <p class="mt-1 text-xs text-gray-500">
-                                ${esc(projects.find(project => project.id === report.project_id)?.title || "Project")}
-                                · ${report.submitted_at
-                    ? new Date(report.submitted_at).toLocaleDateString()
-                    : "Not submitted"}
-                            </p>
-                        </div>
-                        <span class="badge badge-outline">${esc(report.status || "—")}</span>
-                    </div>
-                    <p class="mt-3 whitespace-pre-wrap text-sm text-gray-700">
-                        ${esc(report.summary || "No summary provided.")}
-                    </p>
-                </article>
-            `;
-
-            $("overviewReports").innerHTML = reports.length
-                ? reports.slice(0, 3).map(reportCard).join("")
-                : empty("No progress reports have been submitted yet.");
-
-            $("reportList").innerHTML = reports.length
-                ? reports.map(reportCard).join("")
-                : empty("No progress reports found.");
-        }
-
-        async function refreshSupervisorPhoto() {
-            const photo = await getProfilePhoto(supabase, user.id);
-            const images = [$("supervisorSideAvatar"), $("supervisorProfilePhoto")];
-            const fallbacks = [$("sideInitial"), $("supervisorProfileFallback")];
-            images.forEach(image => { image.hidden = !photo.avatar_url; if (photo.avatar_url) image.src = photo.avatar_url; else image.removeAttribute("src"); });
-            fallbacks.forEach(fallback => fallback.hidden = Boolean(photo.avatar_url));
-            $("removeSupervisorPhoto").disabled = !photo.avatar_path;
-        }
-        $("supervisorPhotoInput").addEventListener("change", async event => {
-            const file = event.target.files?.[0]; if (!file) return;
-            const status = $("supervisorPhotoMessage"); status.textContent = "Uploading photo...";
-            try { const result = await uploadProfilePhoto(supabase, file); await refreshSupervisorPhoto(); status.textContent = result.cleanupWarning || "Profile photo updated."; }
-            catch (error) { status.textContent = error.message || "Photo upload failed."; }
-            event.target.value = "";
-        });
-        $("removeSupervisorPhoto").addEventListener("click", async () => {
-            const button = $("removeSupervisorPhoto"); const status = $("supervisorPhotoMessage"); button.disabled = true; status.textContent = "Removing photo...";
-            try { const result = await removeProfilePhoto(supabase); await refreshSupervisorPhoto(); status.textContent = result.cleanupWarning || "Profile photo removed."; }
-            catch (error) { status.textContent = error.message || "Could not remove photo."; button.disabled = false; }
-        });
-
-        async function load() {
-            // Authentication
-            const { data: auth, error: authError } = await supabase.auth.getUser();
-
-            if (authError || !auth.user) {
-                location.replace("./login.html");
-                return;
-            }
-
-            user = auth.user;
-
-            // Load profile. No Founder-only role restriction:
-            // project assignment determines Supervisor Dashboard access.
-            const { data: profileData, error: profileError } = await supabase
-                .from("profiles")
-                .select("id,full_name,role")
-                .eq("id", user.id)
-                .maybeSingle();
-
-            if (profileError) throw profileError;
-
-            if (!profileData) {
-                throw new Error("No AIRC profile is associated with this account.");
-            }
-
-            profile = profileData;
-
-            const name = profile.full_name || user.email || "Supervisor";
-
-            $("sideName").textContent = name;
-            $("headerName").textContent = name;
-            $("welcomeName").textContent = name;
-            $("supervisorProfileName").textContent = name;
-            $("supervisorProfileFallback").textContent = name.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
-            await refreshSupervisorPhoto();
-
-            $("sideInitial").textContent = name
-                .split(/\s+/)
-                .slice(0, 2)
-                .map(part => part[0])
-                .join("")
-                .toUpperCase();
-
-            // Only active, non-archived projects assigned to this supervisor.
-            const { data: projectData, error: projectError } = await supabase
-                .from("projects")
-                .select("id,title,research_area,summary,description,status,start_date,expected_end_date,archived_at,created_at")
-                .eq("supervisor_id", user.id)
-                .is("archived_at", null)
-                .order("created_at", { ascending: false });
-
-            if (projectError) throw projectError;
-
-            projects = projectData || [];
-
-            // An account without a project assignment cannot use this dashboard.
-            if (!projects.length) {
-                throw new Error(
-                    "You do not currently have a project assigned to you as Project Supervisor. Please contact an AIRC Founder."
-                );
-            }
-
-            const projectIds = projects.map(project => project.id);
-
-            // Load project teams, tasks, and reports.
-            const [teamResult, advisorResult, taskResult, reportResult] = await Promise.all([
-                supabase
-                    .from("project_researchers")
-                    .select("project_id,profile_id")
-                    .in("project_id", projectIds),
-
-                supabase
-                    .from("project_advisors")
-                    .select("project_id,advisor_id")
-                    .in("project_id", projectIds),
-
-                supabase
-                    .from("tasks")
-                    .select("id,project_id,title,status,due_date,assigned_to,created_at")
-                    .in("project_id", projectIds)
-                    .order("created_at", { ascending: false }),
-
-                supabase
-                    .from("progress_reports")
-                    .select("id,project_id,submitted_by,title,summary,status,submitted_at,created_at")
-                    .in("project_id", projectIds)
-                    .order("created_at", { ascending: false })
+        async function loadData() {
+            const { data: auth, error: authError } = await supabase.auth.getUser(); if (authError || !auth?.user) { location.replace("./login.html"); return; } user = auth.user;
+            const { data: profileData, error: profileError } = await supabase.from("profiles").select("id,email,full_name,role,avatar_path,university,department,degree_level,research_interests,organizational_title,github_url,linkedin_url,google_scholar_url,portfolio_url").eq("id", user.id).maybeSingle(); if (profileError) throw profileError; if (!profileData) throw new Error("No AIRC profile is associated with this account."); profile = profileData;
+            const displayName = profile.full_name || user.email || "Supervisor"; $("sideName").textContent = displayName; $("headerName").textContent = displayName; $("welcomeName").textContent = displayName; $("sideInitial").textContent = initials(displayName); $("headerInitial").textContent = initials(displayName); populateProfile(); await refreshPhoto();
+            const { data: projectData, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,description,status,start_date,expected_end_date,archived_at,created_at").eq("supervisor_id", user.id).is("archived_at", null).order("created_at", { ascending: false }); if (projectError) throw projectError; projects = projectData || []; if (!projects.length) { renderAll(); showNotice("No active project assignments were found for this supervisor account. Contact an AIRC Founder if this is unexpected.", "error"); return; } projects.forEach(p => projectById.set(p.id, p));
+            const projectIds = projects.map(p => p.id);
+            // SECURITY DEFINER RPC returns the caller's project team with supervisor/researcher/advisor roles.
+            // This avoids relying on direct SELECT access to project_researchers, project_advisors, or other profiles.
+            const [teamResult, taskResult, reportResult, meetingResult] = await Promise.all([
+                supabase.rpc("get_my_project_team"),
+                supabase.from("tasks").select("id,project_id,title,description,assigned_by,assigned_to,priority,status,due_date,completed_at,created_at,updated_at").in("project_id", projectIds).order("created_at", { ascending: false }),
+                supabase.from("progress_reports").select("id,project_id,submitted_by,title,summary,status,submitted_at,created_at").in("project_id", projectIds).order("created_at", { ascending: false }),
+                supabase.from("meetings").select("id,title,description,project_id,team_id,created_by,scheduled_at,duration_minutes,meeting_url,status,created_at").in("project_id", projectIds).order("scheduled_at", { ascending: true })
             ]);
-
-            if (teamResult.error) throw teamResult.error;
-            if (advisorResult.error) throw advisorResult.error;
-            if (taskResult.error) throw taskResult.error;
-            if (reportResult.error) throw reportResult.error;
-
-            const rawMembers = teamResult.data || [];
-            const rawAdvisors = advisorResult.data || [];
-
-            // Load profile details for all assigned team members.
-            const advisorRecordIds = [...new Set(rawAdvisors.map(advisor => advisor.advisor_id).filter(Boolean))];
-            let advisorProfileByRecordId = new Map();
-            if (advisorRecordIds.length) {
-                const { data: advisorRecords, error: advisorRecordsError } = await supabase
-                    .from("advisors")
-                    .select("id,profile_id")
-                    .in("id", advisorRecordIds);
-                if (advisorRecordsError) throw advisorRecordsError;
-                advisorProfileByRecordId = new Map((advisorRecords || []).map(record => [record.id, record.profile_id]));
-            }
-            const profileIds = [...new Set([
-                ...rawMembers.map(member => member.profile_id),
-                ...advisorProfileByRecordId.values()
-            ].filter(Boolean))];
-
-            let peopleById = new Map();
-            if (profileIds.length) {
-                const { data: people, error: peopleError } = await supabase
-                    .from("profiles")
-                    .select("id,full_name,email,university")
-                    .in("id", profileIds);
-                if (peopleError) throw peopleError;
-                const photosByProfileId = await getProfilePhotos(supabase, profileIds);
-                peopleById = new Map((people || []).map(person => [person.id, {
-                    ...person, avatar_url: photosByProfileId.get(person.id)?.avatar_url || ""
-                }]));
-            }
-
-            members = rawMembers.map(member => ({
-                ...member,
-                ...(peopleById.get(member.profile_id) || {})
-            }));
-
-            advisors = rawAdvisors.map(advisor => ({
-                ...advisor,
-                ...(peopleById.get(advisorProfileByRecordId.get(advisor.advisor_id)) || {})
-            }));
-
-            tasks = taskResult.data || [];
-            reports = reportResult.data || [];
-
-            render();
+            if (teamResult.error) throw new Error(`Unable to load project team: ${teamResult.error.message}`); if (taskResult.error) throw taskResult.error; if (reportResult.error) throw reportResult.error; if (meetingResult.error) throw meetingResult.error;
+            const teamRows = (teamResult.data || []).filter(row => projectIds.includes(row.project_id)); const profileIds = [...new Set(teamRows.map(r => r.profile_id).filter(Boolean))]; let photos = new Map(); if (profileIds.length) { try { photos = await getProfilePhotos(supabase, profileIds); } catch (e) { console.warn("Team profile photos:", e); } }
+            const normalized = teamRows.map(row => ({ ...row, avatar_url: row.photo_url || photos.get(row.profile_id)?.avatar_url || "" })); members = normalized.filter(r => r.member_role === "researcher"); advisors = normalized.filter(r => r.member_role === "advisor"); members.forEach(m => memberById.set(`${m.project_id}:${m.profile_id}`, m));
+            tasks = taskResult.data || []; reports = reportResult.data || []; meetings = (meetingResult.data || []).filter(m => m.created_by === user.id || projectIds.includes(m.project_id)); await loadMeetingParticipants(); fillProjectSelects(); renderAll();
         }
-
-        load().catch(error => {
-            console.error("Supervisor dashboard:", error);
-
-            msg(error.message || "Unable to load the supervisor workspace.");
-
-            ["projectCount", "teamCount", "taskCount", "reportCount"].forEach(id => {
-                $(id).textContent = "—";
-            });
-        });
+        function renderAll() { $("projectCount").textContent = projects.length; $("teamCount").textContent = new Set(members.map(m => m.profile_id)).size; renderProjects(); renderTeams(); renderTasks(); renderReports(); renderMeetings(); }
+        loadData().catch(error => { console.error("Supervisor workspace initialization:", error); showNotice(error.message || "Unable to load the supervisor workspace.", "error");["projectCount", "teamCount", "taskCount", "reportCount"].forEach(id => $(id).textContent = "—");["overviewProjects", "projectList", "teamList", "taskList", "reportList", "meetingList", "overviewReports", "overviewMeetings"].forEach(id => { if ($(id) && $(id).textContent.toLowerCase().includes("loading")) $(id).innerHTML = emptyState("This section could not be loaded. Refresh the page or contact AIRC support."); }); });
     </script>
 </body>
 
