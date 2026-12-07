@@ -12,31 +12,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="./assets/css/style.css">
     <style>
-        [hidden] {
-            display: none !important
-        }
-
-        :root {
-            --wine: #5C1524;
-            --wine-dark: #35101A;
-            --wine-soft: #F7ECEF;
-            --ink: #252124;
-            --muted: #756D70;
-            --line: #EAE4E5;
-            --canvas: #F7F6F5
-        }
-
-        * {
-            box-sizing: border-box
-        }
-
-        body {
-            background: var(--canvas);
-            color: var(--ink)
-        }
-
         .sidebar {
-            background: linear-gradient(180deg, #321019 0%, #4B1422 100%)
+            background: #5C1524;
         }
 
         .nav-link {
@@ -45,312 +22,39 @@
             gap: .8rem;
             width: 100%;
             padding: .76rem .9rem;
-            border-radius: .75rem;
-            color: #EADDE0;
+            border-radius: .65rem;
+            color: #F5E9EC;
             font-size: .9rem;
-            font-weight: 550;
-            text-align: left;
-            transition: background .16s ease, color .16s ease
+            font-weight: 500;
+            transition: background .18s ease, color .18s ease;
         }
 
-        .nav-link:hover,
-        .nav-link.active {
-            background: #ffffff19;
-            color: #fff
+        .nav-link:hover {
+            background: rgba(255, 255, 255, .10);
+            color: #FFFFFF;
         }
 
         .nav-link.active {
-            box-shadow: inset 3px 0 #E8B6C2
+            background: rgba(255, 255, 255, .16);
+            color: #FFFFFF;
+            box-shadow: inset 3px 0 #FFFFFF;
         }
 
         .nav-icon {
-            width: 1.35rem;
-            text-align: center;
-            font-size: 1.05rem;
-            opacity: .9
-        }
-
-        .panel {
-            display: none
-        }
-
-        .panel.active {
-            display: block
-        }
-
-        .surface {
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 1rem;
-            box-shadow: 0 4px 18px rgba(48, 20, 27, .035)
-        }
-
-        .surface-muted {
-            background: #FBFAFA;
-            border: 1px solid var(--line);
-            border-radius: .85rem
-        }
-
-        .eyebrow {
-            font-size: .68rem;
-            font-weight: 750;
-            letter-spacing: .13em;
-            text-transform: uppercase;
-            color: #8A777C
-        }
-
-        .section-title {
-            font-size: 1.2rem;
-            font-weight: 750;
-            letter-spacing: -.025em;
-            color: #30272A
-        }
-
-        .field-label {
-            display: block;
-            margin-bottom: .38rem;
-            font-size: .78rem;
-            font-weight: 650;
-            color: #51494B
-        }
-
-        .field {
-            width: 100%;
-            border: 1px solid #DCD5D7;
-            border-radius: .68rem;
-            background: #fff;
-            padding: .7rem .82rem;
-            color: #282326;
-            outline: none;
-            min-height: 42px
-        }
-
-        .field:focus {
-            border-color: var(--wine);
-            box-shadow: 0 0 0 3px rgba(92, 21, 36, .09)
-        }
-
-        .btn-primary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: .45rem;
-            background: var(--wine);
-            border: 1px solid var(--wine);
-            color: #fff;
-            border-radius: .68rem;
-            padding: .68rem 1rem;
-            font-size: .86rem;
-            font-weight: 650;
-            transition: .15s
-        }
-
-        .btn-primary:hover {
-            background: #42101B
-        }
-
-        .btn-primary:disabled {
-            opacity: .55;
-            cursor: not-allowed
-        }
-
-        .btn-secondary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: .4rem;
-            border: 1px solid #DDD5D7;
-            background: #fff;
-            color: #51494B;
-            border-radius: .68rem;
-            padding: .65rem .9rem;
-            font-size: .84rem;
-            font-weight: 650
-        }
-
-        .btn-secondary:hover {
-            background: #F8F5F5
-        }
-
-        .btn-danger {
-            border: 1px solid #F0CACA;
-            color: #A52E35;
-            background: #FFF8F8;
-            border-radius: .65rem;
-            padding: .55rem .75rem;
-            font-size: .8rem;
-            font-weight: 650
-        }
-
-        .stat-icon {
-            display: grid;
-            place-items: center;
-            width: 2.7rem;
-            height: 2.7rem;
-            border-radius: .8rem;
-            background: var(--wine-soft);
-            color: var(--wine);
-            font-size: 1.1rem
-        }
-
-        .pill {
-            display: inline-flex;
-            align-items: center;
-            border-radius: 999px;
-            padding: .28rem .62rem;
-            font-size: .7rem;
-            font-weight: 700;
-            background: #F2EFF0;
-            color: #5D5558
-        }
-
-        .pill-wine {
-            background: #F7E9ED;
-            color: #6A1E30
-        }
-
-        .pill-green {
-            background: #EAF5EE;
-            color: #28633F
-        }
-
-        .pill-amber {
-            background: #FFF4DF;
-            color: #875A0B
-        }
-
-        .pill-red {
-            background: #FCEBEC;
-            color: #9C3037
-        }
-
-        .avatar {
-            width: 2.7rem;
-            height: 2.7rem;
-            display: grid;
-            place-items: center;
-            flex: none;
-            border-radius: 50%;
-            background: #F5E9EC;
-            color: var(--wine);
-            font-weight: 750;
-            overflow: hidden
-        }
-
-        .avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover
-        }
-
-        .action-tile {
-            display: flex;
-            align-items: center;
-            gap: .8rem;
-            padding: 1rem;
-            border: 1px solid var(--line);
-            border-radius: .85rem;
-            background: #fff;
-            text-align: left;
-            transition: .15s
-        }
-
-        .action-tile:hover {
-            border-color: #D7B8C0;
-            background: #FFFCFD;
-            transform: translateY(-1px)
-        }
-
-        .action-icon {
-            width: 2.4rem;
-            height: 2.4rem;
-            border-radius: .7rem;
-            display: grid;
-            place-items: center;
-            background: var(--wine-soft);
-            color: var(--wine);
-            font-size: 1rem;
-            flex: none
-        }
-
-        .table-wrap {
-            overflow-x: auto;
-            border: 1px solid var(--line);
-            border-radius: .85rem
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 650px
-        }
-
-        th {
-            background: #FBF9F9;
-            color: #766B6E;
-            font-size: .68rem;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            text-align: left;
-            font-weight: 750;
-            padding: .8rem 1rem
-        }
-
-        td {
-            padding: .9rem 1rem;
-            border-top: 1px solid #F0EBEC;
-            font-size: .84rem;
-            vertical-align: middle
-        }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 80;
-            background: rgba(25, 12, 16, .55);
-            display: grid;
-            place-items: center;
-            padding: 1rem
-        }
-
-        .modal-card {
-            width: min(100%, 650px);
-            max-height: 90vh;
-            overflow: auto;
-            background: white;
-            border-radius: 1rem;
-            box-shadow: 0 24px 80px #0003
-        }
-
-        .help {
-            font-size: .73rem;
-            color: #887D80;
-            line-height: 1.5
-        }
-
-        @media(max-width:767px) {
-            .sidebar {
-                display: none
-            }
-
-            .sidebar.mobile-open {
-                display: flex;
-                position: fixed;
-                inset: 0 auto 0 0;
-                width: min(86vw, 300px);
-                z-index: 60;
-                box-shadow: 20px 0 50px #0004
-            }
-
-            .main-header {
-                height: 66px
-            }
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
+            stroke-width: 1.8;
         }
     </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+    </script>
 </head>
 
 <body class="min-h-screen">
-    <div class="min-h-screen md:flex">
+    <div id="workspaceShell" class="min-h-screen md:flex" hidden>
         <aside id="sidebar"
             class="sidebar w-[268px] shrink-0 flex-col px-5 py-6 md:flex md:sticky md:top-0 md:h-screen">
             <div class="mb-8 flex items-center gap-3 px-1">
@@ -371,16 +75,44 @@
                 </div>
             </div>
             <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-white/40">Workspace</p>
+
             <nav class="space-y-1" aria-label="Main navigation">
-                <button class="nav-link active" data-panel="overview"><span class="nav-icon">▦</span>Overview</button>
-                <button class="nav-link" data-panel="projects"><span class="nav-icon">▤</span>My Projects</button>
-                <button class="nav-link" data-panel="team"><span class="nav-icon">♙</span>Research Teams</button>
-                <button class="nav-link" data-panel="tasks"><span class="nav-icon">☷</span>Task Management</button>
-                <button class="nav-link" data-panel="reports"><span class="nav-icon">▧</span>Progress Reports</button>
-                <button class="nav-link" data-panel="meetings"><span class="nav-icon">▦</span>Meetings &
-                    Calendar</button>
-                <button class="nav-link" data-panel="profile"><span class="nav-icon">◎</span>My Profile</button>
+                <button class="nav-link active" data-panel="overview">
+                    <i data-lucide="layout-dashboard" class="nav-icon"></i>
+                    <span>Overview</span>
+                </button>
+
+                <button class="nav-link" data-panel="projects">
+                    <i data-lucide="folder-kanban" class="nav-icon"></i>
+                    <span>My Projects</span>
+                </button>
+
+                <button class="nav-link" data-panel="team">
+                    <i data-lucide="users" class="nav-icon"></i>
+                    <span>Research Teams</span>
+                </button>
+
+                <button class="nav-link" data-panel="tasks">
+                    <i data-lucide="clipboard-list" class="nav-icon"></i>
+                    <span>Task Management</span>
+                </button>
+
+                <button class="nav-link" data-panel="reports">
+                    <i data-lucide="file-chart-line" class="nav-icon"></i>
+                    <span>Progress Reports</span>
+                </button>
+
+                <button class="nav-link" data-panel="meetings">
+                    <i data-lucide="calendar-days" class="nav-icon"></i>
+                    <span>Meetings & Calendar</span>
+                </button>
+
+                <button class="nav-link" data-panel="profile">
+                    <i data-lucide="user-round" class="nav-icon"></i>
+                    <span>My Profile</span>
+                </button>
             </nav>
+
             <div class="mt-auto pt-8"><a href="./index.html" class="nav-link"><span class="nav-icon">↗</span>AIRC
                     Website</a><button id="signOut" class="nav-link mt-1"><span class="nav-icon">⇥</span>Sign
                     Out</button>
@@ -421,8 +153,9 @@
                             <div class="max-w-2xl">
                                 <p class="text-[10px] font-bold uppercase tracking-[.2em] text-white/60">Applied
                                     Intelligence Research Center</p>
-                                <h1 class="mt-3 text-2xl font-bold text-white tracking-tight sm:text-3xl">Welcome back,
-                                    <span id="welcomeName">Supervisor</span></h1>
+                                <h1 class="mt-3 text-2xl text-white font-bold tracking-tight sm:text-3xl">Welcome back,
+                                    <span id="welcomeName">Supervisor</span>
+                                </h1>
                                 <p class="mt-2 text-sm leading-6 text-white/75">Your research operations at a glance.
                                     Coordinate teams, assign work, review progress, and keep projects moving.</p>
                             </div>
@@ -723,6 +456,81 @@
         </div>
     </div>
 
+    <!-- Project workspace modal -->
+    <div id="projectModal" class="modal-backdrop" hidden>
+        <div class="modal-card" style="width:min(100%,900px)" role="dialog" aria-modal="true"
+            aria-labelledby="projectModalTitle">
+            <div class="flex items-start justify-between border-b border-gray-100 px-5 py-4 sm:px-6">
+                <div>
+                    <p class="eyebrow">Supervised project workspace</p>
+                    <h2 id="projectModalTitle" class="mt-1 text-lg font-bold">Project details</h2>
+                    <p class="mt-1 text-xs text-gray-500">Edit project information and manage reference links.</p>
+                </div><button class="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-100" data-close="projectModal"
+                    aria-label="Close">✕</button>
+            </div>
+            <div class="space-y-6 p-5 sm:p-6">
+                <form id="projectForm" class="space-y-4">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div><label class="field-label" for="projectEditTitle">Project title *</label><input
+                                id="projectEditTitle" class="field" maxlength="250" required></div>
+                        <div><label class="field-label" for="projectEditArea">Research area *</label><input
+                                id="projectEditArea" class="field" maxlength="200" required></div>
+                        <div><label class="field-label" for="projectEditStatus">Project status *</label><select
+                                id="projectEditStatus" class="field">
+                                <option value="planning">Planning</option>
+                                <option value="active">Active</option>
+                                <option value="on_hold">On hold</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select></div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><label class="field-label" for="projectEditStart">Start date</label><input
+                                    id="projectEditStart" type="date" class="field"></div>
+                            <div><label class="field-label" for="projectEditEnd">Expected end date</label><input
+                                    id="projectEditEnd" type="date" class="field"></div>
+                        </div>
+                    </div>
+                    <div><label class="field-label" for="projectEditSummary">Short summary *</label><textarea
+                            id="projectEditSummary" class="field" rows="2" maxlength="1000" required></textarea></div>
+                    <div><label class="field-label" for="projectEditDescription">Full project
+                            description</label><textarea id="projectEditDescription" class="field" rows="4"
+                            maxlength="10000"></textarea></div>
+                    <div><label class="field-label" for="projectEditObjectives">Research objectives</label><textarea
+                            id="projectEditObjectives" class="field" rows="3" maxlength="8000"></textarea></div>
+                    <div><label class="field-label" for="projectEditMethodology">Methodology</label><textarea
+                            id="projectEditMethodology" class="field" rows="4" maxlength="10000"></textarea></div>
+                    <p id="projectFormMessage" class="text-sm" role="status"></p>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+                        <p class="help">Only the assigned supervisor can save these project changes.</p><button
+                            id="saveProjectButton" type="submit" class="btn-primary">Save project changes</button>
+                    </div>
+                </form>
+                <section class="border-t border-gray-100 pt-5">
+                    <div class="mb-4">
+                        <p class="eyebrow">Project materials</p>
+                        <h3 class="mt-1 text-base font-bold">Reference links & resources</h3>
+                        <p class="mt-1 text-xs text-gray-500">Add datasets, papers, repositories, documentation, and
+                            other project links. File uploads are not enabled because AIRC has no dedicated
+                            project-materials storage bucket.</p>
+                    </div>
+                    <form id="resourceForm"
+                        class="mb-4 grid gap-3 rounded-xl border border-gray-200 bg-[#FCFBFB] p-4 md:grid-cols-[1fr_1.4fr_auto] md:items-end">
+                        <div><label class="field-label" for="resourceTitle">Resource title *</label><input
+                                id="resourceTitle" class="field" maxlength="200" required
+                                placeholder="e.g. Dataset repository"></div>
+                        <div><label class="field-label" for="resourceUrl">Resource URL *</label><input id="resourceUrl"
+                                class="field" type="url" maxlength="2000" required placeholder="https://..."></div>
+                        <div class="flex gap-2"><button id="saveResourceButton" type="submit" class="btn-primary">Add
+                                link</button><button id="cancelResourceEdit" type="button" class="btn-secondary"
+                                hidden>Cancel</button></div>
+                    </form>
+                    <p id="resourceFormMessage" class="mb-3 text-sm" role="status"></p>
+                    <div id="projectResourceList" class="space-y-2">Loading resources…</div>
+                </section>
+            </div>
+        </div>
+    </div>
+
     <!-- Task creation modal -->
     <div id="taskModal" class="modal-backdrop" hidden>
         <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
@@ -822,7 +630,8 @@
 
         const $ = id => document.getElementById(id);
         function setText(id, value) { const element = $(id); if (element) element.textContent = value ?? ""; }
-        let user = null, profile = null, projects = [], members = [], advisors = [], tasks = [], reports = [], meetings = [], participantRows = [];
+        let user = null, profile = null, projects = [], members = [], advisors = [], tasks = [], reports = [], meetings = [], participantRows = [], resources = [];
+        let activeProjectId = null, editingResourceId = null;
         let previewUrl = null, removePhotoRequested = false;
         const projectById = new Map();
         const memberById = new Map();
@@ -847,11 +656,11 @@
         document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.dataset.close)));
         ["taskModal", "meetingModal"].forEach(id => $(id).addEventListener("click", e => { if (e.target.id === id) closeModal(id); }));
 
-        function personCard(person, role) { const name = person.full_name || "Unnamed member"; const avatar = person.avatar_url ? `<img src="${esc(person.avatar_url)}" alt="">` : `<span>${esc(initials(name))}</span>`; return `<article class="flex min-w-0 items-center gap-3 rounded-xl border border-[#EEE8E9] bg-[#FCFBFB] p-3"><div class="avatar">${avatar}</div><div class="min-w-0 flex-1"><p class="truncate text-sm font-bold text-gray-800">${esc(name)}</p><p class="mt-0.5 text-xs font-medium text-[#6A1E30]">${esc(role)}</p>${person.university || person.affiliation ? `<p class="mt-1 truncate text-xs text-gray-500">${esc(person.university || person.affiliation)}</p>` : ""}${person.email ? `<p class="mt-1 truncate text-xs text-gray-400">${esc(person.email)}</p>` : ""}</div></article>`; }
-        function renderGroup(title, people, role, emptyText) { return `<section><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold text-gray-800">${esc(title)}</h3><span class="pill pill-wine">${people.length}</span></div><div class="grid gap-2 sm:grid-cols-2">${people.length ? people.map(p => personCard(p, role)).join("") : emptyState(emptyText)}</div></section>`; }
-        function projectCard(project) { const projectTasks = tasks.filter(t => t.project_id === project.id); const open = projectTasks.filter(t => !["completed", "cancelled"].includes(t.status)).length; const people = members.filter(m => m.project_id === project.id).length; return `<article class="surface p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="eyebrow">Research project</p><h3 class="mt-1 text-base font-bold">${esc(project.title || "Untitled project")}</h3><p class="mt-1 text-sm text-gray-500">${esc(project.research_area || "Research area not specified")}</p></div><span class="${statusClass(project.status)}">${esc(statusLabel(project.status))}</span></div><p class="mt-3 line-clamp-3 text-sm leading-6 text-gray-600">${esc(project.summary || project.description || "No project summary has been added.")}</p><div class="mt-4 grid grid-cols-2 gap-2 border-t border-gray-100 pt-4"><div><p class="text-[11px] text-gray-500">Team members</p><p class="mt-1 text-lg font-bold">${people}</p></div><div><p class="text-[11px] text-gray-500">Open tasks</p><p class="mt-1 text-lg font-bold">${open}</p></div></div><div class="mt-4 flex flex-wrap gap-2"><button class="btn-secondary text-xs" data-project-team="${esc(project.id)}">View team</button><button class="btn-secondary text-xs" data-project-task="${esc(project.id)}">Assign task</button><button class="btn-secondary text-xs" data-project-meeting="${esc(project.id)}">Schedule meeting</button></div></article>`; }
-        function renderProjects() { const html = projects.map(projectCard).join("") || emptyState("No projects are currently assigned to you as supervisor."); $("projectList").innerHTML = html; $("overviewProjects").innerHTML = projects.slice(0, 4).map(projectCard).join("") || emptyState("No projects are assigned to you yet."); document.querySelectorAll("[data-project-team]").forEach(b => b.addEventListener("click", () => setPanel("team"))); document.querySelectorAll("[data-project-task]").forEach(b => b.addEventListener("click", () => { openTaskModal(b.dataset.projectTask); })); document.querySelectorAll("[data-project-meeting]").forEach(b => b.addEventListener("click", () => openMeetingModal(b.dataset.projectMeeting))); }
-        function renderTeams() { if (!projects.length) { $("teamList").innerHTML = emptyState("No project teams are available."); return; } $("teamList").innerHTML = projects.map(project => { const researchers = members.filter(m => m.project_id === project.id); const projectAdvisors = advisors.filter(a => a.project_id === project.id); const supervisor = { full_name: profile.full_name || user.email, email: user.email, avatar_url: profilePhotoUrl }; return `<article class="surface p-5 sm:p-6"><div class="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4"><div><p class="eyebrow">Project team</p><h2 class="mt-1 text-lg font-bold">${esc(project.title)}</h2><p class="mt-1 text-sm text-gray-500">${esc(project.research_area || "Research project")}</p></div><span class="${statusClass(project.status)}">${esc(statusLabel(project.status))}</span></div><div class="grid gap-6 xl:grid-cols-3">${renderGroup("Project supervisor", [supervisor], "Supervisor", "No supervisor information.")}${renderGroup("Research team members", researchers, "Project researcher", "No active researchers are listed for this project.")}${renderGroup("Assigned advisors", projectAdvisors, "Research advisor", "No advisor is assigned to this project.")}</div></article>`; }).join(""); }
+        function personCard(person, role) { const name = person.full_name || "Unnamed member"; const avatar = person.avatar_url ? `<img src="${esc(person.avatar_url)}" alt="${esc(name)}" loading="lazy">` : `<span>${esc(initials(name))}</span>`; return `<article class="team-person-card"><div class="avatar h-12 w-12">${avatar}</div><div class="min-w-0 flex-1"><p class="team-person-name truncate">${esc(name)}</p><span class="team-person-role">${esc(role)}</span>${person.university || person.affiliation ? `<p class="team-person-affiliation truncate">${esc(person.university || person.affiliation)}</p>` : ""}${person.email ? `<p class="team-person-email truncate">${esc(person.email)}</p>` : ""}</div></article>`; }
+        function renderGroup(title, people, role, emptyText) { return `<section class="min-w-0"><div class="mb-3 flex items-center justify-between gap-2"><h3 class="team-group-title">${esc(title)}</h3><span class="team-group-count">${people.length}</span></div><div class="grid gap-3">${people.length ? people.map(p => personCard(p, role)).join("") : emptyState(emptyText)}</div></section>`; }
+        function projectCard(project) { const projectTasks = tasks.filter(t => t.project_id === project.id); const open = projectTasks.filter(t => !["completed", "cancelled"].includes(t.status)).length; const people = members.filter(m => m.project_id === project.id).length; return `<article class="surface p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="eyebrow">Research project</p><h3 class="mt-1 text-base font-bold">${esc(project.title || "Untitled project")}</h3><p class="mt-1 text-sm text-gray-500">${esc(project.research_area || "Research area not specified")}</p></div><span class="${statusClass(project.status)}">${esc(statusLabel(project.status))}</span></div><p class="mt-3 line-clamp-3 text-sm leading-6 text-gray-600">${esc(project.summary || project.description || "No project summary has been added.")}</p><div class="mt-4 grid grid-cols-2 gap-2 border-t border-gray-100 pt-4"><div><p class="text-[11px] text-gray-500">Team members</p><p class="mt-1 text-lg font-bold">${people}</p></div><div><p class="text-[11px] text-gray-500">Open tasks</p><p class="mt-1 text-lg font-bold">${open}</p></div></div><div class="mt-4 flex flex-wrap gap-2"><button class="btn-primary text-xs" data-open-project="${esc(project.id)}">Open project workspace</button><button class="btn-secondary text-xs" data-project-team="${esc(project.id)}">View team</button><button class="btn-secondary text-xs" data-project-task="${esc(project.id)}">Assign task</button><button class="btn-secondary text-xs" data-project-meeting="${esc(project.id)}">Schedule meeting</button></div></article>`; }
+        function renderProjects() { const html = projects.map(projectCard).join("") || emptyState("No projects are currently assigned to you as supervisor."); $("projectList").innerHTML = html; $("overviewProjects").innerHTML = projects.slice(0, 4).map(projectCard).join("") || emptyState("No projects are assigned to you yet."); document.querySelectorAll("[data-open-project]").forEach(b => b.addEventListener("click", () => openProjectModal(b.dataset.openProject))); document.querySelectorAll("[data-project-team]").forEach(b => b.addEventListener("click", () => setPanel("team"))); document.querySelectorAll("[data-project-task]").forEach(b => b.addEventListener("click", () => { openTaskModal(b.dataset.projectTask); })); document.querySelectorAll("[data-project-meeting]").forEach(b => b.addEventListener("click", () => openMeetingModal(b.dataset.projectMeeting))); }
+        function renderTeams() { if (!projects.length) { $("teamList").innerHTML = emptyState("No project teams are available."); return; } $("teamList").innerHTML = projects.map(project => { const researchers = members.filter(m => m.project_id === project.id); const projectAdvisors = advisors.filter(a => a.project_id === project.id); const supervisor = { full_name: profile.full_name || user.email, email: user.email, avatar_url: profilePhotoUrl }; return `<article class="surface p-5 sm:p-6"><div class="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4"><div><p class="eyebrow">Project team</p><h2 class="mt-1 text-lg font-bold">${esc(project.title)}</h2><p class="mt-1 text-sm text-gray-500">${esc(project.research_area || "Research project")}</p></div><span class="${statusClass(project.status)}">${esc(statusLabel(project.status))}</span></div><div class="grid gap-6 lg:grid-cols-3">${renderGroup("Project supervisor", [supervisor], "Supervisor", "No supervisor information.")}${renderGroup("Research team members", researchers, "Project researcher", "No active researchers are listed for this project.")}${renderGroup("Assigned advisors", projectAdvisors, "Research advisor", "No advisor is assigned to this project.")}</div></article>`; }).join(""); }
         function renderTasks() { const filtered = tasks.filter(t => !$("taskProjectFilter").value || t.project_id === $("taskProjectFilter").value); $("openTaskCount").textContent = tasks.filter(t => !["completed", "cancelled"].includes(t.status)).length; $("submittedTaskCount").textContent = tasks.filter(t => t.status === "submitted").length; $("completedTaskCount").textContent = tasks.filter(t => t.status === "completed").length; $("taskCount").textContent = tasks.filter(t => !["completed", "cancelled"].includes(t.status)).length; if (!filtered.length) { $("taskList").innerHTML = emptyState("No tasks match this project filter."); return; } $("taskList").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Task</th><th>Project</th><th>Assigned to</th><th>Priority</th><th>Deadline</th><th>Status</th><th>Review</th></tr></thead><tbody>${filtered.map(t => { const assignee = memberById.get(`${t.project_id}:${t.assigned_to}`); return `<tr><td><p class="font-bold text-gray-800">${esc(t.title || "Untitled task")}</p><p class="mt-1 max-w-xs truncate text-xs text-gray-500">${esc(t.description || "")}</p></td><td>${esc(projectById.get(t.project_id)?.title || "Project")}</td><td>${esc(assignee?.full_name || "Project member")}</td><td><span class="pill">${esc(statusLabel(t.priority || "medium"))}</span></td><td>${t.due_date ? esc(new Date(`${t.due_date}T00:00:00`).toLocaleDateString()) : "—"}</td><td><span class="${statusClass(t.status)}">${esc(statusLabel(t.status))}</span></td><td>${t.status === "submitted" ? `<div class="flex gap-1"><button class="btn-secondary text-xs" data-task-review="${esc(t.id)}" data-review-status="completed">Complete</button><button class="btn-danger" data-task-review="${esc(t.id)}" data-review-status="revision_requested">Revise</button></div>` : "—"}</td></tr>`; }).join("")}</tbody></table></div>`; document.querySelectorAll("[data-task-review]").forEach(b => b.addEventListener("click", () => reviewTask(b.dataset.taskReview, b.dataset.reviewStatus, b))); }
         function renderReports() { const filtered = reports.filter(r => (!$("reportProjectFilter").value || r.project_id === $("reportProjectFilter").value) && (!$("reportStatusFilter").value || r.status === $("reportStatusFilter").value)); $("reportCount").textContent = reports.filter(r => r.status === "submitted").length; if (!filtered.length) { $("reportList").innerHTML = emptyState("No progress reports match the selected filters."); $("overviewReports").innerHTML = emptyState("No progress reports have been submitted yet."); return; } const card = r => `<article class="surface p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><h3 class="font-bold">${esc(r.title || "Progress report")}</h3><p class="mt-1 text-xs text-gray-500">${esc(projectById.get(r.project_id)?.title || "Project")} · ${r.submitted_at ? esc(new Date(r.submitted_at).toLocaleString()) : "Submission date unavailable"}</p></div><span class="${statusClass(r.status)}">${esc(statusLabel(r.status))}</span></div><p class="mt-3 whitespace-pre-wrap text-sm leading-6 text-gray-700">${esc(r.summary || "No summary provided.")}</p></article>`; $("reportList").innerHTML = filtered.map(card).join(""); $("overviewReports").innerHTML = reports.slice(0, 3).map(card).join(""); }
         function renderMeetings() { const now = Date.now(); const upcoming = meetings.filter(m => m.status === "scheduled" && m.scheduled_at && new Date(m.scheduled_at).getTime() >= now); const cards = meetings.map(m => { const project = projectById.get(m.project_id); const count = participantRows.filter(p => p.meeting_id === m.id).length; return `<article class="surface p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0"><p class="eyebrow">Supervisor meeting</p><h3 class="mt-1 font-bold">${esc(m.title || "Research meeting")}</h3><p class="mt-1 text-sm text-[#6A1E30]">${esc(project?.title || "Project meeting")}</p></div><span class="${statusClass(m.status)}">${esc(statusLabel(m.status))}</span></div>${m.description ? `<p class="mt-3 whitespace-pre-wrap text-sm leading-6 text-gray-600">${esc(m.description)}</p>` : ""}<div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-500"><span>◷ ${m.scheduled_at ? esc(new Date(m.scheduled_at).toLocaleString()) : "Time not set"}</span><span>Duration: ${Number(m.duration_minutes) || 60} min</span><span>${count} invited participant(s)</span></div><div class="mt-4 flex flex-wrap gap-2">${/^https?:\/\//i.test(m.meeting_url || "") ? `<a class="btn-secondary text-xs" href="${esc(m.meeting_url)}" target="_blank" rel="noopener noreferrer">Open meeting link ↗</a>` : ""}${m.status === "scheduled" ? `<button class="btn-danger" data-cancel-meeting="${esc(m.id)}">Cancel meeting</button>` : ""}</div></article>`; }); $("meetingList").innerHTML = cards.join("") || emptyState("No meetings have been scheduled for your projects yet."); $("overviewMeetings").innerHTML = upcoming.slice(0, 3).map(m => `<div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 py-3 last:border-0"><div><p class="text-sm font-bold">${esc(m.title)}</p><p class="mt-1 text-xs text-gray-500">${esc(projectById.get(m.project_id)?.title || "Project")} · ${esc(new Date(m.scheduled_at).toLocaleString())}</p></div><span class="pill pill-wine">Upcoming</span></div>`).join("") || emptyState("No upcoming supervisor meetings."); document.querySelectorAll("[data-cancel-meeting]").forEach(b => b.addEventListener("click", () => cancelMeeting(b.dataset.cancelMeeting, b))); }
@@ -862,6 +671,23 @@
         $("quickTask").addEventListener("click", () => openTaskModal()); $("newTaskButton").addEventListener("click", () => openTaskModal()); $("quickMeeting").addEventListener("click", () => openMeetingModal()); $("newMeetingButton").addEventListener("click", () => openMeetingModal()); $("quickReports").addEventListener("click", () => setPanel("reports")); $("quickProjects").addEventListener("click", () => setPanel("projects"));
         $("taskProject").addEventListener("change", () => populateProjectPeople($("taskProject").value, $("taskAssignee"), null)); $("meetingProject").addEventListener("change", () => populateProjectPeople($("meetingProject").value, null, $("meetingParticipants")));
         $("taskProjectFilter").addEventListener("change", renderTasks); $("reportProjectFilter").addEventListener("change", renderReports); $("reportStatusFilter").addEventListener("change", renderReports);
+
+        function openProjectModal(projectId) {
+            const p = projectById.get(projectId); if (!p) return; activeProjectId = projectId; editingResourceId = null;
+            $("projectModalTitle").textContent = p.title || "Project workspace"; $("projectEditTitle").value = p.title || ""; $("projectEditArea").value = p.research_area || ""; $("projectEditStatus").value = p.status || "planning"; $("projectEditSummary").value = p.summary || ""; $("projectEditDescription").value = p.description || ""; $("projectEditObjectives").value = p.objectives || ""; $("projectEditMethodology").value = p.methodology || ""; $("projectEditStart").value = p.start_date || ""; $("projectEditEnd").value = p.expected_end_date || "";
+            $("projectFormMessage").textContent = ""; $("resourceFormMessage").textContent = ""; resetResourceForm(); renderProjectResources(); openModal("projectModal");
+        }
+        function resetResourceForm() { editingResourceId = null; $("resourceForm").reset(); $("saveResourceButton").textContent = "Add link"; $("cancelResourceEdit").hidden = true; }
+        function renderProjectResources() {
+            const rows = resources.filter(r => r.project_id === activeProjectId).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+            $("projectResourceList").innerHTML = rows.length ? rows.map(r => `<article class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-3"><div class="min-w-0"><p class="truncate text-sm font-semibold text-gray-800">${esc(r.title)}</p><a class="mt-1 block truncate text-xs text-[#6A1E30] underline" href="${/^https?:\/\//i.test(String(r.url || "")) ? esc(r.url) : "#"}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a></div><div class="flex shrink-0 gap-2"><button type="button" class="btn-secondary text-xs" data-edit-resource="${esc(r.id)}">Edit</button><button type="button" class="btn-danger" data-delete-resource="${esc(r.id)}">Delete</button></div></article>`).join("") : emptyState("No resource links have been added to this project yet.");
+            document.querySelectorAll("[data-edit-resource]").forEach(b => b.addEventListener("click", () => { const r = resources.find(x => x.id === b.dataset.editResource && x.project_id === activeProjectId); if (!r) return; editingResourceId = r.id; $("resourceTitle").value = r.title || ""; $("resourceUrl").value = r.url || ""; $("saveResourceButton").textContent = "Save link"; $("cancelResourceEdit").hidden = false; $("resourceTitle").focus(); }));
+            document.querySelectorAll("[data-delete-resource]").forEach(b => b.addEventListener("click", () => deleteProjectResource(b.dataset.deleteResource, b)));
+        }
+        $("projectForm").addEventListener("submit", async e => { e.preventDefault(); if (!activeProjectId || !projectById.has(activeProjectId)) return; const title = $("projectEditTitle").value.trim(), area = $("projectEditArea").value.trim(), summary = $("projectEditSummary").value.trim(); if (!title || !area || !summary) { $("projectFormMessage").textContent = "Project title, research area, and summary are required."; return; } const start = $("projectEditStart").value || null, end = $("projectEditEnd").value || null; if (start && end && end < start) { $("projectFormMessage").textContent = "Expected end date cannot be earlier than the start date."; return; } const btn = $("saveProjectButton"); btn.disabled = true; btn.textContent = "Saving…"; $("projectFormMessage").textContent = ""; try { const updates = { title, research_area: area, status: $("projectEditStatus").value, summary, description: $("projectEditDescription").value.trim() || null, objectives: $("projectEditObjectives").value.trim() || null, methodology: $("projectEditMethodology").value.trim() || null, start_date: start, expected_end_date: end, updated_at: new Date().toISOString() }; const { data, error } = await supabase.from("projects").update(updates).eq("id", activeProjectId).eq("supervisor_id", user.id).select("id,title,research_area,summary,description,objectives,methodology,status,start_date,expected_end_date,archived_at,created_at").maybeSingle(); if (error) throw error; if (!data) throw new Error("No project was updated. Confirm that this account is the assigned supervisor and the UPDATE policy is active."); const i = projects.findIndex(x => x.id === activeProjectId); if (i >= 0) projects[i] = { ...projects[i], ...data }; projectById.set(activeProjectId, { ...projectById.get(activeProjectId), ...data }); $("projectModalTitle").textContent = data.title; renderProjects(); $("projectFormMessage").textContent = "Project details saved."; showNotice("Project details updated successfully.", "success"); } catch (err) { console.error("Project update:", err); $("projectFormMessage").textContent = err.message || "Unable to update this project."; } finally { btn.disabled = false; btn.textContent = "Save project changes"; } });
+        $("resourceForm").addEventListener("submit", async e => { e.preventDefault(); if (!activeProjectId || !projectById.has(activeProjectId)) return; const title = $("resourceTitle").value.trim(), url = $("resourceUrl").value.trim(); if (!title || !/^https?:\/\//i.test(url)) { $("resourceFormMessage").textContent = "Enter a title and a valid URL beginning with http:// or https://."; return; } const btn = $("saveResourceButton"); const wasEditing = Boolean(editingResourceId); btn.disabled = true; btn.textContent = wasEditing ? "Saving…" : "Adding…"; $("resourceFormMessage").textContent = ""; try { let result; if (wasEditing) { result = await supabase.from("project_resources").update({ title, url }).eq("id", editingResourceId).eq("project_id", activeProjectId).select("id,project_id,title,url,sort_order,created_by,created_at").maybeSingle(); } else { const maxOrder = resources.filter(r => r.project_id === activeProjectId).reduce((n, r) => Math.max(n, Number(r.sort_order) || 0), -1); result = await supabase.from("project_resources").insert({ project_id: activeProjectId, title, url, sort_order: maxOrder + 1 }).select("id,project_id,title,url,sort_order,created_by,created_at").single(); } if (result.error) throw result.error; if (!result.data) throw new Error("The resource link was not saved. Check project resource permissions."); if (wasEditing) { const i = resources.findIndex(r => r.id === editingResourceId); if (i >= 0) resources[i] = result.data; } else resources.push(result.data); resetResourceForm(); renderProjectResources(); $("resourceFormMessage").textContent = "Resource link saved."; } catch (err) { console.error("Project resource save:", err); $("resourceFormMessage").textContent = err.message || "Unable to save this resource link."; } finally { btn.disabled = false; btn.textContent = editingResourceId ? "Save link" : "Add link"; } });
+        $("cancelResourceEdit").addEventListener("click", () => { resetResourceForm(); $("resourceFormMessage").textContent = "Editing cancelled."; });
+        async function deleteProjectResource(id, btn) { const r = resources.find(x => x.id === id && x.project_id === activeProjectId); if (!r || !confirm(`Delete the resource link “${r.title}”?`)) return; btn.disabled = true; try { const { error } = await supabase.from("project_resources").delete().eq("id", id).eq("project_id", activeProjectId); if (error) throw error; resources = resources.filter(x => x.id !== id); renderProjectResources(); $("resourceFormMessage").textContent = "Resource link deleted."; } catch (err) { console.error("Project resource delete:", err); $("resourceFormMessage").textContent = err.message || "Unable to delete this resource link."; btn.disabled = false; } }
 
         async function createTask(event) { event.preventDefault(); const projectId = $("taskProject").value, assignee = $("taskAssignee").value, title = $("taskTitle").value.trim(); if (!projectById.has(projectId) || !members.some(m => m.project_id === projectId && m.profile_id === assignee)) { $("taskFormMessage").textContent = "Choose a researcher who belongs to the selected project."; return; } if (!title) { $("taskFormMessage").textContent = "Enter a task title."; return; } const button = $("saveTaskButton"); button.disabled = true; button.textContent = "Assigning…"; $("taskFormMessage").textContent = ""; try { const payload = { project_id: projectId, title, description: $("taskDescription").value.trim() || null, assigned_to: assignee, assigned_by: user.id, priority: $("taskPriority").value, status: "pending", due_date: $("taskDueDate").value || null }; const { data, error } = await supabase.from("tasks").insert(payload).select("id,project_id,title,description,assigned_to,assigned_by,priority,status,due_date,created_at").single(); if (error) throw error; if (!data) throw new Error("The task was not returned after saving. Check your task permissions."); tasks.unshift(data); memberById.set(`${projectId}:${assignee}`, members.find(m => m.project_id === projectId && m.profile_id === assignee)); renderTasks(); renderProjects(); closeModal("taskModal"); showNotice("Task assigned successfully.", "success"); } catch (error) { console.error("Task assignment:", error); $("taskFormMessage").textContent = error.message || "Unable to assign this task. Check supervisor task permissions."; } finally { button.disabled = false; button.textContent = "Assign task"; } }
         $("taskForm").addEventListener("submit", createTask);
@@ -882,21 +708,31 @@
         async function loadData() {
             const { data: auth, error: authError } = await supabase.auth.getUser(); if (authError || !auth?.user) { location.replace("./login.html"); return; } user = auth.user;
             const { data: profileData, error: profileError } = await supabase.from("profiles").select("id,email,full_name,role,avatar_path,university,department,degree_level,research_interests,organizational_title,github_url,linkedin_url,google_scholar_url,portfolio_url").eq("id", user.id).maybeSingle(); if (profileError) throw profileError; if (!profileData) throw new Error("No AIRC profile is associated with this account."); profile = profileData;
+            // Authorization is based ONLY on being the supervisor_id of a project.
+            // Being an accepted applicant, researcher, advisor, or project member is not sufficient.
+            const { data: supervisorAssignment, error: assignmentError } = await supabase.from("projects").select("id").eq("supervisor_id", user.id).limit(1);
+            if (assignmentError) throw new Error(`Unable to verify supervisor access: ${assignmentError.message}`);
+            if (!supervisorAssignment?.length) {
+                document.body.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#f7f6f5;font-family:Arial,sans-serif;color:#252124"><section style="max-width:520px;background:#fff;border:1px solid #eae4e5;border-radius:16px;padding:32px;box-shadow:0 8px 30px #30141b0d"><p style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#8a777c">AIRC ACCESS CONTROL</p><h1 style="font-size:24px;margin:12px 0">Supervisor access required</h1><p style="line-height:1.6;color:#756d70">This account is not assigned as the supervisor of any AIRC project. Project membership or accepted-applicant status does not grant access to the supervisor workspace.</p><a href="./index.html" style="display:inline-block;margin-top:20px;background:#5c1524;color:#fff;text-decoration:none;padding:11px 16px;border-radius:9px">Return to AIRC</a></section></main>`;
+                return;
+            }
+            $("workspaceShell").hidden = false;
             const displayName = profile.full_name || user.email || "Supervisor"; setText("sideName", displayName); setText("headerName", displayName); setText("welcomeName", displayName); setText("sideInitial", initials(displayName)); setText("headerInitial", initials(displayName)); populateProfile(); await refreshPhoto();
-            const { data: projectData, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,description,status,start_date,expected_end_date,archived_at,created_at").eq("supervisor_id", user.id).is("archived_at", null).order("created_at", { ascending: false }); if (projectError) throw projectError; projects = projectData || []; if (!projects.length) { renderAll(); showNotice("No active project assignments were found for this supervisor account. Contact an AIRC Founder if this is unexpected.", "error"); return; } projects.forEach(p => projectById.set(p.id, p));
+            const { data: projectData, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,description,objectives,methodology,status,start_date,expected_end_date,archived_at,created_at").eq("supervisor_id", user.id).is("archived_at", null).order("created_at", { ascending: false }); if (projectError) throw projectError; projects = projectData || []; if (!projects.length) { renderAll(); showNotice("You are assigned as a supervisor, but currently have no active projects.", "error"); return; } projects.forEach(p => projectById.set(p.id, p));
             const projectIds = projects.map(p => p.id);
             // SECURITY DEFINER RPC returns the caller's project team with supervisor/researcher/advisor roles.
             // This avoids relying on direct SELECT access to project_researchers, project_advisors, or other profiles.
-            const [teamResult, taskResult, reportResult, meetingResult] = await Promise.all([
+            const [teamResult, taskResult, reportResult, meetingResult, resourceResult] = await Promise.all([
                 supabase.rpc("get_my_project_team"),
                 supabase.from("tasks").select("id,project_id,title,description,assigned_by,assigned_to,priority,status,due_date,completed_at,created_at,updated_at").in("project_id", projectIds).order("created_at", { ascending: false }),
                 supabase.from("progress_reports").select("id,project_id,submitted_by,title,summary,status,submitted_at,created_at").in("project_id", projectIds).order("created_at", { ascending: false }),
-                supabase.from("meetings").select("id,title,description,project_id,team_id,created_by,scheduled_at,duration_minutes,meeting_url,status,created_at").in("project_id", projectIds).order("scheduled_at", { ascending: true })
+                supabase.from("meetings").select("id,title,description,project_id,team_id,created_by,scheduled_at,duration_minutes,meeting_url,status,created_at").in("project_id", projectIds).order("scheduled_at", { ascending: true }),
+                supabase.from("project_resources").select("id,project_id,title,url,sort_order,created_by,created_at").in("project_id", projectIds).order("sort_order", { ascending: true })
             ]);
-            if (teamResult.error) throw new Error(`Unable to load project team: ${teamResult.error.message}`); if (taskResult.error) throw taskResult.error; if (reportResult.error) throw reportResult.error; if (meetingResult.error) throw meetingResult.error;
+            if (teamResult.error) throw new Error(`Unable to load project team: ${teamResult.error.message}`); if (taskResult.error) throw taskResult.error; if (reportResult.error) throw reportResult.error; if (meetingResult.error) throw meetingResult.error; if (resourceResult.error) throw new Error(`Unable to load project resources: ${resourceResult.error.message}`);
             const teamRows = (teamResult.data || []).filter(row => projectIds.includes(row.project_id)); const profileIds = [...new Set(teamRows.map(r => r.profile_id).filter(Boolean))]; let photos = new Map(); if (profileIds.length) { try { photos = await getProfilePhotos(supabase, profileIds); } catch (e) { console.warn("Team profile photos:", e); } }
             const normalized = teamRows.map(row => ({ ...row, avatar_url: row.photo_url || photos.get(row.profile_id)?.avatar_url || "" })); members = normalized.filter(r => r.member_role === "researcher"); advisors = normalized.filter(r => r.member_role === "advisor"); members.forEach(m => memberById.set(`${m.project_id}:${m.profile_id}`, m));
-            tasks = taskResult.data || []; reports = reportResult.data || []; meetings = (meetingResult.data || []).filter(m => m.created_by === user.id || projectIds.includes(m.project_id)); await loadMeetingParticipants(); fillProjectSelects(); renderAll();
+            tasks = taskResult.data || []; reports = reportResult.data || []; resources = resourceResult.data || []; meetings = (meetingResult.data || []).filter(m => m.created_by === user.id || projectIds.includes(m.project_id)); await loadMeetingParticipants(); fillProjectSelects(); renderAll();
         }
         function renderAll() { $("projectCount").textContent = projects.length; $("teamCount").textContent = new Set(members.map(m => m.profile_id)).size; renderProjects(); renderTeams(); renderTasks(); renderReports(); renderMeetings(); }
         loadData().catch(error => { console.error("Supervisor workspace initialization:", error); showNotice(error.message || "Unable to load the supervisor workspace.", "error");["projectCount", "teamCount", "taskCount", "reportCount"].forEach(id => setText(id, "—"));["overviewProjects", "projectList", "teamList", "taskList", "reportList", "meetingList", "overviewReports", "overviewMeetings"].forEach(id => { if ($(id) && $(id).textContent.toLowerCase().includes("loading")) $(id).innerHTML = emptyState("This section could not be loaded. Refresh the page or contact AIRC support."); }); });
