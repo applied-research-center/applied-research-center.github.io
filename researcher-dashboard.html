@@ -508,7 +508,12 @@
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
-        import { getProfilePhoto, uploadProfilePhoto, removeProfilePhoto, getProfilePhotos } from "./assets/js/profile-photos.js";
+        import {
+            getProfilePhoto,
+            uploadProfilePhoto,
+            removeProfilePhoto,
+            getProfilePhotos
+        } from "./assets/js/profile-photos.js";
 
         // ---- ProjectUI (inline helpers) ----
         const ProjectUI = (() => {
@@ -1697,7 +1702,7 @@
         });
 
     </script>
-    <script src="./assets/js/main.js" defer></script>
+    <script type="module" src="./assets/js/main.js" defer></script>
 </body>
 
 </html>
