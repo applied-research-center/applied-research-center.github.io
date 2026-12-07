@@ -257,6 +257,7 @@
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
+        import { getProfilePhoto } from "./assets/js/profile-photos.js";
 
         const form = document.getElementById("profileForm");
         const messageBox = document.getElementById("pageMessage");
@@ -492,14 +493,8 @@
                 avatarInput.value = "";
                 avatarFileName.textContent = "No new photo selected.";
 
-                if (currentAvatarPath) {
-                    const { data: signedData } = await supabase.storage
-                        .from("applicant-photos")
-                        .createSignedUrl(currentAvatarPath, 3600);
-                    setAvatarPreview(signedData?.signedUrl || null);
-                } else {
-                    setAvatarPreview(null);
-                }
+                const updatedProfile = await getProfilePhoto(supabase, currentUser.id);
+                setAvatarPreview(updatedProfile.avatar_url || null);
 
                 if (previewObjectUrl) {
                     URL.revokeObjectURL(previewObjectUrl);
