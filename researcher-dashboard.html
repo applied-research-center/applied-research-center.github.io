@@ -564,46 +564,145 @@
             }
 
 
-
             /**
-             * Loads every member of every project the signed-in user belongs to
-             * (as researcher or advisor) through the get_my_project_team() RPC.
-             * Returns { available, meId, byProject: Map<projectId, {researchers, advisors}> }.
+             * Loads every member of the user's assigned projects,
+             * including Research Associates, Advisors, and Project Supervisors.
+             *
+             * Returns:
+             * {
+             *   available,
+             *   meId,
+             *   byProject,
+             *   supervisors
+             * }
              */
-            async function loadMyProjectTeam() {
-                const result = { available: false, meId: null, byProject: new Map() };
+            async function loadMyProjectTeam(projects = []) {
+                const result = {
+                    available: false,
+                    meId: null,
+                    byProject: new Map(),
+                    supervisors: new Map()
+                };
 
                 const { data: sessionData } = await supabase.auth.getSession();
                 result.meId = sessionData?.session?.user?.id || null;
 
+                // Load Research Associates and Advisors through the existing RPC.
                 const { data, error } = await supabase.rpc("get_my_project_team");
+
                 if (error) {
-                    console.warn("Could not load project teams (is get_my_project_team() created?):", error.message);
+                    console.warn("Could not load project teams:", error.message);
                     return result;
                 }
+
                 result.available = true;
 
                 const rows = data || [];
-                const photosByProfileId = await getProfilePhotos(
-                    supabase,
-                    rows.map(row => row.profile_id).filter(Boolean)
-                );
 
                 rows.forEach(row => {
+                    if (!result.byProject.has(row.project_id)) {
+                        result.byProject.set(row.project_id, {
+                            researchers: [],
+                            advisors: []
+                        });
+                    }
+
+                    const team = result.byProject.get(row.project_id);
+                    const member = { ...row, photo: null };
+
+                    (row.member_role === "advisor"
+                        ? team.advisors
+                        : team.researchers
+                    ).push(member);
+                });
+
+                // Collect the supervisor IDs assigned to these projects.
+                const supervisorIds = [
+                    ...new Set(
+                        projects
+                            .map(project => project.supervisor_id)
+                            .filter(Boolean)
+                    )
+                ];
+
+                let supervisorProfiles = [];
+
+                if (supervisorIds.length) {
+                    const { data: profiles, error: profileError } = await supabase
+                        .from("profiles")
+                        .select("id,full_name,email,avatar_path,university")
+                        .in("id", supervisorIds);
+
+                    if (profileError) {
+                        console.warn("Could not load project supervisors:", profileError.message);
+                    } else {
+                        supervisorProfiles = profiles || [];
+                    }
+                }
+
+                // Load profile photos for all team members and supervisors.
+                const allProfileIds = [
+                    ...rows.map(row => row.profile_id),
+                    ...supervisorProfiles.map(profile => profile.id)
+                ].filter(Boolean);
+
+                const photosByProfileId = await getProfilePhotos(
+                    supabase,
+                    allProfileIds
+                );
+
+                // Attach photos to Research Associates and Advisors.
+                rows.forEach(row => {
+                    const member = result.byProject
+                        .get(row.project_id)?.[
+                        row.member_role === "advisor" ? "advisors" : "researchers"
+                    ]
+                        .find(person => person.profile_id === row.profile_id);
+
+                    if (!member) return;
+
                     let photo = photosByProfileId.get(row.profile_id)?.avatar_url || null;
-                    if (!photo && row.member_role === "advisor" && /^https?:\/\//i.test(row.photo_url || "")) {
+
+                    if (
+                        !photo &&
+                        row.member_role === "advisor" &&
+                        /^https?:\/\//i.test(row.photo_url || "")
+                    ) {
                         photo = row.photo_url;
                     }
 
-                    if (!result.byProject.has(row.project_id)) {
-                        result.byProject.set(row.project_id, { researchers: [], advisors: [] });
-                    }
-                    const team = result.byProject.get(row.project_id);
-                    const member = { ...row, photo };
-                    (row.member_role === "advisor" ? team.advisors : team.researchers).push(member);
+                    member.photo = photo;
                 });
 
-                const byName = (a, b) => (a.full_name || "").localeCompare(b.full_name || "");
+                // Build a supervisor directory keyed by profile ID.
+                supervisorProfiles.forEach(profile => {
+                    result.supervisors.set(profile.id, {
+                        profile_id: profile.id,
+                        full_name: profile.full_name,
+                        email: profile.email,
+                        university: profile.university,
+                        photo: photosByProfileId.get(profile.id)?.avatar_url || null,
+                        projects: []
+                    });
+                });
+
+                // Associate each supervisor with their assigned projects.
+                projects.forEach(project => {
+                    if (!project.supervisor_id) return;
+
+                    const supervisor = result.supervisors.get(project.supervisor_id);
+                    if (!supervisor) return;
+
+                    supervisor.projects.push({
+                        id: project.id,
+                        title: project.title
+                    });
+                });
+
+                // Sort team members and supervisors alphabetically.
+                const byName = (a, b) =>
+                    (a.full_name || "").localeCompare(b.full_name || "");
+
                 result.byProject.forEach(team => {
                     team.researchers.sort(byName);
                     team.advisors.sort(byName);
@@ -1149,7 +1248,9 @@
             assignedProjects = projects || []; $("projectCount").textContent = assignedProjects.length;
             projectList.replaceChildren(); overviewList.replaceChildren();
             if (!assignedProjects.length) { projectList.textContent = "No active assigned projects are available."; overviewList.textContent = "No active projects yet."; $("overviewAdvisors").textContent = "No advisor has been assigned yet."; return []; }
-            const projectTeam = projectTeamData = await loadMyProjectTeam();
+
+            const projectTeam = projectTeamData = await loadMyProjectTeam(assignedProjects);
+
             assignedProjects.forEach(project => { projectList.appendChild(renderFullProjectCard(project, projectTeam)); renderProjectCard(overviewList, project, true); });
             renderAdvisorOverview($("overviewAdvisors"), projectTeam, assignedProjects);
             return assignedProjects;
