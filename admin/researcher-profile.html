@@ -12,150 +12,44 @@
     <link rel="stylesheet" href="../assets/css/style.css">
 
     <style>
-        .applicant-card {
-            display: grid;
-            grid-template-columns: 28px 86px minmax(0, 1fr) 320px;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            padding: 9px 12px;
-        }
-
-        .applicant-number {
-            width: 26px;
-            height: 26px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 6px;
-            background: #f8f1f3;
-            color: #5C1524;
-            font-weight: 700;
-            font-size: 13px;
-        }
-
-        .applicant-photo,
-        .applicant-placeholder {
-            width: 86px;
-            height: 86px;
-            border: 1px solid #e5e7eb;
-            border-radius: 9px;
-        }
-
-        .applicant-photo {
-            object-fit: cover;
-        }
-
-        .applicant-placeholder {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #f9fafb;
-            color: #9ca3af;
-            font-size: 13px;
-        }
-
-        .applicant-info {
-            min-width: 0;
-        }
-
-        .applicant-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 3px 10px;
-            margin-top: 4px;
-            font-size: 13px;
-            color: #4b5563;
-        }
-
-        .applicant-interests {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 4px;
-            margin-top: 5px;
-        }
-
-        .interest-tag {
-            display: inline-block;
-            background: #f8f1f3;
-            color: #5C1524;
-            border: 1px solid #ead9de;
-            border-radius: 5px;
-            padding: 2px 6px;
-            font-size: 12px;
-        }
-
-        .applicant-links {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 5px 12px;
-            margin-top: 6px;
-            font-size: 13px;
-        }
-
         .applicant-actions {
             min-width: 0;
             border-left: 1px solid #e5e7eb;
             padding-left: 12px;
             display: grid;
-            grid-template-columns: minmax(100px, 0.85fr) minmax(145px, 1.15fr);
+            grid-template-columns: 1fr 1fr;
             align-items: center;
-            gap: 9px;
+            gap: 12px;
         }
 
-        .designation-heading,
-        .designation-controls {
+        .designation-heading {
             min-width: 0;
         }
 
         .designation-controls {
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
         }
 
-        .designation-controls .select,
-        .designation-controls .btn {
+        .designation-controls select,
+        .designation-controls button {
             width: 100%;
-            min-height: 35px;
-            height: 35px;
+            height: 36px;
+            min-height: 36px;
         }
 
-        @media (max-width: 1050px) {
-            .applicant-card {
-                grid-template-columns: 26px 76px minmax(0, 1fr);
-            }
-
-            .applicant-photo,
-            .applicant-placeholder {
-                width: 76px;
-                height: 76px;
-            }
-
+        @media (max-width: 900px) {
             .applicant-actions {
                 grid-column: 1 / -1;
                 border-left: 0;
                 border-top: 1px solid #e5e7eb;
-                padding: 8px 0 0;
-                grid-template-columns: minmax(110px, 0.8fr) minmax(150px, 1.2fr);
+                padding: 10px 0 0;
             }
         }
 
         @media (max-width: 520px) {
-            .applicant-card {
-                grid-template-columns: 24px 60px minmax(0, 1fr);
-                gap: 7px;
-                padding: 8px;
-            }
-
-            .applicant-photo,
-            .applicant-placeholder {
-                width: 60px;
-                height: 60px;
-            }
-
             .applicant-actions {
                 grid-template-columns: 1fr;
             }
@@ -767,53 +661,41 @@
                     : ""}
                         </div>
                     </div>
+<div class="applicant-actions">
+    <div class="designation-heading">
+        <p class="text-xs font-bold uppercase tracking-wide text-gray-500">
+            Current Designation
+        </p>
+        <p class="text-sm font-semibold text-gray-800 mt-1">
+            ${escapeHTML(getDesignationLabel(designation?.designation))}
+        </p>
 
-                    <div class="applicant-actions">
+        ${membership ? `
+            <div class="mt-2">
+                <p class="text-xs text-gray-500 mb-1">Membership Status</p>
+                ${getStatusBadge(membership.status)}
+            </div>
+        ` : ""}
+    </div>
 
-                        <!-- Current designation and membership -->
-                        <div class="designation-heading">
-                            <p class="text-xs font-bold uppercase tracking-wide text-gray-500">
-                                Current Designation
-                            </p>
+    <div class="designation-controls">
+        <label class="text-xs font-bold uppercase tracking-wide text-gray-500"
+            for="designation-${escapeHTML(applicant.id)}">
+            Assign Designation
+        </label>
 
-                            <p class="text-sm font-semibold text-gray-800 mt-1">
-                                ${escapeHTML(
-                        getDesignationLabel(designation?.designation)
-                    )}
-                            </p>
+        <select
+            id="designation-${escapeHTML(applicant.id)}"
+            class="designation-select select select-bordered select-sm">
+            ${designationOptions}
+        </select>
 
-                            ${membership ? `
-                                <div class="mt-2">
-                                    <p class="text-xs text-gray-500 mb-1">
-                                        Membership Status
-                                    </p>
-                                    ${getStatusBadge(membership.status)}
-                                </div>
-                            ` : ""}
-                        </div>
-
-                        <!-- Designation controls -->
-                        <div class="designation-controls">
-                            <label
-                                class="text-xs font-bold uppercase tracking-wide text-gray-500"
-                                for="designation-${escapeHTML(applicant.id)}">
-                                Assign Designation
-                            </label>
-
-                            <select
-                                id="designation-${escapeHTML(applicant.id)}"
-                                class="designation-select select select-bordered select-sm">
-                                ${designationOptions}
-                            </select>
-
-                            <button
-                                type="button"
-                                class="save-designation btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
-                                Save Designation
-                            </button>
-                        </div>
-
-                    </div>
+        <button type="button"
+            class="save-designation btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
+            Save Designation
+        </button>
+    </div>
+</div>
                 </article>
             `;
         }
