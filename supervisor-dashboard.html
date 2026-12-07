@@ -476,349 +476,349 @@
                     class="nav-icon"></i><span>Sign Out</span></button>
             <p class="mt-5 px-3 text-[10px] text-white/40">© <span id="year"></span> Applied Intelligence Research
                 Center</p>
-    </div>
-    </aside>
+        </aside>
 
-    <div class="min-w-0 flex-1">
-        <header
-            class="main-header sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-[#E8E2E3] bg-white/95 px-4 backdrop-blur sm:px-7 lg:px-10">
-            <div class="flex items-center gap-3"><button id="openNav"
-                    class="rounded-lg border border-gray-200 px-2.5 py-1.5 md:hidden" aria-label="Open navigation"><i
-                        data-lucide="menu"></i></button>
-                <div>
-                    <p class="eyebrow">AIRC research operations</p>
-                    <p id="pageTitle" class="mt-0.5 font-bold text-[#30272A]">Overview</p>
-                </div>
-            </div>
-            <button id="headerProfileButton"
-                class="flex items-center gap-3 rounded-full py-1 pl-2 pr-1 text-left hover:bg-[#F8F5F5]"
-                title="Open my profile">
-                <div class="hidden text-right sm:block">
-                    <p id="headerName" class="max-w-[180px] truncate text font-semibold text-gray-800">
-                        Loading...</p>
-                    <p class="text-sm text-gray-500">Project Supervisor</p>
-                </div>
-                <img id="headerAvatar" class="h-10 w-10 rounded-full border border-[#E8E2E3] object-cover"
-                    alt="Profile photo" hidden>
-                <div id="headerAvatarFallback"
-                    class="grid h-10 w-10 place-items-center rounded-full bg-[#F3E8EB] text-sm font-bold text-[#5C1524]">
-                    —</div>
-            </button>
-        </header>
-
-        <main class="mx-auto max-w-[1500px] px-4 py-6 sm:px-7 lg:px-10 lg:py-8">
-            <div id="globalNotice" class="mb-5 hidden rounded-xl border px-4 py-3 text-sm" role="status"
-                aria-live="polite">
-            </div>
-
-            <section id="panel-overview" class="panel active">
-                <div
-                    class="mb-7 overflow-hidden rounded-2xl bg-gradient-to-r from-[#42101B] via-[#5C1524] to-[#5C1524] px-6 py-7 text-white sm:px-8 sm:py-9">
-                    <div class="flex flex-wrap items-end justify-between gap-5">
-                        <div class="max-w-2xl">
-                            <p class="text-[10px] font-bold uppercase tracking-[.2em] text-white/60">Applied
-                                Intelligence Research Center</p>
-                            <h1 class="mt-3 text-2xl text-white font-bold tracking-tight sm:text-3xl">Welcome back,
-                                <span id="welcomeName">Supervisor</span>
-                            </h1>
-                            <p class="mt-2 text-sm leading-6 text-white/75">Your research operations at a glance.
-                                Coordinate teams, assign work, review progress, and keep projects moving.</p>
-                        </div>
-                        <div class="text-sm text-white/70">
-                            <p id="todayLabel"></p>
-                            <p class="mt-1 text-xs text-white/50">Supervisor workspace</p>
-                        </div>
+        <div class="min-w-0 flex-1">
+            <header
+                class="main-header sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-[#E8E2E3] bg-white/95 px-4 backdrop-blur sm:px-7 lg:px-10">
+                <div class="flex items-center gap-3"><button id="openNav"
+                        class="rounded-lg border border-gray-200 px-2.5 py-1.5 md:hidden"
+                        aria-label="Open navigation"><i data-lucide="menu"></i></button>
+                    <div>
+                        <p class="eyebrow">AIRC research operations</p>
+                        <p id="pageTitle" class="mt-0.5 font-bold text-[#30272A]">Overview</p>
                     </div>
                 </div>
-                <div class="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <article class="surface flex items-center gap-4 p-5">
-                        <div class="stat-icon"><i data-lucide="folder-kanban"></i></div>
-                        <div>
-                            <p class="text-xs font-medium text-gray-500">Assigned projects</p>
-                            <p id="projectCount" class="mt-1 text-2xl font-bold">—</p>
-                        </div>
-                    </article>
-                    <article class="surface flex items-center gap-4 p-5">
-                        <div class="stat-icon"><i data-lucide="users"></i></div>
-                        <div>
-                            <p class="text-xs font-medium text-gray-500">Project team members</p>
-                            <p id="teamCount" class="mt-1 text-2xl font-bold">—</p>
-                        </div>
-                    </article>
-                    <article class="surface flex items-center gap-4 p-5">
-                        <div class="stat-icon"><i data-lucide="clipboard-list"></i></div>
-                        <div>
-                            <p class="text-xs font-medium text-gray-500">Open tasks</p>
-                            <p id="taskCount" class="mt-1 text-2xl font-bold">—</p>
-                        </div>
-                    </article>
-                    <article class="surface flex items-center gap-4 p-5">
-                        <div class="stat-icon"><i data-lucide="file-chart-line"></i></div>
-                        <div>
-                            <p class="text-xs font-medium text-gray-500">Reports to review</p>
-                            <p id="reportCount" class="mt-1 text-2xl font-bold">—</p>
-                        </div>
-                    </article>
+                <button id="headerProfileButton"
+                    class="flex items-center gap-3 rounded-full py-1 pl-2 pr-1 text-left hover:bg-[#F8F5F5]"
+                    title="Open my profile">
+                    <div class="hidden text-right sm:block">
+                        <p id="headerName" class="max-w-[180px] truncate text font-semibold text-gray-800">
+                            Loading...</p>
+                        <p class="text-sm text-gray-500">Project Supervisor</p>
+                    </div>
+                    <img id="headerAvatar" class="h-10 w-10 rounded-full border border-[#E8E2E3] object-cover"
+                        alt="Profile photo" hidden>
+                    <div id="headerAvatarFallback"
+                        class="grid h-10 w-10 place-items-center rounded-full bg-[#F3E8EB] text-sm font-bold text-[#5C1524]">
+                        —</div>
+                </button>
+            </header>
+
+            <main class="mx-auto max-w-[1500px] px-4 py-6 sm:px-7 lg:px-10 lg:py-8">
+                <div id="globalNotice" class="mb-5 hidden rounded-xl border px-4 py-3 text-sm" role="status"
+                    aria-live="polite">
                 </div>
-                <section class="mb-7">
-                    <div class="mb-3 flex items-end justify-between gap-3">
-                        <div>
-                            <p class="eyebrow">Get things done</p>
-                            <h2 class="section-title mt-1">Quick actions</h2>
+
+                <section id="panel-overview" class="panel active">
+                    <div
+                        class="mb-7 overflow-hidden rounded-2xl bg-gradient-to-r from-[#42101B] via-[#5C1524] to-[#5C1524] px-6 py-7 text-white sm:px-8 sm:py-9">
+                        <div class="flex flex-wrap items-end justify-between gap-5">
+                            <div class="max-w-2xl">
+                                <p class="text-[10px] font-bold uppercase tracking-[.2em] text-white/60">Applied
+                                    Intelligence Research Center</p>
+                                <h1 class="mt-3 text-2xl text-white font-bold tracking-tight sm:text-3xl">Welcome back,
+                                    <span id="welcomeName">Supervisor</span>
+                                </h1>
+                                <p class="mt-2 text-sm leading-6 text-white/75">Your research operations at a glance.
+                                    Coordinate teams, assign work, review progress, and keep projects moving.</p>
+                            </div>
+                            <div class="text-sm text-white/70">
+                                <p id="todayLabel"></p>
+                                <p class="mt-1 text-xs text-white/50">Supervisor workspace</p>
+                            </div>
                         </div>
                     </div>
-                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                        <button class="action-tile" id="quickTask"><span class="action-icon"><i
-                                    data-lucide="list-plus"></i></span><span><b class="block text-sm">Assign a
-                                    task</b><span class="mt-1 block text-xs text-gray-500">Create project-specific
-                                    work</span></span></button>
-                        <button class="action-tile" id="quickMeeting"><span class="action-icon"><i
-                                    data-lucide="calendar-plus"></i></span><span><b class="block text-sm">Schedule a
-                                    meeting</b><span class="mt-1 block text-xs text-gray-500">Bring your project
-                                    team together</span></span></button>
-                        <button class="action-tile" id="quickReports"><span class="action-icon"><i
-                                    data-lucide="file-check-2"></i></span><span><b class="block text-sm">Review
-                                    reports</b><span class="mt-1 block text-xs text-gray-500">See the latest
-                                    submissions</span></span></button>
-                        <button class="action-tile" id="quickProjects"><span class="action-icon"><i
-                                    data-lucide="folder-open"></i></span><span><b class="block text-sm">Open
-                                    projects</b><span class="mt-1 block text-xs text-gray-500">Review project
-                                    workspaces</span></span></button>
+                    <div class="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <article class="surface flex items-center gap-4 p-5">
+                            <div class="stat-icon"><i data-lucide="folder-kanban"></i></div>
+                            <div>
+                                <p class="text-xs font-medium text-gray-500">Assigned projects</p>
+                                <p id="projectCount" class="mt-1 text-2xl font-bold">—</p>
+                            </div>
+                        </article>
+                        <article class="surface flex items-center gap-4 p-5">
+                            <div class="stat-icon"><i data-lucide="users"></i></div>
+                            <div>
+                                <p class="text-xs font-medium text-gray-500">Project team members</p>
+                                <p id="teamCount" class="mt-1 text-2xl font-bold">—</p>
+                            </div>
+                        </article>
+                        <article class="surface flex items-center gap-4 p-5">
+                            <div class="stat-icon"><i data-lucide="clipboard-list"></i></div>
+                            <div>
+                                <p class="text-xs font-medium text-gray-500">Open tasks</p>
+                                <p id="taskCount" class="mt-1 text-2xl font-bold">—</p>
+                            </div>
+                        </article>
+                        <article class="surface flex items-center gap-4 p-5">
+                            <div class="stat-icon"><i data-lucide="file-chart-line"></i></div>
+                            <div>
+                                <p class="text-xs font-medium text-gray-500">Reports to review</p>
+                                <p id="reportCount" class="mt-1 text-2xl font-bold">—</p>
+                            </div>
+                        </article>
                     </div>
-                </section>
-                <div class="grid gap-5 xl:grid-cols-[1.15fr_.85fr]">
-                    <section class="surface p-5 sm:p-6">
+                    <section class="mb-7">
+                        <div class="mb-3 flex items-end justify-between gap-3">
+                            <div>
+                                <p class="eyebrow">Get things done</p>
+                                <h2 class="section-title mt-1">Quick actions</h2>
+                            </div>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                            <button class="action-tile" id="quickTask"><span class="action-icon"><i
+                                        data-lucide="list-plus"></i></span><span><b class="block text-sm">Assign a
+                                        task</b><span class="mt-1 block text-xs text-gray-500">Create project-specific
+                                        work</span></span></button>
+                            <button class="action-tile" id="quickMeeting"><span class="action-icon"><i
+                                        data-lucide="calendar-plus"></i></span><span><b class="block text-sm">Schedule a
+                                        meeting</b><span class="mt-1 block text-xs text-gray-500">Bring your project
+                                        team together</span></span></button>
+                            <button class="action-tile" id="quickReports"><span class="action-icon"><i
+                                        data-lucide="file-check-2"></i></span><span><b class="block text-sm">Review
+                                        reports</b><span class="mt-1 block text-xs text-gray-500">See the latest
+                                        submissions</span></span></button>
+                            <button class="action-tile" id="quickProjects"><span class="action-icon"><i
+                                        data-lucide="folder-open"></i></span><span><b class="block text-sm">Open
+                                        projects</b><span class="mt-1 block text-xs text-gray-500">Review project
+                                        workspaces</span></span></button>
+                        </div>
+                    </section>
+                    <div class="grid gap-5 xl:grid-cols-[1.15fr_.85fr]">
+                        <section class="surface p-5 sm:p-6">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="eyebrow">Your portfolio</p>
+                                    <h2 class="section-title mt-1">Assigned projects</h2>
+                                </div><button class="text-xs font-bold text-[#6A1E30]" data-goto="projects">View all
+                                    →</button>
+                            </div>
+                            <div id="overviewProjects" class="mt-5 grid gap-3">
+                                <p class="text-sm text-gray-500">Loading projects…</p>
+                            </div>
+                        </section>
+                        <section class="surface p-5 sm:p-6">
+                            <div>
+                                <p class="eyebrow">Needs attention</p>
+                                <h2 class="section-title mt-1">Latest progress reports</h2>
+                            </div>
+                            <div id="overviewReports" class="mt-5 space-y-3">
+                                <p class="text-sm text-gray-500">Loading reports…</p>
+                            </div>
+                        </section>
+                    </div>
+                    <section class="surface mt-5 p-5 sm:p-6">
                         <div class="flex items-center justify-between gap-3">
                             <div>
-                                <p class="eyebrow">Your portfolio</p>
-                                <h2 class="section-title mt-1">Assigned projects</h2>
-                            </div><button class="text-xs font-bold text-[#6A1E30]" data-goto="projects">View all
+                                <p class="eyebrow">Coming up</p>
+                                <h2 class="section-title mt-1">Upcoming supervisor meetings</h2>
+                            </div><button class="text-xs font-bold text-[#6A1E30]" data-goto="meetings">Manage meetings
                                 →</button>
                         </div>
-                        <div id="overviewProjects" class="mt-5 grid gap-3">
-                            <p class="text-sm text-gray-500">Loading projects…</p>
+                        <div id="overviewMeetings" class="mt-4">
+                            <p class="text-sm text-gray-500">Loading meetings…</p>
                         </div>
                     </section>
-                    <section class="surface p-5 sm:p-6">
-                        <div>
-                            <p class="eyebrow">Needs attention</p>
-                            <h2 class="section-title mt-1">Latest progress reports</h2>
-                        </div>
-                        <div id="overviewReports" class="mt-5 space-y-3">
-                            <p class="text-sm text-gray-500">Loading reports…</p>
-                        </div>
-                    </section>
-                </div>
-                <section class="surface mt-5 p-5 sm:p-6">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <p class="eyebrow">Coming up</p>
-                            <h2 class="section-title mt-1">Upcoming supervisor meetings</h2>
-                        </div><button class="text-xs font-bold text-[#6A1E30]" data-goto="meetings">Manage meetings
-                            →</button>
+                </section>
+
+                <section id="panel-projects" class="panel">
+                    <div class="mb-6">
+                        <p class="eyebrow">Portfolio</p>
+                        <h1 class="mt-1 text-2xl font-bold">My Projects</h1>
+                        <p class="mt-1 text-sm text-gray-500">A separate workspace for every project assigned to you as
+                            supervisor.</p>
                     </div>
-                    <div id="overviewMeetings" class="mt-4">
-                        <p class="text-sm text-gray-500">Loading meetings…</p>
+                    <div id="projectList" class="grid gap-4 xl:grid-cols-2">
+                        <p class="surface p-5 text-sm text-gray-500">Loading projects…</p>
                     </div>
                 </section>
-            </section>
 
-            <section id="panel-projects" class="panel">
-                <div class="mb-6">
-                    <p class="eyebrow">Portfolio</p>
-                    <h1 class="mt-1 text-2xl font-bold">My Projects</h1>
-                    <p class="mt-1 text-sm text-gray-500">A separate workspace for every project assigned to you as
-                        supervisor.</p>
-                </div>
-                <div id="projectList" class="grid gap-4 xl:grid-cols-2">
-                    <p class="surface p-5 text-sm text-gray-500">Loading projects…</p>
-                </div>
-            </section>
+                <section id="panel-team" class="panel">
+                    <div class="mb-6">
+                        <p class="eyebrow">People & collaboration</p>
+                        <h1 class="mt-1 text-2xl font-bold">Research Teams</h1>
+                        <p class="mt-1 text-sm text-gray-500">Team members are grouped by project, with responsibilities
+                            and roles kept distinct.</p>
+                    </div>
+                    <div id="teamList" class="space-y-5">
+                        <p class="surface p-5 text-sm text-gray-500">Loading project teams…</p>
+                    </div>
+                </section>
 
-            <section id="panel-team" class="panel">
-                <div class="mb-6">
-                    <p class="eyebrow">People & collaboration</p>
-                    <h1 class="mt-1 text-2xl font-bold">Research Teams</h1>
-                    <p class="mt-1 text-sm text-gray-500">Team members are grouped by project, with responsibilities
-                        and roles kept distinct.</p>
-                </div>
-                <div id="teamList" class="space-y-5">
-                    <p class="surface p-5 text-sm text-gray-500">Loading project teams…</p>
-                </div>
-            </section>
+                <section id="panel-tasks" class="panel">
+                    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p class="eyebrow">Work allocation</p>
+                            <h1 class="mt-1 text-2xl font-bold">Task Management</h1>
+                            <p class="mt-1 text-sm text-gray-500">Assign and review tasks within projects you supervise.
+                            </p>
+                        </div><button id="newTaskButton" class="btn-primary">＋ Assign task</button>
+                    </div>
+                    <div class="mb-4 grid gap-3 sm:grid-cols-3">
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Open</p>
+                            <p id="openTaskCount" class="mt-1 text-xl font-bold">—</p>
+                        </div>
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Submitted for review</p>
+                            <p id="submittedTaskCount" class="mt-1 text-xl font-bold">—</p>
+                        </div>
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Completed</p>
+                            <p id="completedTaskCount" class="mt-1 text-xl font-bold">—</p>
+                        </div>
+                    </div>
+                    <div class="surface p-4 sm:p-5">
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="font-bold">Tasks across your projects</h2><select id="taskProjectFilter"
+                                class="field max-w-xs">
+                                <option value="">All projects</option>
+                            </select>
+                        </div>
+                        <div id="taskList">
+                            <p class="text-sm text-gray-500">Loading tasks…</p>
+                        </div>
+                    </div>
+                </section>
 
-            <section id="panel-tasks" class="panel">
-                <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <p class="eyebrow">Work allocation</p>
-                        <h1 class="mt-1 text-2xl font-bold">Task Management</h1>
-                        <p class="mt-1 text-sm text-gray-500">Assign and review tasks within projects you supervise.
-                        </p>
-                    </div><button id="newTaskButton" class="btn-primary">＋ Assign task</button>
-                </div>
-                <div class="mb-4 grid gap-3 sm:grid-cols-3">
-                    <div class="surface p-4">
-                        <p class="text-xs text-gray-500">Open</p>
-                        <p id="openTaskCount" class="mt-1 text-xl font-bold">—</p>
+                <section id="panel-reports" class="panel">
+                    <div class="mb-6">
+                        <p class="eyebrow">Research monitoring</p>
+                        <h1 class="mt-1 text-2xl font-bold">Progress Reports</h1>
+                        <p class="mt-1 text-sm text-gray-500">Review progress updates submitted by members of your
+                            supervised projects.</p>
                     </div>
-                    <div class="surface p-4">
-                        <p class="text-xs text-gray-500">Submitted for review</p>
-                        <p id="submittedTaskCount" class="mt-1 text-xl font-bold">—</p>
-                    </div>
-                    <div class="surface p-4">
-                        <p class="text-xs text-gray-500">Completed</p>
-                        <p id="completedTaskCount" class="mt-1 text-xl font-bold">—</p>
-                    </div>
-                </div>
-                <div class="surface p-4 sm:p-5">
-                    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <h2 class="font-bold">Tasks across your projects</h2><select id="taskProjectFilter"
-                            class="field max-w-xs">
+                    <div class="mb-4 flex flex-wrap gap-2"><select id="reportProjectFilter" class="field max-w-xs">
                             <option value="">All projects</option>
-                        </select>
+                        </select><select id="reportStatusFilter" class="field max-w-[190px]">
+                            <option value="">All statuses</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="draft">Draft</option>
+                            <option value="reviewed">Reviewed</option>
+                            <option value="revision_requested">Revision requested</option>
+                        </select></div>
+                    <div id="reportList" class="space-y-3">
+                        <p class="surface p-5 text-sm text-gray-500">Loading reports…</p>
                     </div>
-                    <div id="taskList">
-                        <p class="text-sm text-gray-500">Loading tasks…</p>
-                    </div>
-                </div>
-            </section>
+                </section>
 
-            <section id="panel-reports" class="panel">
-                <div class="mb-6">
-                    <p class="eyebrow">Research monitoring</p>
-                    <h1 class="mt-1 text-2xl font-bold">Progress Reports</h1>
-                    <p class="mt-1 text-sm text-gray-500">Review progress updates submitted by members of your
-                        supervised projects.</p>
-                </div>
-                <div class="mb-4 flex flex-wrap gap-2"><select id="reportProjectFilter" class="field max-w-xs">
-                        <option value="">All projects</option>
-                    </select><select id="reportStatusFilter" class="field max-w-[190px]">
-                        <option value="">All statuses</option>
-                        <option value="submitted">Submitted</option>
-                        <option value="draft">Draft</option>
-                        <option value="reviewed">Reviewed</option>
-                        <option value="revision_requested">Revision requested</option>
-                    </select></div>
-                <div id="reportList" class="space-y-3">
-                    <p class="surface p-5 text-sm text-gray-500">Loading reports…</p>
-                </div>
-            </section>
-
-            <section id="panel-meetings" class="panel">
-                <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <p class="eyebrow">Research coordination</p>
-                        <h1 class="mt-1 text-2xl font-bold">Meetings & Calendar</h1>
-                        <p class="mt-1 text-sm text-gray-500">Schedule weekly supervision meetings or arrange
-                            additional sessions whenever your team needs them.</p>
-                    </div><button id="newMeetingButton" class="btn-primary">＋ Schedule meeting</button>
-                </div>
-                <div class="mb-5 grid gap-3 sm:grid-cols-2">
-                    <div class="surface p-4">
-                        <p class="text-xs text-gray-500">Supervisor meeting cadence</p>
-                        <p class="mt-1 font-bold">Weekly coordination</p>
-                        <p class="mt-1 text-xs text-gray-500">A suggested routine, not a scheduling restriction.</p>
+                <section id="panel-meetings" class="panel">
+                    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p class="eyebrow">Research coordination</p>
+                            <h1 class="mt-1 text-2xl font-bold">Meetings & Calendar</h1>
+                            <p class="mt-1 text-sm text-gray-500">Schedule weekly supervision meetings or arrange
+                                additional sessions whenever your team needs them.</p>
+                        </div><button id="newMeetingButton" class="btn-primary">＋ Schedule meeting</button>
                     </div>
-                    <div class="surface p-4">
-                        <p class="text-xs text-gray-500">Additional meetings</p>
-                        <p class="mt-1 font-bold">Whenever needed</p>
-                        <p class="mt-1 text-xs text-gray-500">Arrange extra project meetings at any time.</p>
+                    <div class="mb-5 grid gap-3 sm:grid-cols-2">
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Supervisor meeting cadence</p>
+                            <p class="mt-1 font-bold">Weekly coordination</p>
+                            <p class="mt-1 text-xs text-gray-500">A suggested routine, not a scheduling restriction.</p>
+                        </div>
+                        <div class="surface p-4">
+                            <p class="text-xs text-gray-500">Additional meetings</p>
+                            <p class="mt-1 font-bold">Whenever needed</p>
+                            <p class="mt-1 text-xs text-gray-500">Arrange extra project meetings at any time.</p>
+                        </div>
                     </div>
-                </div>
-                <div id="meetingList" class="space-y-3">
-                    <p class="surface p-5 text-sm text-gray-500">Loading meetings…</p>
-                </div>
-            </section>
+                    <div id="meetingList" class="space-y-3">
+                        <p class="surface p-5 text-sm text-gray-500">Loading meetings…</p>
+                    </div>
+                </section>
 
-            <section id="panel-profile" class="panel">
-                <div class="mb-6">
-                    <p class="eyebrow">Account & identity</p>
-                    <h1 class="mt-1 text-2xl font-bold">My Profile</h1>
-                    <p class="mt-1 text-sm text-gray-500">Maintain the personal and academic information shown
-                        across AIRC.</p>
-                </div>
-                <form id="profileForm" class="space-y-5">
-                    <div class="surface p-5 sm:p-7">
-                        <div class="flex flex-wrap items-center gap-5">
-                            <div class="avatar h-24 w-24 border-4 border-[#F4E9EC] text-2xl"><img id="profilePhoto"
-                                    alt="Your profile photo" hidden><span id="profileInitial">S</span></div>
-                            <div class="min-w-0 flex-1">
-                                <h2 class="font-bold">Profile photo</h2>
-                                <p class="mt-1 text-sm text-gray-500">Use a clear professional photo. JPG, PNG, or
-                                    WebP; maximum 5 MB.</p>
-                                <div class="mt-3 flex flex-wrap gap-2"><label for="photoInput"
-                                        class="btn-secondary cursor-pointer">Choose photo</label><input id="photoInput"
-                                        type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"><button
-                                        id="removePhotoButton" type="button" class="btn-secondary">Remove photo</button>
+                <section id="panel-profile" class="panel">
+                    <div class="mb-6">
+                        <p class="eyebrow">Account & identity</p>
+                        <h1 class="mt-1 text-2xl font-bold">My Profile</h1>
+                        <p class="mt-1 text-sm text-gray-500">Maintain the personal and academic information shown
+                            across AIRC.</p>
+                    </div>
+                    <form id="profileForm" class="space-y-5">
+                        <div class="surface p-5 sm:p-7">
+                            <div class="flex flex-wrap items-center gap-5">
+                                <div class="avatar h-24 w-24 border-4 border-[#F4E9EC] text-2xl"><img id="profilePhoto"
+                                        alt="Your profile photo" hidden><span id="profileInitial">S</span></div>
+                                <div class="min-w-0 flex-1">
+                                    <h2 class="font-bold">Profile photo</h2>
+                                    <p class="mt-1 text-sm text-gray-500">Use a clear professional photo. JPG, PNG, or
+                                        WebP; maximum 5 MB.</p>
+                                    <div class="mt-3 flex flex-wrap gap-2"><label for="photoInput"
+                                            class="btn-secondary cursor-pointer">Choose photo</label><input
+                                            id="photoInput" type="file" accept="image/jpeg,image/png,image/webp"
+                                            class="sr-only"><button id="removePhotoButton" type="button"
+                                            class="btn-secondary">Remove photo</button>
+                                    </div>
+                                    <p id="photoMessage" class="mt-2 text-xs text-gray-500" role="status">No new photo
+                                        selected.</p>
                                 </div>
-                                <p id="photoMessage" class="mt-2 text-xs text-gray-500" role="status">No new photo
-                                    selected.</p>
                             </div>
                         </div>
-                    </div>
-                    <div class="surface p-5 sm:p-7">
-                        <h2 class="font-bold">Personal & institutional information</h2>
-                        <p class="mt-1 text-xs text-gray-500">Your login email is managed by the authentication
-                            service.</p>
-                        <div class="mt-5 grid gap-4 md:grid-cols-2">
-                            <div><label class="field-label" for="profileFullName">Full name *</label><input
-                                    id="profileFullName" class="field" maxlength="150" required></div>
-                            <div><label class="field-label" for="profileEmail">Email address</label><input
-                                    id="profileEmail" class="field bg-gray-50 text-gray-500" type="email" readonly>
-                            </div>
-                            <div><label class="field-label" for="profileUniversity">University /
-                                    Institution</label><input id="profileUniversity" class="field" maxlength="200">
-                            </div>
-                            <div><label class="field-label" for="profileDepartment">Department</label><input
-                                    id="profileDepartment" class="field" maxlength="200"></div>
-                            <div><label class="field-label" for="profileDesignation">Designation /
-                                    Position</label><input id="profileDesignation" class="field" maxlength="200"
-                                    placeholder="e.g. Assistant Professor"></div>
-                            <div><label class="field-label" for="profileDegreeLevel">Highest degree</label><select
-                                    id="profileDegreeLevel" class="field">
-                                    <option value="">Select degree level</option>
-                                    <option>Undergraduate</option>
-                                    <option>Graduate</option>
-                                    <option>Master's</option>
-                                    <option>PhD</option>
-                                    <option>Other</option>
-                                </select></div>
-                            <div class="md:col-span-2"><label class="field-label"
-                                    for="profileResearchInterests">Research
-                                    interests / expertise</label><textarea id="profileResearchInterests" rows="3"
-                                    class="field" placeholder="Separate interests with commas"></textarea>
-                                <p class="help mt-1">Use comma-separated topics, for example: Computer vision,
-                                    machine learning, medical image analysis.</p>
+                        <div class="surface p-5 sm:p-7">
+                            <h2 class="font-bold">Personal & institutional information</h2>
+                            <p class="mt-1 text-xs text-gray-500">Your login email is managed by the authentication
+                                service.</p>
+                            <div class="mt-5 grid gap-4 md:grid-cols-2">
+                                <div><label class="field-label" for="profileFullName">Full name *</label><input
+                                        id="profileFullName" class="field" maxlength="150" required></div>
+                                <div><label class="field-label" for="profileEmail">Email address</label><input
+                                        id="profileEmail" class="field bg-gray-50 text-gray-500" type="email" readonly>
+                                </div>
+                                <div><label class="field-label" for="profileUniversity">University /
+                                        Institution</label><input id="profileUniversity" class="field" maxlength="200">
+                                </div>
+                                <div><label class="field-label" for="profileDepartment">Department</label><input
+                                        id="profileDepartment" class="field" maxlength="200"></div>
+                                <div><label class="field-label" for="profileDesignation">Designation /
+                                        Position</label><input id="profileDesignation" class="field" maxlength="200"
+                                        placeholder="e.g. Assistant Professor"></div>
+                                <div><label class="field-label" for="profileDegreeLevel">Highest degree</label><select
+                                        id="profileDegreeLevel" class="field">
+                                        <option value="">Select degree level</option>
+                                        <option>Undergraduate</option>
+                                        <option>Graduate</option>
+                                        <option>Master's</option>
+                                        <option>PhD</option>
+                                        <option>Other</option>
+                                    </select></div>
+                                <div class="md:col-span-2"><label class="field-label"
+                                        for="profileResearchInterests">Research
+                                        interests / expertise</label><textarea id="profileResearchInterests" rows="3"
+                                        class="field" placeholder="Separate interests with commas"></textarea>
+                                    <p class="help mt-1">Use comma-separated topics, for example: Computer vision,
+                                        machine learning, medical image analysis.</p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="surface p-5 sm:p-7">
-                        <h2 class="font-bold">Professional links</h2>
-                        <div class="mt-5 grid gap-4 md:grid-cols-2">
-                            <div><label class="field-label" for="profileGithub">GitHub URL</label><input
-                                    id="profileGithub" type="url" class="field"
-                                    placeholder="https://github.com/username"></div>
-                            <div><label class="field-label" for="profileLinkedin">LinkedIn URL</label><input
-                                    id="profileLinkedin" type="url" class="field"
-                                    placeholder="https://linkedin.com/in/username"></div>
-                            <div><label class="field-label" for="profileScholar">Google Scholar URL</label><input
-                                    id="profileScholar" type="url" class="field"
-                                    placeholder="https://scholar.google.com/..."></div>
-                            <div><label class="field-label" for="profilePortfolio">Portfolio / Website
-                                    URL</label><input id="profilePortfolio" type="url" class="field"
-                                    placeholder="https://yourwebsite.com"></div>
+                        <div class="surface p-5 sm:p-7">
+                            <h2 class="font-bold">Professional links</h2>
+                            <div class="mt-5 grid gap-4 md:grid-cols-2">
+                                <div><label class="field-label" for="profileGithub">GitHub URL</label><input
+                                        id="profileGithub" type="url" class="field"
+                                        placeholder="https://github.com/username"></div>
+                                <div><label class="field-label" for="profileLinkedin">LinkedIn URL</label><input
+                                        id="profileLinkedin" type="url" class="field"
+                                        placeholder="https://linkedin.com/in/username"></div>
+                                <div><label class="field-label" for="profileScholar">Google Scholar URL</label><input
+                                        id="profileScholar" type="url" class="field"
+                                        placeholder="https://scholar.google.com/..."></div>
+                                <div><label class="field-label" for="profilePortfolio">Portfolio / Website
+                                        URL</label><input id="profilePortfolio" type="url" class="field"
+                                        placeholder="https://yourwebsite.com"></div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3"><button id="saveProfileButton" class="btn-primary"
-                            type="submit">Save profile changes</button>
-                        <p id="profileMessage" class="text-sm text-gray-500" role="status"></p>
-                    </div>
-                </form>
-            </section>
-        </main>
-        <footer class="border-t border-[#E8E2E3] bg-white px-4 py-5 text-center text-xs text-gray-400 sm:px-7">
-            Applied Intelligence Research Center · Supervisor Workspace</footer>
-    </div>
+                        <div class="flex flex-wrap items-center gap-3"><button id="saveProfileButton"
+                                class="btn-primary" type="submit">Save profile changes</button>
+                            <p id="profileMessage" class="text-sm text-gray-500" role="status"></p>
+                        </div>
+                    </form>
+                </section>
+            </main>
+            <footer class="border-t border-[#E8E2E3] bg-white px-4 py-5 text-center text-xs text-gray-400 sm:px-7">
+                Applied Intelligence Research Center · Supervisor Workspace</footer>
+        </div>
     </div>
 
     <!-- Project workspace modal -->
