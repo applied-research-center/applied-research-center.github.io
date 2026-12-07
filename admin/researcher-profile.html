@@ -33,40 +33,54 @@
             <div>
                 <h1 class="text-2xl font-bold text-gray-900">Research Management</h1>
                 <p class="text-sm text-gray-500 mt-1">
-                    Manage project supervisors, research associates, and research interns.
+                    Designate accepted applicants as Supervisors, Research Associates, or Research Interns.
                 </p>
             </div>
 
             <div class="flex flex-wrap gap-2 text-sm">
+                <span class="bg-white border rounded-lg px-3 py-2">
+                    Accepted: <strong id="acceptedCount">—</strong>
+                </span>
+                <span class="bg-white border rounded-lg px-3 py-2">
+                    Supervisors: <strong id="supervisorCount">—</strong>
+                </span>
                 <span class="bg-white border rounded-lg px-3 py-2">
                     Associates: <strong id="associateCount">—</strong>
                 </span>
                 <span class="bg-white border rounded-lg px-3 py-2">
                     Interns: <strong id="internCount">—</strong>
                 </span>
-                <span class="bg-white border rounded-lg px-3 py-2">
-                    Active: <strong id="activeCount">—</strong>
-                </span>
             </div>
         </div>
 
         <p id="pageMessage" class="hidden mb-4 rounded-lg border p-3 text-sm" role="status" aria-live="polite"></p>
 
-        <!-- Supervisors -->
+        <!-- Awaiting designation -->
         <section class="mb-8">
             <div class="mb-4">
-                <h2 class="text-xl font-bold text-gray-900">Project Supervisors</h2>
+                <h2 class="text-xl font-bold text-gray-900">Awaiting Designation</h2>
                 <p class="text-sm text-gray-500 mt-1">
-                    Each supervisor can oversee one project. Eligible supervisors include Founders,
-                    Research Advisors, and accepted applicants.
+                    Accepted applicants who have not yet been assigned a designation.
                 </p>
             </div>
 
-            <div id="supervisorList" class="space-y-4">
+            <div id="unassignedList" class="space-y-4">
                 <div class="bg-white rounded-lg border p-4 text-sm text-gray-500">
-                    Loading projects...
+                    Loading accepted applicants...
                 </div>
             </div>
+        </section>
+
+        <!-- Supervisors -->
+        <section class="mb-8">
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-gray-900">Supervisors</h2>
+                <p class="text-sm text-gray-500 mt-1">
+                    Accepted applicants designated by a Founder as project supervisors.
+                </p>
+            </div>
+
+            <div id="supervisorList" class="space-y-4"></div>
         </section>
 
         <!-- Research Associates -->
@@ -74,15 +88,11 @@
             <div class="mb-4">
                 <h2 class="text-xl font-bold text-gray-900">Research Associates</h2>
                 <p class="text-sm text-gray-500 mt-1">
-                    Researchers participating in assigned research projects.
+                    Accepted applicants designated for participation in research projects.
                 </p>
             </div>
 
-            <div id="associateList" class="space-y-4">
-                <div class="bg-white rounded-lg border p-4 text-sm text-gray-500">
-                    Loading research associates...
-                </div>
-            </div>
+            <div id="associateList" class="space-y-4"></div>
         </section>
 
         <!-- Research Interns -->
@@ -90,15 +100,11 @@
             <div class="mb-4">
                 <h2 class="text-xl font-bold text-gray-900">Research Interns</h2>
                 <p class="text-sm text-gray-500 mt-1">
-                    Researchers in AIRC's separate research development and training pool.
+                    Accepted applicants designated for AIRC's research development and training pool.
                 </p>
             </div>
 
-            <div id="internList" class="space-y-4">
-                <div class="bg-white rounded-lg border p-4 text-sm text-gray-500">
-                    Loading research interns...
-                </div>
-            </div>
+            <div id="internList" class="space-y-4"></div>
         </section>
 
     </main>
@@ -106,10 +112,17 @@
     <script type="module">
         import { supabase } from "../assets/js/config.js";
 
+        const unassignedList = document.getElementById("unassignedList");
         const supervisorList = document.getElementById("supervisorList");
         const associateList = document.getElementById("associateList");
         const internList = document.getElementById("internList");
         const pageMessage = document.getElementById("pageMessage");
+
+        const designations = [
+            { value: "supervisor", label: "Supervisor" },
+            { value: "research_associate", label: "Research Associate" },
+            { value: "research_intern", label: "Research Intern" }
+        ];
 
         const membershipStatuses = [
             "active",
@@ -119,11 +132,9 @@
         ];
 
         let currentUser = null;
-        let projects = [];
-        let memberships = [];
-        let profiles = [];
-        let projectAssignments = [];
-        let supervisorCandidates = [];
+        let applicants = [];
+        let designationsByProfile = new Map();
+        let membershipsByProfile = new Map();
 
         function escapeHTML(value) {
             return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -133,17 +144,6 @@
                 '"': "&quot;",
                 "'": "&#039;"
             })[char]);
-        }
-
-        function safeURL(value) {
-            try {
-                const url = new URL(value);
-                return ["https:", "http:"].includes(url.protocol)
-                    ? escapeHTML(url.href)
-                    : "";
-            } catch {
-                return "";
-            }
         }
 
         function showMessage(message, type = "error") {
@@ -157,31 +157,14 @@
             );
 
             pageMessage.classList.remove("hidden");
-            pageMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-
-        function formatDate(value) {
-            if (!value) return "—";
-
-            return new Date(value).toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "short",
-                day: "numeric"
+            pageMessage.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
             });
         }
 
-        function getProfile(profileId) {
-            return profiles.find(profile => profile.id === profileId);
-        }
-
-        function getMembershipProfile(membership) {
-            return getProfile(membership.profile_id);
-        }
-
-        function getMembershipTypeLabel(type) {
-            if (type === "research_associate") return "Research Associate";
-            if (type === "research_intern") return "Research Intern";
-            return "Unspecified";
+        function getDesignationLabel(value) {
+            return designations.find(item => item.value === value)?.label || "Unassigned";
         }
 
         function getStatusBadge(status) {
@@ -237,17 +220,26 @@
         }
 
         async function loadAllData() {
-            supervisorList.innerHTML = `
+            unassignedList.innerHTML = `
                 <div class="bg-white rounded-lg border p-4 text-sm text-gray-500">
-                    Loading projects...
+                    Loading accepted applicants...
                 </div>
             `;
 
             const [
-                membershipResult,
-                projectResult,
-                assignmentResult
+                applicationResult,
+                designationResult,
+                membershipResult
             ] = await Promise.all([
+                supabase
+                    .from("applications")
+                    .select("id, applicant_id")
+                    .eq("status", "accepted"),
+
+                supabase
+                    .from("accepted_applicant_designations")
+                    .select("id, profile_id, designation, designated_by, created_at, updated_at"),
+
                 supabase
                     .from("researcher_memberships")
                     .select(`
@@ -260,141 +252,97 @@
                         activated_at,
                         start_date,
                         end_date,
-                        notes,
-                        created_at
-                    `)
-                    .order("created_at", { ascending: false }),
-
-                supabase
-                    .from("projects")
-                    .select(`
-                        id,
-                        title,
-                        slug,
-                        research_area,
-                        status,
-                        start_date,
-                        expected_end_date,
-                        supervisor_id
-                    `)
-                    .order("created_at", { ascending: false }),
-
-                supabase
-                    .from("project_researchers")
-                    .select(`
-                        id,
-                        project_id,
-                        profile_id,
-                        assigned_by,
-                        assigned_at
+                        notes
                     `)
             ]);
+
+            if (applicationResult.error) {
+                throw new Error(
+                    "Could not load accepted applications: " +
+                    applicationResult.error.message
+                );
+            }
+
+            if (designationResult.error) {
+                throw new Error(
+                    "Could not load applicant designations: " +
+                    designationResult.error.message
+                );
+            }
 
             if (membershipResult.error) {
                 throw new Error(
-                    "Could not load memberships: " + membershipResult.error.message
+                    "Could not load researcher memberships: " +
+                    membershipResult.error.message
                 );
             }
 
-            if (projectResult.error) {
-                throw new Error(
-                    "Could not load projects: " + projectResult.error.message
-                );
+            // Keep one accepted application reference per applicant.
+            const acceptedApplicationByProfile = new Map();
+
+            for (const application of applicationResult.data || []) {
+                if (
+                    application.applicant_id &&
+                    !acceptedApplicationByProfile.has(application.applicant_id)
+                ) {
+                    acceptedApplicationByProfile.set(
+                        application.applicant_id,
+                        application.id
+                    );
+                }
             }
 
-            if (assignmentResult.error) {
-                throw new Error(
-                    "Could not load project assignments: " +
-                    assignmentResult.error.message
-                );
+            const profileIds = [...acceptedApplicationByProfile.keys()];
+
+            applicants = [];
+            designationsByProfile = new Map();
+            membershipsByProfile = new Map();
+
+            for (const item of designationResult.data || []) {
+                designationsByProfile.set(item.profile_id, item);
             }
 
-            memberships = membershipResult.data || [];
-            projects = projectResult.data || [];
-            projectAssignments = assignmentResult.data || [];
-
-            const { data: acceptedApplications, error: applicationError } =
-                await supabase
-                    .from("applications")
-                    .select("applicant_id")
-                    .eq("status", "accepted");
-
-            if (applicationError) {
-                throw new Error(
-                    "Could not check accepted applicants: " +
-                    applicationError.message
-                );
+            for (const item of membershipResult.data || []) {
+                membershipsByProfile.set(item.profile_id, item);
             }
 
-            const acceptedApplicantIds = (acceptedApplications || [])
-                .map(application => application.applicant_id)
-                .filter(Boolean);
+            if (profileIds.length) {
+                const { data: profileData, error: profileError } = await supabase
+                    .from("profiles")
+                    .select(`
+                        id,
+                        full_name,
+                        email,
+                        avatar_path,
+                        university,
+                        department,
+                        degree_level,
+                        research_interests,
+                        github_url,
+                        linkedin_url,
+                        google_scholar_url,
+                        portfolio_url
+                    `)
+                    .in("id", profileIds);
 
-            const profileIds = new Set([
-                ...memberships.map(item => item.profile_id),
-                ...projects.map(item => item.supervisor_id).filter(Boolean),
-                ...projectAssignments.map(item => item.profile_id),
-                ...acceptedApplicantIds
-            ]);
+                if (profileError) {
+                    throw new Error(
+                        "Could not load applicant profiles: " +
+                        profileError.message
+                    );
+                }
 
-            const { data: allProfiles, error: profileError } = await supabase
-                .from("profiles")
-                .select(`
-                    id,
-                    full_name,
-                    email,
-                    role,
-                    avatar_path,
-                    university,
-                    department,
-                    degree_level,
-                    research_interests,
-                    github_url,
-                    linkedin_url,
-                    google_scholar_url,
-                    portfolio_url
-                `)
-                .in("id", [...profileIds]);
-
-            if (profileError) {
-                throw new Error(
-                    "Could not load profiles: " + profileError.message
+                applicants = await Promise.all(
+                    (profileData || []).map(async profile => ({
+                        ...profile,
+                        application_id: acceptedApplicationByProfile.get(profile.id),
+                        avatar_url: await getAvatarURL(profile)
+                    }))
                 );
             }
-
-            profiles = allProfiles || [];
-
-            // Eligible supervisors:
-            // Founders, Advisors, and applicants with an accepted application.
-            supervisorCandidates = profiles.filter(profile =>
-                profile.role === "founder" ||
-                profile.role === "advisor" ||
-                acceptedApplicantIds.includes(profile.id)
-            );
 
             renderCounts();
-            renderSupervisors();
-            renderMemberships("research_associate", associateList);
-            renderMemberships("research_intern", internList);
-        }
-
-        function renderCounts() {
-            const associates = memberships.filter(
-                item => item.membership_type === "research_associate"
-            );
-
-            const interns = memberships.filter(
-                item => item.membership_type === "research_intern"
-            );
-
-            document.getElementById("associateCount").textContent =
-                associates.length;
-
-            document.getElementById("internCount").textContent =
-                interns.length;
-
-            document.getElementById("activeCount").textContent =
-                memberships.filter(item => item.status === "active").length;
+            renderApplicants();
         }
 
         async function getAvatarURL(profile) {
@@ -412,267 +360,162 @@
             return data?.signedUrl || "";
         }
 
-        async function renderSupervisors() {
-            if (!projects.length) {
-                supervisorList.innerHTML = `
-                    <div class="bg-white rounded-lg border p-6 text-center text-sm text-gray-500">
-                        No projects have been created yet.
-                    </div>
-                `;
-                return;
+        function renderCounts() {
+            const counts = {
+                supervisor: 0,
+                research_associate: 0,
+                research_intern: 0,
+                unassigned: 0
+            };
+
+            for (const applicant of applicants) {
+                const designation = designationsByProfile.get(applicant.id)?.designation;
+
+                if (designation && Object.hasOwn(counts, designation)) {
+                    counts[designation]++;
+                } else {
+                    counts.unassigned++;
+                }
             }
 
-            const cards = projects.map(project => {
-                const supervisor = getProfile(project.supervisor_id);
-
-                const assignedElsewhere = supervisorCandidates.filter(candidate =>
-                    projects.some(otherProject =>
-                        otherProject.id !== project.id &&
-                        otherProject.supervisor_id === candidate.id
-                    )
-                );
-
-                const availableCandidates = supervisorCandidates.filter(candidate =>
-                    !assignedElsewhere.some(item => item.id === candidate.id)
-                );
-
-                const options = availableCandidates.map(candidate => `
-                    <option
-                        value="${escapeHTML(candidate.id)}"
-                        ${candidate.id === project.supervisor_id ? "selected" : ""}>
-                        ${escapeHTML(candidate.full_name || candidate.email)}
-                        (${escapeHTML(candidate.role)})
-                    </option>
-                `).join("");
-
-                return `
-                    <article class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5"
-                        data-project-id="${escapeHTML(project.id)}">
-
-                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-
-                            <div class="min-w-0">
-                                <h3 class="font-bold text-gray-900">
-                                    ${escapeHTML(project.title)}
-                                </h3>
-
-                                <p class="text-sm text-gray-500 mt-1">
-                                    ${escapeHTML(project.research_area || "Research area not specified")}
-                                </p>
-
-                                <p class="text-xs text-gray-500 mt-2">
-                                    Project status:
-                                    <span class="font-medium text-gray-700">
-                                        ${escapeHTML(project.status)}
-                                    </span>
-                                </p>
-
-                                <p class="text-xs text-gray-500 mt-1">
-                                    Current supervisor:
-                                    <span class="font-medium text-gray-800">
-                                        ${escapeHTML(
-                    supervisor?.full_name ||
-                    (project.supervisor_id ? "Profile unavailable" : "Not assigned")
-                )}
-                                    </span>
-                                </p>
-                            </div>
-
-                            <div class="flex flex-col sm:flex-row gap-2 lg:w-[440px]">
-                                <select
-                                    class="supervisor-select select select-bordered select-sm w-full"
-                                    aria-label="Select project supervisor">
-
-                                    <option value="">Unassigned</option>
-                                    ${options}
-                                </select>
-
-                                <button type="button"
-                                    class="save-supervisor btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
-                                    Save Supervisor
-                                </button>
-                            </div>
-
-                        </div>
-                    </article>
-                `;
-            });
-
-            supervisorList.innerHTML = cards.join("");
-            attachSupervisorEvents();
+            document.getElementById("acceptedCount").textContent = applicants.length;
+            document.getElementById("supervisorCount").textContent = counts.supervisor;
+            document.getElementById("associateCount").textContent = counts.research_associate;
+            document.getElementById("internCount").textContent = counts.research_intern;
         }
 
-        function attachSupervisorEvents() {
-            document.querySelectorAll("[data-project-id]").forEach(card => {
-                const saveButton = card.querySelector(".save-supervisor");
-                const select = card.querySelector(".supervisor-select");
+        function renderApplicants() {
+            const grouped = {
+                unassigned: [],
+                supervisor: [],
+                research_associate: [],
+                research_intern: []
+            };
 
-                saveButton.addEventListener("click", async () => {
-                    const projectId = card.dataset.projectId;
-                    const supervisorId = select.value || null;
+            for (const applicant of applicants) {
+                const designation = designationsByProfile.get(applicant.id)?.designation;
 
-                    const project = projects.find(item => item.id === projectId);
+                if (designation && grouped[designation]) {
+                    grouped[designation].push(applicant);
+                } else {
+                    grouped.unassigned.push(applicant);
+                }
+            }
 
-                    if (!project) return;
-
-                    if (supervisorId) {
-                        const alreadySupervising = projects.find(item =>
-                            item.id !== projectId &&
-                            item.supervisor_id === supervisorId
-                        );
-
-                        if (alreadySupervising) {
-                            showMessage(
-                                "This person is already supervising another project."
-                            );
-                            return;
-                        }
-
-                        if (!supervisorCandidates.some(item => item.id === supervisorId)) {
-                            showMessage("This person is not eligible to supervise.");
-                            return;
-                        }
-                    }
-
-                    if (supervisorId === project.supervisor_id) {
-                        showMessage("No change to the supervisor assignment.", "success");
-                        return;
-                    }
-
-                    const confirmed = confirm(
-                        supervisorId
-                            ? "Assign this person as the project's supervisor?"
-                            : "Remove the current project supervisor?"
-                    );
-
-                    if (!confirmed) {
-                        select.value = project.supervisor_id || "";
-                        return;
-                    }
-
-                    saveButton.disabled = true;
-                    saveButton.textContent = "Saving...";
-
-                    const { error } = await supabase
-                        .from("projects")
-                        .update({
-                            supervisor_id: supervisorId,
-                            updated_at: new Date().toISOString()
-                        })
-                        .eq("id", projectId);
-
-                    if (error) {
-                        showMessage(
-                            "Could not update supervisor: " + error.message
-                        );
-                        saveButton.disabled = false;
-                        saveButton.textContent = "Save Supervisor";
-                        return;
-                    }
-
-                    showMessage("Project supervisor updated successfully.", "success");
-                    await loadAllData();
-                });
-            });
-        }
-
-        async function renderMemberships(type, container) {
-            const filtered = memberships.filter(
-                item => item.membership_type === type
+            unassignedList.innerHTML = renderEmptyState(
+                grouped.unassigned,
+                "No accepted applicants are awaiting designation."
             );
 
-            if (!filtered.length) {
-                container.innerHTML = `
+            supervisorList.innerHTML = renderEmptyState(
+                grouped.supervisor,
+                "No applicants have been designated as Supervisors."
+            );
+
+            associateList.innerHTML = renderEmptyState(
+                grouped.research_associate,
+                "No applicants have been designated as Research Associates."
+            );
+
+            internList.innerHTML = renderEmptyState(
+                grouped.research_intern,
+                "No applicants have been designated as Research Interns."
+            );
+
+            renderGroup(grouped.unassigned, unassignedList);
+            renderGroup(grouped.supervisor, supervisorList);
+            renderGroup(grouped.research_associate, associateList);
+            renderGroup(grouped.research_intern, internList);
+        }
+
+        function renderEmptyState(items, message) {
+            return items.length
+                ? ""
+                : `
                     <div class="bg-white rounded-lg border p-6 text-center text-sm text-gray-500">
-                        No ${type === "research_associate"
-                        ? "Research Associates"
-                        : "Research Interns"} found.
+                        ${escapeHTML(message)}
                     </div>
                 `;
-                return;
-            }
+        }
 
-            const cards = await Promise.all(filtered.map(async membership => {
-                const profile = getMembershipProfile(membership);
+        function renderGroup(items, container) {
+            if (!items.length) return;
 
-                if (!profile) return "";
+            container.innerHTML = items.map(applicant => {
+                const designation = designationsByProfile.get(applicant.id);
+                const membership = membershipsByProfile.get(applicant.id);
 
-                const avatarURL = await getAvatarURL(profile);
-
-                const interests = Array.isArray(profile.research_interests)
-                    ? profile.research_interests
+                const interests = Array.isArray(applicant.research_interests)
+                    ? applicant.research_interests
                     : [];
 
                 const links = [
-                    ["GitHub", profile.github_url],
-                    ["LinkedIn", profile.linkedin_url],
-                    ["Google Scholar", profile.google_scholar_url],
-                    ["Portfolio", profile.portfolio_url]
-                ].filter(([, url]) => safeURL(url));
+                    ["GitHub", applicant.github_url],
+                    ["LinkedIn", applicant.linkedin_url],
+                    ["Google Scholar", applicant.google_scholar_url],
+                    ["Portfolio", applicant.portfolio_url]
+                ].filter(([, url]) => isSafeURL(url));
 
-                const assignedProjects = projectAssignments
-                    .filter(item => item.profile_id === profile.id)
-                    .map(item => ({
-                        assignment: item,
-                        project: projects.find(project => project.id === item.project_id)
-                    }))
-                    .filter(item => item.project);
-
-                const projectOptions = projects
-                    .filter(project => project.status !== "completed")
-                    .map(project => `
-                        <option value="${escapeHTML(project.id)}">
-                            ${escapeHTML(project.title)}
+                const designationOptions = `
+                    <option value="">Unassigned</option>
+                    ${designations.map(item => `
+                        <option value="${item.value}"
+                            ${designation?.designation === item.value ? "selected" : ""}>
+                            ${item.label}
                         </option>
-                    `).join("");
+                    `).join("")}
+                `;
 
                 return `
-                    <article class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5"
-                        data-membership-id="${escapeHTML(membership.id)}"
-                        data-profile-id="${escapeHTML(profile.id)}">
+                    <article
+                        class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5"
+                        data-profile-id="${escapeHTML(applicant.id)}">
 
-                        <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_220px_250px]
+                        <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_260px]
                             gap-5 xl:gap-6">
 
-                            <!-- Profile -->
                             <div class="min-w-0">
                                 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4">
 
                                     <div class="shrink-0">
-                                        ${avatarURL ? `
-                                            <img src="${escapeHTML(avatarURL)}"
-                                                alt="Researcher photo"
+                                        ${applicant.avatar_url ? `
+                                            <img
+                                                src="${escapeHTML(applicant.avatar_url)}"
+                                                alt="${escapeHTML(applicant.full_name || "Applicant")} photo"
                                                 class="w-28 h-28 rounded-lg object-cover border"
                                                 loading="lazy">
                                         ` : `
                                             <div class="w-28 h-28 rounded-lg bg-gray-100 border
-                                                flex items-center justify-center text-xs text-gray-400">
-                                                No Photo
+                                                flex flex-col items-center justify-center text-xs text-gray-400">
+                                                <span>No Photo</span>
+                                                ${applicant.avatar_path
+                        ? `<span class="mt-1 text-red-500">Unavailable</span>`
+                        : ""}
                                             </div>
                                         `}
                                     </div>
 
                                     <div class="flex-1 min-w-0 text-center sm:text-left">
                                         <h3 class="font-bold text-gray-900 break-words">
-                                            ${escapeHTML(profile.full_name || "Unnamed Researcher")}
+                                            ${escapeHTML(applicant.full_name || "Unnamed Applicant")}
                                         </h3>
 
                                         <p class="text-sm text-gray-500 break-all mt-1">
-                                            ${escapeHTML(profile.email)}
+                                            ${escapeHTML(applicant.email || "No email")}
                                         </p>
 
-                                        <div class="mt-2 space-y-1 text-sm text-gray-700">
+                                        <div class="mt-3 space-y-1 text-sm text-gray-700">
                                             <p>
                                                 <strong>University:</strong>
-                                                ${escapeHTML(profile.university || "—")}
+                                                ${escapeHTML(applicant.university || "—")}
                                             </p>
                                             <p>
                                                 <strong>Department:</strong>
-                                                ${escapeHTML(profile.department || "—")}
+                                                ${escapeHTML(applicant.department || "—")}
                                             </p>
                                             <p>
                                                 <strong>Degree:</strong>
-                                                ${escapeHTML(profile.degree_level || "—")}
+                                                ${escapeHTML(applicant.degree_level || "—")}
                                             </p>
                                             <p class="break-words">
                                                 <strong>Research Interests:</strong>
@@ -686,7 +529,7 @@
                                             gap-x-4 gap-y-2 text-xs">
                                             ${links.length
                         ? links.map(([label, url]) => `
-                                                    <a href="${safeURL(url)}"
+                                                    <a href="${escapeHTML(url)}"
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         class="text-[#5C1524] hover:underline font-medium">
@@ -696,307 +539,224 @@
                         : `<span class="text-gray-400">No external links provided</span>`
                     }
                                         </div>
+
+                                        ${!applicant.avatar_path ? `
+                                            <p class="text-xs text-amber-700 mt-3">
+                                                Profile photo has not been uploaded.
+                                            </p>
+                                        ` : ""}
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Membership Details -->
                             <div class="border-t xl:border-t-0 xl:border-l border-gray-200
                                 pt-4 xl:pt-0 xl:pl-5 flex flex-col justify-center gap-3">
 
-                                <h4 class="text-xs font-bold uppercase tracking-wide text-gray-500">
-                                    Membership
-                                </h4>
-
                                 <div>
-                                    <p class="text-xs text-gray-500">Member Type</p>
-                                    <p class="text-sm font-medium text-gray-800">
-                                        ${getMembershipTypeLabel(membership.membership_type)}
+                                    <p class="text-xs font-bold uppercase tracking-wide text-gray-500">
+                                        Current Designation
+                                    </p>
+                                    <p class="text-sm font-medium text-gray-800 mt-1">
+                                        ${escapeHTML(getDesignationLabel(designation?.designation))}
                                     </p>
                                 </div>
 
-                                <div>
-                                    <p class="text-xs text-gray-500">Status</p>
-                                    <div class="mt-1">${getStatusBadge(membership.status)}</div>
-                                </div>
+                                ${membership ? `
+                                    <div>
+                                        <p class="text-xs text-gray-500">Membership Status</p>
+                                        <div class="mt-1">
+                                            ${getStatusBadge(membership.status)}
+                                        </div>
+                                    </div>
+                                ` : ""}
 
-                                <div>
-                                    <p class="text-xs text-gray-500">Start Date</p>
-                                    <p class="text-sm font-medium text-gray-800">
-                                        ${escapeHTML(formatDate(membership.start_date))}
-                                    </p>
-                                </div>
+                                <label class="text-xs font-bold uppercase tracking-wide text-gray-500"
+                                    for="designation-${escapeHTML(applicant.id)}">
+                                    Assign Designation
+                                </label>
 
-                                <div>
-                                    <p class="text-xs text-gray-500">End Date</p>
-                                    <p class="text-sm font-medium text-gray-800">
-                                        ${escapeHTML(formatDate(membership.end_date))}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Membership Controls -->
-                            <div class="border-t xl:border-t-0 xl:border-l border-gray-200
-                                pt-4 xl:pt-0 xl:pl-5 flex flex-col justify-center gap-3">
-
-                                <h4 class="text-xs font-bold uppercase tracking-wide text-gray-500">
-                                    Manage Membership
-                                </h4>
-
-                                <select class="type-select select select-bordered select-sm w-full"
-                                    aria-label="Membership type">
-                                    <option value="research_associate"
-                                        ${type === "research_associate" ? "selected" : ""}>
-                                        Research Associate
-                                    </option>
-                                    <option value="research_intern"
-                                        ${type === "research_intern" ? "selected" : ""}>
-                                        Research Intern
-                                    </option>
-                                </select>
-
-                                <select class="status-select select select-bordered select-sm w-full"
-                                    aria-label="Membership status">
-                                    ${membershipStatuses.map(status => `
-                                        <option value="${status}"
-                                            ${membership.status === status ? "selected" : ""}>
-                                            ${status.charAt(0).toUpperCase() + status.slice(1)}
-                                        </option>
-                                    `).join("")}
+                                <select
+                                    id="designation-${escapeHTML(applicant.id)}"
+                                    class="designation-select select select-bordered select-sm w-full">
+                                    ${designationOptions}
                                 </select>
 
                                 <button type="button"
-                                    class="save-membership btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
-                                    Save Changes
+                                    class="save-designation btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
+                                    Save Designation
                                 </button>
-
                             </div>
 
                         </div>
-
-                        ${type === "research_associate" ? `
-                            <div class="mt-5 pt-4 border-t border-gray-200">
-                                <h4 class="text-xs font-bold uppercase tracking-wide text-gray-500 mb-3">
-                                    Project Assignments
-                                </h4>
-
-                                <div class="flex flex-col sm:flex-row gap-2 mb-3">
-                                    <select class="project-select select select-bordered select-sm w-full sm:max-w-md"
-                                        aria-label="Select project">
-                                        <option value="">Select a project</option>
-                                        ${projectOptions}
-                                    </select>
-
-                                    <button type="button"
-                                        class="assign-project btn btn-sm btn-outline border-[#5C1524]
-                                            text-[#5C1524] hover:bg-[#5C1524] hover:text-white">
-                                        Assign Project
-                                    </button>
-                                </div>
-
-                                <div class="flex flex-wrap gap-2">
-                                    ${assignedProjects.length
-                            ? assignedProjects.map(item => `
-                                            <div class="inline-flex items-center gap-2 rounded-lg
-                                                bg-gray-100 border px-3 py-2 text-xs"
-                                                data-assignment-id="${escapeHTML(item.assignment.id)}">
-
-                                                <span class="font-medium text-gray-800">
-                                                    ${escapeHTML(item.project.title)}
-                                                </span>
-
-                                                <button type="button"
-                                                    class="remove-project text-red-600 hover:underline">
-                                                    Remove
-                                                </button>
-                                            </div>
-                                        `).join("")
-                            : `<span class="text-sm text-gray-400">
-                                            No project assignments
-                                        </span>`
-                        }
-                                </div>
-                            </div>
-                        ` : ""}
-
                     </article>
                 `;
-            }));
+            }).join("");
 
-            container.innerHTML = cards.join("");
-            attachMembershipEvents(container);
+            attachDesignationEvents(container);
         }
 
-        function attachMembershipEvents(container) {
-            container.querySelectorAll("[data-membership-id]").forEach(card => {
-                const membershipId = card.dataset.membershipId;
-                const profileId = card.dataset.profileId;
+        function isSafeURL(value) {
+            try {
+                const url = new URL(value);
+                return ["https:", "http:"].includes(url.protocol);
+            } catch {
+                return false;
+            }
+        }
 
-                const saveButton = card.querySelector(".save-membership");
-                const typeSelect = card.querySelector(".type-select");
-                const statusSelect = card.querySelector(".status-select");
+        async function saveDesignation(profileId, newDesignation) {
+            const applicant = applicants.find(item => item.id === profileId);
+
+            if (!applicant) {
+                throw new Error("Applicant profile could not be found.");
+            }
+
+            if (
+                newDesignation &&
+                !designations.some(item => item.value === newDesignation)
+            ) {
+                throw new Error("Invalid applicant designation.");
+            }
+
+            const now = new Date().toISOString();
+
+            // Save the designation first.
+            if (newDesignation) {
+                const { error } = await supabase
+                    .from("accepted_applicant_designations")
+                    .upsert({
+                        profile_id: profileId,
+                        designation: newDesignation,
+                        designated_by: currentUser.id,
+                        updated_at: now
+                    }, {
+                        onConflict: "profile_id"
+                    });
+
+                if (error) {
+                    throw new Error(
+                        "Could not save designation: " + error.message
+                    );
+                }
+            } else {
+                const { error } = await supabase
+                    .from("accepted_applicant_designations")
+                    .delete()
+                    .eq("profile_id", profileId);
+
+                if (error) {
+                    throw new Error(
+                        "Could not remove designation: " + error.message
+                    );
+                }
+            }
+
+            const existingMembership = membershipsByProfile.get(profileId);
+
+            if (
+                newDesignation === "research_associate" ||
+                newDesignation === "research_intern"
+            ) {
+                const membershipData = {
+                    profile_id: profileId,
+                    membership_type: newDesignation,
+                    status: "active",
+                    activated_by: currentUser.id,
+                    activated_at: now,
+                    updated_at: now
+                };
+
+                // Link the first accepted application when creating
+                // a new membership. Preserve an existing link otherwise.
+                if (!existingMembership && applicant.application_id) {
+                    membershipData.application_id = applicant.application_id;
+                }
+
+                const { error } = await supabase
+                    .from("researcher_memberships")
+                    .upsert(membershipData, {
+                        onConflict: "profile_id"
+                    });
+
+                if (error) {
+                    throw new Error(
+                        "Designation was saved, but membership activation failed: " +
+                        error.message
+                    );
+                }
+            } else if (
+                existingMembership &&
+                existingMembership.status !== "inactive"
+            ) {
+                const { error } = await supabase
+                    .from("researcher_memberships")
+                    .update({
+                        status: "inactive",
+                        updated_at: now
+                    })
+                    .eq("id", existingMembership.id);
+
+                if (error) {
+                    throw new Error(
+                        "Designation was saved, but the previous membership could not be deactivated: " +
+                        error.message
+                    );
+                }
+            }
+        }
+
+        function attachDesignationEvents(container) {
+            container.querySelectorAll("[data-profile-id]").forEach(card => {
+                const profileId = card.dataset.profileId;
+                const select = card.querySelector(".designation-select");
+                const saveButton = card.querySelector(".save-designation");
 
                 saveButton.addEventListener("click", async () => {
-                    const newType = typeSelect.value;
-                    const newStatus = statusSelect.value;
+                    const newDesignation = select.value;
 
-                    if (!["research_associate", "research_intern"].includes(newType)) {
-                        showMessage("Please select a valid membership type.");
+                    const currentDesignation =
+                        designationsByProfile.get(profileId)?.designation || "";
+
+                    if (newDesignation === currentDesignation) {
+                        showMessage("No designation changes to save.", "success");
                         return;
                     }
 
-                    if (!membershipStatuses.includes(newStatus)) {
-                        showMessage("Please select a valid membership status.");
-                        return;
-                    }
-
-                    const membership = memberships.find(
-                        item => item.id === membershipId
-                    );
-
-                    if (!membership) return;
-
-                    if (
-                        membership.membership_type === newType &&
-                        membership.status === newStatus
-                    ) {
-                        showMessage("No membership changes to save.", "success");
-                        return;
-                    }
+                    const applicant = applicants.find(item => item.id === profileId);
+                    const applicantName =
+                        applicant?.full_name || applicant?.email || "this applicant";
 
                     const confirmed = confirm(
-                        `Save membership changes for this researcher?\n\n` +
-                        `Type: ${newType.replaceAll("_", " ")}\n` +
-                        `Status: ${newStatus}`
+                        `Save the designation for ${applicantName}?\n\n` +
+                        `New designation: ${getDesignationLabel(newDesignation)}`
                     );
 
-                    if (!confirmed) return;
+                    if (!confirmed) {
+                        select.value = currentDesignation;
+                        return;
+                    }
 
                     saveButton.disabled = true;
                     saveButton.textContent = "Saving...";
 
-                    const updates = {
-                        membership_type: newType,
-                        status: newStatus,
-                        updated_at: new Date().toISOString()
-                    };
+                    try {
+                        await saveDesignation(profileId, newDesignation);
 
-                    // Record activation information when a membership
-                    // transitions into the active state.
-                    if (
-                        newStatus === "active" &&
-                        membership.status !== "active"
-                    ) {
-                        updates.activated_by = currentUser.id;
-                        updates.activated_at = new Date().toISOString();
-                    }
+                        showMessage(
+                            "Applicant designation updated successfully.",
+                            "success"
+                        );
 
-                    const { error } = await supabase
-                        .from("researcher_memberships")
-                        .update(updates)
-                        .eq("id", membershipId);
+                        await loadAllData();
+                    } catch (error) {
+                        console.error(error);
+                        showMessage(error.message || "Could not save designation.");
 
-                    if (error) {
-                        showMessage("Could not update membership: " + error.message);
                         saveButton.disabled = false;
-                        saveButton.textContent = "Save Changes";
-                        return;
+                        saveButton.textContent = "Save Designation";
+
+                        await loadAllData();
                     }
-
-                    showMessage("Membership updated successfully.", "success");
-                    await loadAllData();
-                });
-
-                const assignButton = card.querySelector(".assign-project");
-
-                if (assignButton) {
-                    const projectSelect = card.querySelector(".project-select");
-
-                    assignButton.addEventListener("click", async () => {
-                        const projectId = projectSelect.value;
-
-                        if (!projectId) {
-                            showMessage("Please select a project first.");
-                            return;
-                        }
-
-                        const membership = memberships.find(
-                            item => item.id === membershipId
-                        );
-
-                        if (membership?.status !== "active") {
-                            showMessage(
-                                "Only active Research Associates can be assigned to projects."
-                            );
-                            return;
-                        }
-
-                        const existing = projectAssignments.find(item =>
-                            item.project_id === projectId &&
-                            item.profile_id === profileId
-                        );
-
-                        if (existing) {
-                            showMessage("This researcher is already assigned to that project.");
-                            return;
-                        }
-
-                        assignButton.disabled = true;
-                        assignButton.textContent = "Assigning...";
-
-                        const { error } = await supabase
-                            .from("project_researchers")
-                            .insert({
-                                project_id: projectId,
-                                profile_id: profileId,
-                                assigned_by: currentUser.id
-                            });
-
-                        if (error) {
-                            showMessage(
-                                "Could not assign project: " + error.message
-                            );
-                            assignButton.disabled = false;
-                            assignButton.textContent = "Assign Project";
-                            return;
-                        }
-
-                        showMessage("Research Associate assigned to project.", "success");
-                        await loadAllData();
-                    });
-                }
-
-                card.querySelectorAll(".remove-project").forEach(button => {
-                    button.addEventListener("click", async () => {
-                        const assignmentElement = button.closest("[data-assignment-id]");
-                        const assignmentId = assignmentElement?.dataset.assignmentId;
-
-                        if (!assignmentId) return;
-
-                        if (!confirm("Remove this Research Associate from the project?")) {
-                            return;
-                        }
-
-                        button.disabled = true;
-                        button.textContent = "Removing...";
-
-                        const { error } = await supabase
-                            .from("project_researchers")
-                            .delete()
-                            .eq("id", assignmentId);
-
-                        if (error) {
-                            showMessage(
-                                "Could not remove project assignment: " + error.message
-                            );
-                            button.disabled = false;
-                            button.textContent = "Remove";
-                            return;
-                        }
-
-                        showMessage("Project assignment removed.", "success");
-                        await loadAllData();
-                    });
                 });
             });
         }
