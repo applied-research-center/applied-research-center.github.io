@@ -1060,10 +1060,23 @@
                 });
             }
 
-            return { formatStatus, loadMyProjectTeam, renderPersonCard, renderFullProjectCard, renderAdvisorOverview };
-        })();
-        const { loadMyProjectTeam, renderFullProjectCard, renderAdvisorOverview } = ProjectUI;
+            return {
+                formatStatus,
+                loadMyProjectTeam,
+                renderPersonCard,
+                renderFullProjectCard,
+                renderSupervisorOverview
+            };
 
+        })();
+
+        const {
+            loadMyProjectTeam,
+            renderFullProjectCard,
+            renderSupervisorOverview
+        } = ProjectUI;
+
+        
         // ---- TaskUI (inline helpers) ----
         const TaskUI = (() => {
             // Small helpers shared by the advisor dashboard, researcher dashboard and admin tasks page.
