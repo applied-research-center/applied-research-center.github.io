@@ -9,7 +9,10 @@ export async function getProfilePhoto(supabase, profileId) {
     if (error) throw error;
 
     if (!profile.avatar_path) {
-        return { ...profile, avatar_url: "" };
+        return {
+            ...profile,
+            avatar_url: ""
+        };
     }
 
     const { data, error: urlError } = await supabase.storage

@@ -512,8 +512,17 @@
 
             } catch (error) {
                 console.error("Profile save error:", error);
-                showMessage(error.message || "Unable to save your profile. Please try again.");
-            } finally {
+
+                const details = [
+                    `Message: ${error.message || "Unknown error"}`,
+                    `Code: ${error.code || "N/A"}`,
+                    `Details: ${error.details || "N/A"}`,
+                    `Hint: ${error.hint || "N/A"}`
+                ].join("\n");
+
+                showMessage(details);
+            }
+            finally {
                 setFormDisabled(false);
                 saveButton.textContent = "Save Profile";
                 removeAvatarButton.disabled = !currentAvatarPath && !avatarInput.files?.length;
