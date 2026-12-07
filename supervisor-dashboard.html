@@ -362,7 +362,14 @@
                 </div>
                 <button id="closeNav" class="ml-auto text-white md:hidden" aria-label="Close navigation">✕</button>
             </div>
-
+            <div class="mb-7 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] p-3">
+                <div class="avatar bg-white/15 text-white"><img id="sideAvatar" alt="Supervisor profile" hidden><span
+                        id="sideInitial">—</span></div>
+                <div class="min-w-0">
+                    <p id="sideName" class="truncate text-sm font-semibold text-white">Loading profile…</p>
+                    <p class="mt-1 text-[11px] text-white/60">Project Supervisor</p>
+                </div>
+            </div>
             <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-white/40">Workspace</p>
             <nav class="space-y-1" aria-label="Main navigation">
                 <button class="nav-link active" data-panel="overview"><span class="nav-icon">▦</span>Overview</button>
@@ -814,6 +821,7 @@
         import { getProfilePhoto, getProfilePhotos, uploadProfilePhoto, removeProfilePhoto } from "./assets/js/profile-photos.js";
 
         const $ = id => document.getElementById(id);
+        function setText(id, value) { const element = $(id); if (element) element.textContent = value ?? ""; }
         let user = null, profile = null, projects = [], members = [], advisors = [], tasks = [], reports = [], meetings = [], participantRows = [];
         let previewUrl = null, removePhotoRequested = false;
         const projectById = new Map();
@@ -874,7 +882,7 @@
         async function loadData() {
             const { data: auth, error: authError } = await supabase.auth.getUser(); if (authError || !auth?.user) { location.replace("./login.html"); return; } user = auth.user;
             const { data: profileData, error: profileError } = await supabase.from("profiles").select("id,email,full_name,role,avatar_path,university,department,degree_level,research_interests,organizational_title,github_url,linkedin_url,google_scholar_url,portfolio_url").eq("id", user.id).maybeSingle(); if (profileError) throw profileError; if (!profileData) throw new Error("No AIRC profile is associated with this account."); profile = profileData;
-            const displayName = profile.full_name || user.email || "Supervisor"; $("sideName").textContent = displayName; $("headerName").textContent = displayName; $("welcomeName").textContent = displayName; $("sideInitial").textContent = initials(displayName); $("headerInitial").textContent = initials(displayName); populateProfile(); await refreshPhoto();
+            const displayName = profile.full_name || user.email || "Supervisor"; setText("sideName", displayName); setText("headerName", displayName); setText("welcomeName", displayName); setText("sideInitial", initials(displayName)); setText("headerInitial", initials(displayName)); populateProfile(); await refreshPhoto();
             const { data: projectData, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,description,status,start_date,expected_end_date,archived_at,created_at").eq("supervisor_id", user.id).is("archived_at", null).order("created_at", { ascending: false }); if (projectError) throw projectError; projects = projectData || []; if (!projects.length) { renderAll(); showNotice("No active project assignments were found for this supervisor account. Contact an AIRC Founder if this is unexpected.", "error"); return; } projects.forEach(p => projectById.set(p.id, p));
             const projectIds = projects.map(p => p.id);
             // SECURITY DEFINER RPC returns the caller's project team with supervisor/researcher/advisor roles.
@@ -891,7 +899,7 @@
             tasks = taskResult.data || []; reports = reportResult.data || []; meetings = (meetingResult.data || []).filter(m => m.created_by === user.id || projectIds.includes(m.project_id)); await loadMeetingParticipants(); fillProjectSelects(); renderAll();
         }
         function renderAll() { $("projectCount").textContent = projects.length; $("teamCount").textContent = new Set(members.map(m => m.profile_id)).size; renderProjects(); renderTeams(); renderTasks(); renderReports(); renderMeetings(); }
-        loadData().catch(error => { console.error("Supervisor workspace initialization:", error); showNotice(error.message || "Unable to load the supervisor workspace.", "error");["projectCount", "teamCount", "taskCount", "reportCount"].forEach(id => $(id).textContent = "—");["overviewProjects", "projectList", "teamList", "taskList", "reportList", "meetingList", "overviewReports", "overviewMeetings"].forEach(id => { if ($(id) && $(id).textContent.toLowerCase().includes("loading")) $(id).innerHTML = emptyState("This section could not be loaded. Refresh the page or contact AIRC support."); }); });
+        loadData().catch(error => { console.error("Supervisor workspace initialization:", error); showNotice(error.message || "Unable to load the supervisor workspace.", "error");["projectCount", "teamCount", "taskCount", "reportCount"].forEach(id => setText(id, "—"));["overviewProjects", "projectList", "teamList", "taskList", "reportList", "meetingList", "overviewReports", "overviewMeetings"].forEach(id => { if ($(id) && $(id).textContent.toLowerCase().includes("loading")) $(id).innerHTML = emptyState("This section could not be loaded. Refresh the page or contact AIRC support."); }); });
     </script>
 </body>
 
