@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Researcher Management | AIRC</title>
     <link rel="icon" type="image/png" href="../assets/images/logo.png">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -13,12 +14,11 @@
     <style>
         .applicant-card {
             display: grid;
-            grid-template-columns: 28px 82px minmax(350px, 580px) 195px;
+            grid-template-columns: 28px 86px minmax(0, 1fr) 320px;
             align-items: center;
             gap: 10px;
-            width: fit-content;
-            max-width: 100%;
-            padding: 8px 10px;
+            width: 100%;
+            padding: 9px 12px;
         }
 
         .applicant-number {
@@ -30,16 +30,16 @@
             border-radius: 6px;
             background: #f8f1f3;
             color: #5C1524;
-            font-size: 13px;
             font-weight: 700;
+            font-size: 13px;
         }
 
         .applicant-photo,
         .applicant-placeholder {
-            width: 82px;
-            height: 82px;
-            border-radius: 8px;
+            width: 86px;
+            height: 86px;
             border: 1px solid #e5e7eb;
+            border-radius: 9px;
         }
 
         .applicant-photo {
@@ -47,13 +47,12 @@
         }
 
         .applicant-placeholder {
-            background: #f9fafb;
             display: flex;
             align-items: center;
             justify-content: center;
+            background: #f9fafb;
             color: #9ca3af;
-            font-size: 12px;
-            text-align: center;
+            font-size: 13px;
         }
 
         .applicant-info {
@@ -63,8 +62,8 @@
         .applicant-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 2px 10px;
-            margin-top: 3px;
+            gap: 3px 10px;
+            margin-top: 4px;
             font-size: 13px;
             color: #4b5563;
         }
@@ -73,8 +72,8 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 3px;
-            margin-top: 4px;
+            gap: 4px;
+            margin-top: 5px;
         }
 
         .interest-tag {
@@ -91,37 +90,48 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 4px 12px;
-            margin-top: 5px;
-            font-size: 12px;
+            gap: 5px 12px;
+            margin-top: 6px;
+            font-size: 13px;
         }
 
         .applicant-actions {
             min-width: 0;
             border-left: 1px solid #e5e7eb;
-            padding-left: 10px;
+            padding-left: 12px;
+            display: grid;
+            grid-template-columns: minmax(100px, 0.85fr) minmax(145px, 1.15fr);
+            align-items: center;
+            gap: 9px;
+        }
+
+        .designation-heading,
+        .designation-controls {
+            min-width: 0;
+        }
+
+        .designation-controls {
             display: flex;
             flex-direction: column;
             gap: 5px;
         }
 
-        .applicant-actions .select,
-        .applicant-actions .btn {
-            min-height: 36px;
-            height: 36px;
+        .designation-controls .select,
+        .designation-controls .btn {
+            width: 100%;
+            min-height: 35px;
+            height: 35px;
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1050px) {
             .applicant-card {
-                width: 100%;
-                grid-template-columns: 26px 70px minmax(0, 1fr);
-                gap: 9px;
+                grid-template-columns: 26px 76px minmax(0, 1fr);
             }
 
             .applicant-photo,
             .applicant-placeholder {
-                width: 70px;
-                height: 70px;
+                width: 76px;
+                height: 76px;
             }
 
             .applicant-actions {
@@ -129,27 +139,21 @@
                 border-left: 0;
                 border-top: 1px solid #e5e7eb;
                 padding: 8px 0 0;
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                align-items: end;
-            }
-
-            .applicant-actions .designation-heading {
-                grid-column: 1 / -1;
+                grid-template-columns: minmax(110px, 0.8fr) minmax(150px, 1.2fr);
             }
         }
 
         @media (max-width: 520px) {
             .applicant-card {
-                grid-template-columns: 24px 58px minmax(0, 1fr);
+                grid-template-columns: 24px 60px minmax(0, 1fr);
                 gap: 7px;
                 padding: 8px;
             }
 
             .applicant-photo,
             .applicant-placeholder {
-                width: 58px;
-                height: 58px;
+                width: 60px;
+                height: 60px;
             }
 
             .applicant-actions {
@@ -163,7 +167,10 @@
 
     <header class="bg-[#5C1524] text-white px-4 sm:px-5 py-3">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-            <div class="font-bold text-base sm:text-lg">AIRC | Research Management</div>
+            <div class="font-bold text-base sm:text-lg">
+                AIRC | Research Management
+            </div>
+
             <div class="flex items-center gap-3 sm:gap-4 text-sm">
                 <a href="./index.html" class="hover:underline">Dashboard</a>
                 <button id="logoutButton" class="hover:underline">Sign Out</button>
@@ -175,7 +182,9 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Research Management</h1>
+                <h1 class="text-2xl font-bold text-gray-900">
+                    Research Management
+                </h1>
                 <p class="text-sm text-gray-500 mt-1">
                     Designate accepted applicants as Supervisors, Research Associates, or Research Interns.
                 </p>
@@ -199,13 +208,17 @@
 
         <p id="pageMessage" class="hidden mb-4 rounded-lg border p-3 text-sm" role="status" aria-live="polite"></p>
 
+        <!-- Awaiting Designation -->
         <section class="mb-8">
             <div class="mb-3">
-                <h2 class="text-xl font-bold text-gray-900">Awaiting Designation</h2>
+                <h2 class="text-xl font-bold text-gray-900">
+                    Awaiting Designation
+                </h2>
                 <p class="text-sm text-gray-500 mt-1">
                     Accepted applicants who have not yet been assigned a designation.
                 </p>
             </div>
+
             <div id="unassignedList" class="space-y-2">
                 <div class="bg-white rounded-lg border p-4 text-sm text-gray-500">
                     Loading accepted applicants...
@@ -213,6 +226,7 @@
             </div>
         </section>
 
+        <!-- Supervisors -->
         <section class="mb-8">
             <div class="mb-3">
                 <h2 class="text-xl font-bold text-gray-900">Supervisors</h2>
@@ -220,9 +234,11 @@
                     Accepted applicants designated by a Founder as project supervisors.
                 </p>
             </div>
+
             <div id="supervisorList" class="space-y-2"></div>
         </section>
 
+        <!-- Research Associates -->
         <section class="mb-8">
             <div class="mb-3">
                 <h2 class="text-xl font-bold text-gray-900">Research Associates</h2>
@@ -230,9 +246,11 @@
                     Accepted applicants designated for participation in research projects.
                 </p>
             </div>
+
             <div id="associateList" class="space-y-2"></div>
         </section>
 
+        <!-- Research Interns -->
         <section>
             <div class="mb-3">
                 <h2 class="text-xl font-bold text-gray-900">Research Interns</h2>
@@ -240,6 +258,7 @@
                     Accepted applicants designated for AIRC's research development and training pool.
                 </p>
             </div>
+
             <div id="internList" class="space-y-2"></div>
         </section>
 
@@ -289,7 +308,11 @@
             );
 
             pageMessage.classList.remove("hidden");
-            pageMessage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+            pageMessage.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
         }
 
         function getDesignationLabel(value) {
@@ -312,8 +335,20 @@
             `;
         }
 
+        function isSafeURL(value) {
+            try {
+                const url = new URL(value);
+                return ["https:", "http:"].includes(url.protocol);
+            } catch {
+                return false;
+            }
+        }
+
         async function initializePage() {
-            const { data: { user }, error: authError } = await supabase.auth.getUser();
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
 
             if (authError || !user) {
                 window.location.replace("../login.html");
@@ -331,7 +366,9 @@
             if (adminError || adminProfile?.role !== "founder") {
                 document.querySelector("main").innerHTML = `
                     <div class="bg-white rounded-lg border p-6 text-center">
-                        <h1 class="font-bold text-lg text-red-700">Access Restricted</h1>
+                        <h1 class="font-bold text-lg text-red-700">
+                            Access Restricted
+                        </h1>
                         <p class="text-sm text-gray-500 mt-2">
                             Only AIRC Founders can access research management.
                         </p>
@@ -382,27 +419,41 @@
                 supabase
                     .from("researcher_memberships")
                     .select(`
-                        id, profile_id, application_id, membership_type,
-                        status, activated_by, activated_at, start_date,
-                        end_date, notes
+                        id,
+                        profile_id,
+                        application_id,
+                        membership_type,
+                        status,
+                        activated_by,
+                        activated_at,
+                        start_date,
+                        end_date,
+                        notes
                     `)
             ]);
 
             if (applicationResult.error) {
-                throw new Error("Could not load accepted applications: " +
-                    applicationResult.error.message);
+                throw new Error(
+                    "Could not load accepted applications: " +
+                    applicationResult.error.message
+                );
             }
 
             if (designationResult.error) {
-                throw new Error("Could not load applicant designations: " +
-                    designationResult.error.message);
+                throw new Error(
+                    "Could not load applicant designations: " +
+                    designationResult.error.message
+                );
             }
 
             if (membershipResult.error) {
-                throw new Error("Could not load researcher memberships: " +
-                    membershipResult.error.message);
+                throw new Error(
+                    "Could not load researcher memberships: " +
+                    membershipResult.error.message
+                );
             }
 
+            // Keep one accepted application reference per applicant.
             const acceptedApplicationByProfile = new Map();
 
             for (const application of applicationResult.data || []) {
@@ -410,7 +461,10 @@
                     application.applicant_id &&
                     !acceptedApplicationByProfile.has(application.applicant_id)
                 ) {
-                    acceptedApplicationByProfile.set(application.applicant_id, application);
+                    acceptedApplicationByProfile.set(
+                        application.applicant_id,
+                        application
+                    );
                 }
             }
 
@@ -432,36 +486,57 @@
                 const { data: profileData, error: profileError } = await supabase
                     .from("profiles")
                     .select(`
-                        id, full_name, email, avatar_path, university,
-                        department, degree_level, research_interests,
-                        github_url, linkedin_url, google_scholar_url, portfolio_url
+                        id,
+                        full_name,
+                        email,
+                        avatar_path,
+                        university,
+                        department,
+                        degree_level,
+                        research_interests,
+                        github_url,
+                        linkedin_url,
+                        google_scholar_url,
+                        portfolio_url
                     `)
                     .in("id", profileIds);
 
                 if (profileError) {
-                    throw new Error("Could not load applicant profiles: " +
-                        profileError.message);
+                    throw new Error(
+                        "Could not load applicant profiles: " +
+                        profileError.message
+                    );
                 }
 
-                applicants = await Promise.all((profileData || []).map(async profile => {
-                    const application = acceptedApplicationByProfile.get(profile.id);
+                applicants = await Promise.all(
+                    (profileData || []).map(async profile => {
+                        const application = acceptedApplicationByProfile.get(profile.id);
 
-                    const [avatarURL, cvURL] = await Promise.all([
-                        getSignedFileURL(profile.avatar_path, "applicant-photos", 3600),
-                        getSignedFileURL(application?.document_path, CV_BUCKET, CV_LINK_SECONDS)
-                    ]);
+                        const [avatarURL, cvURL] = await Promise.all([
+                            getSignedFileURL(
+                                profile.avatar_path,
+                                "applicant-photos",
+                                3600
+                            ),
+                            getSignedFileURL(
+                                application?.document_path,
+                                CV_BUCKET,
+                                CV_LINK_SECONDS
+                            )
+                        ]);
 
-                    return {
-                        ...profile,
-                        application_id: application?.id || null,
-                        document_path: application?.document_path || null,
-                        document_name: application?.document_name || null,
-                        avatar_url: avatarURL,
-                        cv_url: cvURL
-                    };
-                }));
+                        return {
+                            ...profile,
+                            application_id: application?.id || null,
+                            document_path: application?.document_path || null,
+                            document_name: application?.document_name || null,
+                            avatar_url: avatarURL,
+                            cv_url: cvURL
+                        };
+                    })
+                );
 
-                // Stable alphabetical ordering within each designation group.
+                // Alphabetical ordering within each designation group.
                 applicants.sort((a, b) =>
                     (a.full_name || "").localeCompare(b.full_name || "")
                 );
@@ -480,9 +555,12 @@
             };
 
             for (const applicant of applicants) {
-                const designation = designationsByProfile.get(applicant.id)?.designation;
+                const designation =
+                    designationsByProfile.get(applicant.id)?.designation;
 
-                if (Object.prototype.hasOwnProperty.call(counts, designation)) {
+                if (
+                    Object.prototype.hasOwnProperty.call(counts, designation)
+                ) {
                     counts[designation]++;
                 } else {
                     counts.unassigned++;
@@ -504,7 +582,8 @@
             };
 
             for (const applicant of applicants) {
-                const designation = designationsByProfile.get(applicant.id)?.designation;
+                const designation =
+                    designationsByProfile.get(applicant.id)?.designation;
 
                 if (designation && grouped[designation]) {
                     grouped[designation].push(applicant);
@@ -514,15 +593,33 @@
             }
 
             const groups = [
-                [grouped.unassigned, unassignedList, "No accepted applicants are awaiting designation."],
-                [grouped.supervisor, supervisorList, "No applicants have been designated as Supervisors."],
-                [grouped.research_associate, associateList, "No applicants have been designated as Research Associates."],
-                [grouped.research_intern, internList, "No applicants have been designated as Research Interns."]
+                [
+                    grouped.unassigned,
+                    unassignedList,
+                    "No accepted applicants are awaiting designation."
+                ],
+                [
+                    grouped.supervisor,
+                    supervisorList,
+                    "No applicants have been designated as Supervisors."
+                ],
+                [
+                    grouped.research_associate,
+                    associateList,
+                    "No applicants have been designated as Research Associates."
+                ],
+                [
+                    grouped.research_intern,
+                    internList,
+                    "No applicants have been designated as Research Interns."
+                ]
             ];
 
             for (const [items, container, message] of groups) {
                 container.innerHTML = items.length
-                    ? items.map((applicant, index) => renderApplicantCard(applicant, index + 1)).join("")
+                    ? items.map((applicant, index) =>
+                        renderApplicantCard(applicant, index + 1)
+                    ).join("")
                     : `
                         <div class="bg-white rounded-lg border p-5 text-center text-sm text-gray-500">
                             ${escapeHTML(message)}
@@ -532,7 +629,6 @@
                 attachDesignationEvents(container);
             }
         }
-
 
         function renderApplicantCard(applicant, serial) {
             const designation = designationsByProfile.get(applicant.id);
@@ -550,130 +646,176 @@
             ].filter(([, url]) => isSafeURL(url));
 
             const designationOptions = `
-        <option value="">Unassigned</option>
-        ${designations.map(item => `
-            <option value="${item.value}"
-                ${designation?.designation === item.value ? "selected" : ""}>
-                ${item.label}
-            </option>
-        `).join("")}
-    `;
+                <option value="">Unassigned</option>
+                ${designations.map(item => `
+                    <option value="${item.value}"
+                        ${designation?.designation === item.value ? "selected" : ""}>
+                        ${item.label}
+                    </option>
+                `).join("")}
+            `;
 
             const photo = applicant.avatar_url
-                ? `<img src="${escapeHTML(applicant.avatar_url)}"
-            alt="${escapeHTML(applicant.full_name || "Applicant")} photo"
-            class="applicant-photo" loading="lazy">`
-                : `<div class="applicant-placeholder">No Photo</div>`;
+                ? `
+                    <img
+                        src="${escapeHTML(applicant.avatar_url)}"
+                        alt="${escapeHTML(applicant.full_name || "Applicant")} photo"
+                        class="applicant-photo"
+                        loading="lazy">
+                `
+                : `
+                    <div class="applicant-placeholder">
+                        No Photo
+                    </div>
+                `;
 
             const interestsHTML = interests.length
-                ? interests.map(interest =>
-                    `<span class="interest-tag">${escapeHTML(interest)}</span>`
-                ).join("")
-                : `<span class="text-gray-400 text-sm">Not provided</span>`;
+                ? interests.map(interest => `
+                    <span class="interest-tag">
+                        ${escapeHTML(interest)}
+                    </span>
+                `).join("")
+                : `
+                    <span class="text-gray-400 text-sm">
+                        Not provided
+                    </span>
+                `;
 
             const cvHTML = applicant.cv_url
-                ? `<a href="${escapeHTML(applicant.cv_url)}"
-            target="_blank" rel="noopener noreferrer"
-            class="font-semibold text-[#5C1524] hover:underline">
-            View CV ↗
-           </a>`
-                : `<span class="text-gray-400">CV unavailable</span>`;
+                ? `
+                    <a
+                        href="${escapeHTML(applicant.cv_url)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-semibold text-[#5C1524] hover:underline">
+                        View CV ↗
+                    </a>
+                `
+                : `
+                    <span class="text-gray-400">
+                        CV unavailable
+                    </span>
+                `;
 
             return `
-        <article
-            class="applicant-card bg-white border border-gray-200 rounded-xl"
-            data-profile-id="${escapeHTML(applicant.id)}">
+                <article
+                    class="applicant-card bg-white border border-gray-200 rounded-xl"
+                    data-profile-id="${escapeHTML(applicant.id)}">
 
-            <div class="applicant-number">${serial}</div>
+                    <div class="applicant-number">
+                        ${serial}
+                    </div>
 
-            <div>
-                ${photo}
-            </div>
+                    <div>
+                        ${photo}
+                    </div>
 
-            <div class="applicant-info">
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <h3 class="font-bold text-gray-900 text-base">
-                        ${escapeHTML(applicant.full_name || "Unnamed Applicant")}
-                    </h3>
+                    <div class="applicant-info">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <h3 class="font-bold text-gray-900 text-base">
+                                ${escapeHTML(applicant.full_name || "Unnamed Applicant")}
+                            </h3>
 
-                    <span class="text-sm text-gray-500 break-all">
-                        ${escapeHTML(applicant.email || "No email")}
-                    </span>
-                </div>
+                            <span class="text-sm text-gray-500 break-all">
+                                ${escapeHTML(applicant.email || "No email")}
+                            </span>
+                        </div>
 
-                <div class="applicant-meta">
-                    <span><strong>University:</strong> ${escapeHTML(applicant.university || "—")}</span>
-                    <span><strong>Department:</strong> ${escapeHTML(applicant.department || "—")}</span>
-                    <span><strong>Degree:</strong> ${escapeHTML(applicant.degree_level || "—")}</span>
-                </div>
+                        <div class="applicant-meta">
+                            <span>
+                                <strong>University:</strong>
+                                ${escapeHTML(applicant.university || "—")}
+                            </span>
 
-                <div class="applicant-interests">
-                    <strong class="text-sm text-gray-700 mr-1">Research Interests:</strong>
-                    ${interestsHTML}
-                </div>
+                            <span>
+                                <strong>Department:</strong>
+                                ${escapeHTML(applicant.department || "—")}
+                            </span>
 
-                <div class="applicant-links">
-                    ${cvHTML}
+                            <span>
+                                <strong>Degree:</strong>
+                                ${escapeHTML(applicant.degree_level || "—")}
+                            </span>
+                        </div>
 
-                    ${links.map(([label, url]) => `
-                        <a href="${escapeHTML(url)}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="text-gray-600 hover:text-[#5C1524] hover:underline">
-                            ${label}
-                        </a>
-                    `).join("")}
+                        <div class="applicant-interests">
+                            <strong class="text-sm text-gray-700 mr-1">
+                                Research Interests:
+                            </strong>
+                            ${interestsHTML}
+                        </div>
 
-                    ${!applicant.avatar_path
-                    ? `<span class="text-amber-700">Photo not uploaded</span>`
+                        <div class="applicant-links">
+                            ${cvHTML}
+
+                            ${links.map(([label, url]) => `
+                                <a
+                                    href="${escapeHTML(url)}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-gray-600 hover:text-[#5C1524] hover:underline">
+                                    ${label}
+                                </a>
+                            `).join("")}
+
+                            ${!applicant.avatar_path
+                    ? `
+                                    <span class="text-amber-700">
+                                        Photo not uploaded
+                                    </span>
+                                `
                     : ""}
-                </div>
-            </div>
+                        </div>
+                    </div>
 
-            <div class="applicant-actions">
-                <div class="designation-heading">
-                    <p class="text-xs font-bold uppercase tracking-wide text-gray-500">
-                        Current Designation
-                    </p>
+                    <div class="applicant-actions">
 
-                    <p class="text-sm font-semibold text-gray-800 mt-1">
-                        ${escapeHTML(getDesignationLabel(designation?.designation))}
-                    </p>
+                        <!-- Current designation and membership -->
+                        <div class="designation-heading">
+                            <p class="text-xs font-bold uppercase tracking-wide text-gray-500">
+                                Current Designation
+                            </p>
 
-                    ${membership ? `
-                        <p class="text-sm text-gray-600 mt-1">
-                            Membership: ${getStatusBadge(membership.status)}
-                        </p>
-                    ` : ""}
-                </div>
+                            <p class="text-sm font-semibold text-gray-800 mt-1">
+                                ${escapeHTML(
+                        getDesignationLabel(designation?.designation)
+                    )}
+                            </p>
 
-                <label class="text-xs font-bold uppercase tracking-wide text-gray-500"
-                    for="designation-${escapeHTML(applicant.id)}">
-                    Assign Designation
-                </label>
+                            ${membership ? `
+                                <div class="mt-2">
+                                    <p class="text-xs text-gray-500 mb-1">
+                                        Membership Status
+                                    </p>
+                                    ${getStatusBadge(membership.status)}
+                                </div>
+                            ` : ""}
+                        </div>
 
-                <select
-                    id="designation-${escapeHTML(applicant.id)}"
-                    class="designation-select select select-bordered select-sm w-full">
-                    ${designationOptions}
-                </select>
+                        <!-- Designation controls -->
+                        <div class="designation-controls">
+                            <label
+                                class="text-xs font-bold uppercase tracking-wide text-gray-500"
+                                for="designation-${escapeHTML(applicant.id)}">
+                                Assign Designation
+                            </label>
 
-                <button type="button"
-                    class="save-designation btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
-                    Save Designation
-                </button>
-            </div>
-        </article>
-    `;
-        }
+                            <select
+                                id="designation-${escapeHTML(applicant.id)}"
+                                class="designation-select select select-bordered select-sm">
+                                ${designationOptions}
+                            </select>
 
-        function isSafeURL(value) {
-            try {
-                const url = new URL(value);
-                return ["https:", "http:"].includes(url.protocol);
-            } catch {
-                return false;
-            }
+                            <button
+                                type="button"
+                                class="save-designation btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
+                                Save Designation
+                            </button>
+                        </div>
+
+                    </div>
+                </article>
+            `;
         }
 
         async function saveDesignation(profileId, newDesignation) {
@@ -692,6 +834,7 @@
 
             const now = new Date().toISOString();
 
+            // Save or remove the designation.
             if (newDesignation) {
                 const { error } = await supabase
                     .from("accepted_applicant_designations")
@@ -700,10 +843,14 @@
                         designation: newDesignation,
                         designated_by: currentUser.id,
                         updated_at: now
-                    }, { onConflict: "profile_id" });
+                    }, {
+                        onConflict: "profile_id"
+                    });
 
                 if (error) {
-                    throw new Error("Could not save designation: " + error.message);
+                    throw new Error(
+                        "Could not save designation: " + error.message
+                    );
                 }
             } else {
                 const { error } = await supabase
@@ -712,12 +859,16 @@
                     .eq("profile_id", profileId);
 
                 if (error) {
-                    throw new Error("Could not remove designation: " + error.message);
+                    throw new Error(
+                        "Could not remove designation: " + error.message
+                    );
                 }
             }
 
-            const existingMembership = membershipsByProfile.get(profileId);
+            const existingMembership =
+                membershipsByProfile.get(profileId);
 
+            // Activate Research Associate or Research Intern membership.
             if (
                 newDesignation === "research_associate" ||
                 newDesignation === "research_intern"
@@ -731,13 +882,18 @@
                     updated_at: now
                 };
 
-                if (!existingMembership && applicant.application_id) {
+                if (
+                    !existingMembership &&
+                    applicant.application_id
+                ) {
                     membershipData.application_id = applicant.application_id;
                 }
 
                 const { error } = await supabase
                     .from("researcher_memberships")
-                    .upsert(membershipData, { onConflict: "profile_id" });
+                    .upsert(membershipData, {
+                        onConflict: "profile_id"
+                    });
 
                 if (error) {
                     throw new Error(
@@ -745,7 +901,11 @@
                         error.message
                     );
                 }
-            } else if (
+            }
+
+            // Supervisors and unassigned applicants do not retain
+            // an active Research Associate/Intern membership.
+            else if (
                 existingMembership &&
                 existingMembership.status !== "inactive"
             ) {
@@ -759,8 +919,8 @@
 
                 if (error) {
                     throw new Error(
-                        "Designation was saved, but the previous membership could not be deactivated: " +
-                        error.message
+                        "Designation was saved, but the previous membership " +
+                        "could not be deactivated: " + error.message
                     );
                 }
             }
@@ -774,17 +934,26 @@
 
                 saveButton.addEventListener("click", async () => {
                     const newDesignation = select.value;
+
                     const currentDesignation =
                         designationsByProfile.get(profileId)?.designation || "";
 
                     if (newDesignation === currentDesignation) {
-                        showMessage("No designation changes to save.", "success");
+                        showMessage(
+                            "No designation changes to save.",
+                            "success"
+                        );
                         return;
                     }
 
-                    const applicant = applicants.find(item => item.id === profileId);
+                    const applicant = applicants.find(
+                        item => item.id === profileId
+                    );
+
                     const applicantName =
-                        applicant?.full_name || applicant?.email || "this applicant";
+                        applicant?.full_name ||
+                        applicant?.email ||
+                        "this applicant";
 
                     const confirmed = confirm(
                         `Save the designation for ${applicantName}?\n\n` +
@@ -808,9 +977,13 @@
                         );
 
                         await loadAllData();
+
                     } catch (error) {
                         console.error(error);
-                        showMessage(error.message || "Could not save designation.");
+
+                        showMessage(
+                            error.message || "Could not save designation."
+                        );
 
                         saveButton.disabled = false;
                         saveButton.textContent = "Save Designation";
@@ -821,25 +994,30 @@
             });
         }
 
-        document.getElementById("logoutButton").addEventListener("click", async () => {
-            const { error } = await supabase.auth.signOut();
+        document
+            .getElementById("logoutButton")
+            .addEventListener("click", async () => {
+                const { error } = await supabase.auth.signOut();
 
-            if (error) {
-                showMessage("Could not sign out. Please try again.");
-                return;
-            }
+                if (error) {
+                    showMessage("Could not sign out. Please try again.");
+                    return;
+                }
 
-            window.location.replace("../login.html");
-        });
+                window.location.replace("../login.html");
+            });
 
         initializePage().catch(error => {
             console.error(error);
+
             showMessage(
                 error.message ||
                 "Something went wrong while loading research management."
             );
         });
+
     </script>
+
 </body>
 
 </html>
