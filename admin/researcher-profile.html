@@ -526,6 +526,7 @@
             }
         }
 
+
         function renderApplicantCard(applicant, serial) {
             const designation = designationsByProfile.get(applicant.id);
             const membership = membershipsByProfile.get(applicant.id);
@@ -537,120 +538,126 @@
             const links = [
                 ["GitHub", applicant.github_url],
                 ["LinkedIn", applicant.linkedin_url],
-                ["Scholar", applicant.google_scholar_url],
+                ["Google Scholar", applicant.google_scholar_url],
                 ["Portfolio", applicant.portfolio_url]
             ].filter(([, url]) => isSafeURL(url));
 
             const designationOptions = `
-                <option value="">Unassigned</option>
-                ${designations.map(item => `
-                    <option value="${item.value}"
-                        ${designation?.designation === item.value ? "selected" : ""}>
-                        ${item.label}
-                    </option>
-                `).join("")}
-            `;
+        <option value="">Unassigned</option>
+        ${designations.map(item => `
+            <option value="${item.value}"
+                ${designation?.designation === item.value ? "selected" : ""}>
+                ${item.label}
+            </option>
+        `).join("")}
+    `;
 
             const photo = applicant.avatar_url
                 ? `<img src="${escapeHTML(applicant.avatar_url)}"
-                    alt="${escapeHTML(applicant.full_name || "Applicant")} photo"
-                    class="applicant-photo" loading="lazy">`
+            alt="${escapeHTML(applicant.full_name || "Applicant")} photo"
+            class="applicant-photo" loading="lazy">`
                 : `<div class="applicant-placeholder">No Photo</div>`;
 
             const interestsHTML = interests.length
                 ? interests.map(interest =>
                     `<span class="interest-tag">${escapeHTML(interest)}</span>`
                 ).join("")
-                : `<span class="text-gray-400 text-xs">Not provided</span>`;
+                : `<span class="text-gray-400 text-sm">Not provided</span>`;
 
             const cvHTML = applicant.cv_url
-                ? `<a href="${escapeHTML(applicant.cv_url)}" target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 font-semibold text-[#5C1524] hover:underline">
-                    View CV <span aria-hidden="true">↗</span>
-                   </a>`
-                : `<span class="text-xs text-gray-400">CV unavailable</span>`;
+                ? `<a href="${escapeHTML(applicant.cv_url)}"
+            target="_blank" rel="noopener noreferrer"
+            class="font-semibold text-[#5C1524] hover:underline">
+            View CV ↗
+           </a>`
+                : `<span class="text-gray-400">CV unavailable</span>`;
 
             return `
-                <article
-                    class="applicant-card bg-white border border-gray-200 rounded-xl p-3 sm:p-4"
-                    data-profile-id="${escapeHTML(applicant.id)}">
+        <article
+            class="applicant-card bg-white border border-gray-200 rounded-xl"
+            data-profile-id="${escapeHTML(applicant.id)}">
 
-                    <div class="applicant-number">${serial}</div>
+            <div class="applicant-number">${serial}</div>
 
-                    <div class="shrink-0">
-                        ${photo}
-                    </div>
+            <div>
+                ${photo}
+            </div>
 
-                    <div class="min-w-0">
-                        <h3 class="font-bold text-gray-900 text-sm sm:text-base break-words">
-                            ${escapeHTML(applicant.full_name || "Unnamed Applicant")}
-                        </h3>
+            <div class="applicant-info">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <h3 class="font-bold text-gray-900 text-base">
+                        ${escapeHTML(applicant.full_name || "Unnamed Applicant")}
+                    </h3>
 
-                        <p class="text-xs text-gray-500 break-all mt-0.5">
-                            ${escapeHTML(applicant.email || "No email")}
+                    <span class="text-sm text-gray-500 break-all">
+                        ${escapeHTML(applicant.email || "No email")}
+                    </span>
+                </div>
+
+                <div class="applicant-meta">
+                    <span><strong>University:</strong> ${escapeHTML(applicant.university || "—")}</span>
+                    <span><strong>Department:</strong> ${escapeHTML(applicant.department || "—")}</span>
+                    <span><strong>Degree:</strong> ${escapeHTML(applicant.degree_level || "—")}</span>
+                </div>
+
+                <div class="applicant-interests">
+                    <strong class="text-sm text-gray-700 mr-1">Research Interests:</strong>
+                    ${interestsHTML}
+                </div>
+
+                <div class="applicant-links">
+                    ${cvHTML}
+
+                    ${links.map(([label, url]) => `
+                        <a href="${escapeHTML(url)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-gray-600 hover:text-[#5C1524] hover:underline">
+                            ${label}
+                        </a>
+                    `).join("")}
+
+                    ${!applicant.avatar_path
+                    ? `<span class="text-amber-700">Photo not uploaded</span>`
+                    : ""}
+                </div>
+            </div>
+
+            <div class="applicant-actions">
+                <div class="designation-heading">
+                    <p class="text-xs font-bold uppercase tracking-wide text-gray-500">
+                        Current Designation
+                    </p>
+
+                    <p class="text-sm font-semibold text-gray-800 mt-1">
+                        ${escapeHTML(getDesignationLabel(designation?.designation))}
+                    </p>
+
+                    ${membership ? `
+                        <p class="text-sm text-gray-600 mt-1">
+                            Membership: ${getStatusBadge(membership.status)}
                         </p>
+                    ` : ""}
+                </div>
 
-                        <div class="mt-1 text-xs text-gray-600 leading-relaxed">
-                            <span>${escapeHTML(applicant.university || "University not provided")}</span>
-                            <span class="mx-1 text-gray-300">|</span>
-                            <span>${escapeHTML(applicant.department || "Department not provided")}</span>
-                            <span class="mx-1 text-gray-300">|</span>
-                            <span>${escapeHTML(applicant.degree_level || "Degree not provided")}</span>
-                        </div>
+                <label class="text-xs font-bold uppercase tracking-wide text-gray-500"
+                    for="designation-${escapeHTML(applicant.id)}">
+                    Assign Designation
+                </label>
 
-                        <div class="mt-2">
-                            <p class="text-xs font-bold text-gray-700">Research Interests</p>
-                            <div class="mt-0.5">${interestsHTML}</div>
-                        </div>
+                <select
+                    id="designation-${escapeHTML(applicant.id)}"
+                    class="designation-select select select-bordered select-sm w-full">
+                    ${designationOptions}
+                </select>
 
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs">
-                            ${cvHTML}
-                            ${links.map(([label, url]) => `
-                                <a href="${escapeHTML(url)}" target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="text-gray-500 hover:text-[#5C1524] hover:underline">
-                                    ${label}
-                                </a>
-                            `).join("")}
-                            ${!applicant.avatar_path ? `
-                                <span class="text-amber-700">Photo not uploaded</span>
-                            ` : ""}
-                        </div>
-                    </div>
-
-                    <div class="applicant-actions flex flex-col gap-2">
-                        <div class="designation-heading">
-                            <p class="text-xs font-bold uppercase tracking-wide text-gray-500">
-                                Current Designation
-                            </p>
-                            <p class="text-sm font-semibold text-gray-800 mt-0.5">
-                                ${escapeHTML(getDesignationLabel(designation?.designation))}
-                            </p>
-                            ${membership ? `
-                                <p class="text-xs text-gray-500 mt-1">
-                                    Membership: ${getStatusBadge(membership.status)}
-                                </p>
-                            ` : ""}
-                        </div>
-
-                        <label class="text-xs font-bold uppercase tracking-wide text-gray-500"
-                            for="designation-${escapeHTML(applicant.id)}">
-                            Assign Designation
-                        </label>
-
-                        <select id="designation-${escapeHTML(applicant.id)}"
-                            class="designation-select select select-bordered select-sm w-full">
-                            ${designationOptions}
-                        </select>
-
-                        <button type="button"
-                            class="save-designation btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
-                            Save Designation
-                        </button>
-                    </div>
-                </article>
-            `;
+                <button type="button"
+                    class="save-designation btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
+                    Save Designation
+                </button>
+            </div>
+        </article>
+    `;
         }
 
         function isSafeURL(value) {
