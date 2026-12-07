@@ -1191,13 +1191,54 @@
         function addTextElement(parent, tag, className, text) { const el = document.createElement(tag); el.className = className; el.textContent = text ?? ""; parent.appendChild(el); return el; }
 
         function initials(name) { return (name || "R").trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() || "").join("") || "R"; }
+
+
         function setAvatarElements(url, name) {
-            const imageIds = ["sidebarAvatar", "headerAvatar", "profileAvatarPreview"];
-            const fallbackIds = ["sidebarAvatarFallback", "headerAvatarFallback", "profileAvatarFallback"];
-            imageIds.forEach(id => { const img = $(id); if (url) { img.src = url; img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; } });
-            fallbackIds.forEach(id => { const el = $(id); el.textContent = initials(name); el.hidden = Boolean(url); });
-            if ($("removeAvatarButton")) $("removeAvatarButton").disabled = !currentAvatarPath && !previewObjectUrl;
+            const imageIds = [
+                "sidebarAvatar",
+                "headerAvatar",
+                "profileAvatarPreview"
+            ];
+
+            const fallbackIds = [
+                "sidebarAvatarFallback",
+                "headerAvatarFallback",
+                "profileAvatarFallback"
+            ];
+
+            imageIds.forEach(id => {
+                const img = $(id);
+                if (!img) {
+                    console.warn(`Missing avatar image element: #${id}`);
+                    return;
+                }
+
+                if (url) {
+                    img.src = url;
+                    img.hidden = false;
+                } else {
+                    img.removeAttribute("src");
+                    img.hidden = true;
+                }
+            });
+
+            fallbackIds.forEach(id => {
+                const element = $(id);
+                if (!element) {
+                    console.warn(`Missing avatar fallback element: #${id}`);
+                    return;
+                }
+
+                element.textContent = initials(name);
+                element.hidden = Boolean(url);
+            });
+
+            const removeButton = $("removeAvatarButton");
+            if (removeButton) {
+                removeButton.disabled = !currentAvatarPath && !previewObjectUrl;
+            }
         }
+
         async function refreshAvatar() {
             try {
                 const photo = await getProfilePhoto(supabase, currentUser.id);
@@ -1684,7 +1725,10 @@
 
             assignedProjects = await loadMyProjects(user.id); populateProjectOptions(); if (!assignedProjects.length) { $("newReportButton").disabled = true; $("newReportButton").title = "You need an assigned project before creating a progress report."; }
             await Promise.all([loadMyProgressReports(), loadMyTasks(), loadMyFeedback(), loadMyMeetings()]);
-            $("removeAvatarButton").disabled = !currentAvatarPath;
+            const removeButton = $("removeAvatarButton");
+            if (removeButton) {
+                removeButton.disabled = !currentAvatarPath;
+            }
         }
 
         $("signOutButton").addEventListener("click", async () => { await supabase.auth.signOut(); window.location.replace("./login.html"); });
