@@ -198,12 +198,15 @@
                         <div class="space-y-4">
                             <div>
                                 <h3 class="font-semibold text-gray-800">Project supervisor</h3>
-                                <p class="mt-1 text-sm text-gray-500">Select one eligible person to supervise this project. A person can supervise only one project at a time.</p>
+                                <p class="mt-1 text-sm text-gray-500">Select one eligible person to supervise this
+                                    project. A person can supervise only one project at a time.</p>
                             </div>
-                            <select id="projectSupervisor" name="supervisor_id" class="select select-bordered w-full bg-white">
+                            <select id="projectSupervisor" name="supervisor_id"
+                                class="select select-bordered w-full bg-white">
                                 <option value="">No supervisor assigned</option>
                             </select>
-                            <p class="text-xs text-gray-500">Eligible candidates include Founders, Research Advisors, and applicants with an accepted application.</p>
+                            <p class="text-xs text-gray-500">Eligible candidates include Founders, Research Advisors,
+                                and applicants with an accepted application.</p>
                         </div>
 
                         <div class="divider"></div>
@@ -211,7 +214,7 @@
                         <!-- Researchers -->
                         <div class="space-y-4">
                             <div>
-                                <h3 class="font-semibold text-gray-800">Researcher assignments</h3>
+                                <h3 class="font-semibold text-gray-800">Research Associate</h3>
                                 <p class="mt-1 text-sm text-gray-500">
                                     Select the active AIRC researchers who will work on this project.
                                 </p>
@@ -529,11 +532,11 @@
             select.replaceChildren(new Option("Loading eligible supervisors...", ""));
 
             const [{ data: leadershipProfiles, error: leadershipError },
-                   { data: acceptedApplications, error: applicationsError }] = await Promise.all([
-                supabase.from("profiles").select("id, full_name, email, role")
-                    .in("role", ["founder", "advisor"]).order("full_name"),
-                supabase.from("applications").select("applicant_id").eq("status", "accepted")
-            ]);
+                { data: acceptedApplications, error: applicationsError }] = await Promise.all([
+                    supabase.from("profiles").select("id, full_name, email, role")
+                        .in("role", ["founder", "advisor"]).order("full_name"),
+                    supabase.from("applications").select("applicant_id").eq("status", "accepted")
+                ]);
 
             if (leadershipError || applicationsError) {
                 console.error("Could not load supervisor candidates:", leadershipError || applicationsError);
@@ -650,8 +653,8 @@
                     .eq("project_id", projectId);
 
                 if (assignmentError) {
-                    console.error("Could not load project researcher assignments:", assignmentError);
-                    researcherList.textContent = "Could not load existing researcher assignments.";
+                    console.error("Could not load project research associate:", assignmentError);
+                    researcherList.textContent = "Could not load existing research associate.";
                     return;
                 }
 
@@ -796,7 +799,7 @@
             }
         }
 
-        // Save researcher assignments.
+        // Save research associate.
         async function saveResearcherAssignments(savedProjectId, userId) {
             const selectedIds = Array.from(
                 document.querySelectorAll('input[name="projectResearchers"]:checked')
