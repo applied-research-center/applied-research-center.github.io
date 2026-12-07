@@ -261,66 +261,19 @@
                         </article>
                     </div>
 
-                    <div class="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+                    <div class="grid gap-5">
                         <section class="portal-card p-5 sm:p-6">
                             <div class="flex items-center justify-between gap-3">
                                 <div>
                                     <h2 class="text-lg font-bold">My Research Projects</h2>
                                     <p class="mt-1 text-sm text-gray-500">A quick look at your current assignments.</p>
-                                </div><button class="text-sm font-semibold text-[#5C1524] hover:underline"
-                                    data-open-panel="projects">View all</button>
+                                </div>
                             </div>
                             <div id="overviewProjectList" class="mt-5 space-y-3">
-                                <p class="text-sm text-gray-500">Loading projects...</p>
+                                <p class="text-sm text-gray-500" data-open-panel="projects">Loading projects...</p>
                             </div>
                         </section>
                         <div class="space-y-5">
-                            <section class="portal-card p-5 sm:p-6">
-                                <h2 class="text-lg font-bold">My Project Supervisors</h2>
-                                <p class="mt-1 text-sm text-gray-500">Supervisors overseeing your assigned projects.</p>
-                                <div id="overviewSupervisors" class="mt-5 space-y-3">
-                                    <p class="text-sm text-gray-500">Loading project supervisors...</p>
-                                </div>
-                            </section>
-                            <section class="portal-card p-5 sm:p-6">
-                                <h2 class="text-lg font-bold">Quick Access</h2>
-                                <p class="mt-1 text-sm text-gray-500">Continue with your research activities.</p>
-                                <div class="mt-5 space-y-2">
-                                    <button
-                                        class="flex w-full items-center justify-between rounded-xl border border-[#EEE8E9] p-4 text-left hover:border-[#D7BBC2] hover:bg-[#FCF9FA]"
-                                        data-open-panel="reports"><span><span
-                                                class="block text-sm font-semibold">Progress
-                                                Reports</span><span class="mt-1 block text-xs text-gray-500">Create or
-                                                review your submissions</span></span><span
-                                            class="text-[#5C1524]">→</span></button>
-                                    <button
-                                        class="flex w-full items-center justify-between rounded-xl border border-[#EEE8E9] p-4 text-left hover:border-[#D7BBC2] hover:bg-[#FCF9FA]"
-                                        data-open-panel="tasks"><span><span class="block text-sm font-semibold">My
-                                                Tasks</span><span class="mt-1 block text-xs text-gray-500">Review
-                                                deadlines
-                                                and update task progress</span></span><span
-                                            class="text-[#5C1524]">→</span></button>
-                                    <button
-                                        class="flex w-full items-center justify-between rounded-xl border border-[#EEE8E9] p-4 text-left hover:border-[#D7BBC2] hover:bg-[#FCF9FA]"
-                                        data-open-panel="feedback"><span><span
-                                                class="block text-sm font-semibold">Mentor
-                                                Feedback</span><span class="mt-1 block text-xs text-gray-500">Read
-                                                guidance
-                                                from your mentors</span></span><span
-                                            class="text-[#5C1524]">→</span></button>
-                                    <button
-                                        class="flex w-full items-center justify-between rounded-xl border border-[#EEE8E9] p-4 text-left hover:border-[#D7BBC2] hover:bg-[#FCF9FA]"
-                                        data-open-panel="meetings"><span><span
-                                                class="block text-sm font-semibold">Meetings</span><span
-                                                class="mt-1 block text-xs text-gray-500">View meetings and respond to
-                                                invitations</span></span><span class="text-[#5C1524]">→</span></button>
-                                    <button
-                                        class="flex w-full items-center justify-between rounded-xl border border-[#EEE8E9] p-4 text-left hover:border-[#D7BBC2] hover:bg-[#FCF9FA]"
-                                        data-open-panel="profile"><span><span class="block text-sm font-semibold">My
-                                                Profile</span><span class="mt-1 block text-xs text-gray-500">Update your
-                                                details and photo</span></span><span
-                                            class="text-[#5C1524]">→</span></button>
-                                </div>
                             </section>
                         </div>
                     </div>
@@ -1112,7 +1065,6 @@
                 return {
                     loadMyProjectTeam,
                     renderFullProjectCard,
-                    renderSupervisorOverview
                 };
 
             }) ();
@@ -1120,7 +1072,6 @@
             const {
                 loadMyProjectTeam,
                 renderFullProjectCard,
-                renderSupervisorOverview
             } = ProjectUI;
 
 
