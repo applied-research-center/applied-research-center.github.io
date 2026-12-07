@@ -1068,12 +1068,12 @@
             const result = await getProfilePhoto(supabase, user.id);
             profilePhotoUrl = result?.avatar_url || "";
 
-            const imageElements = {
-                headerAvatar: $("headerAvatar"),
-                profilePhoto: $("profilePhoto")
-            };
+            const imageElements = [
+                $("headerAvatar"),
+                $("profilePhoto")
+            ];
 
-            Object.values(imageElements).forEach(img => {
+            imageElements.forEach(img => {
                 if (!img) return;
 
                 img.hidden = !profilePhotoUrl;
@@ -1099,7 +1099,10 @@
                 profileInitial.hidden = Boolean(profilePhotoUrl);
             }
 
-            $("removePhotoButton").disabled = !result?.avatar_path;
+            const removePhotoButton = $("removePhotoButton");
+            if (removePhotoButton) {
+                removePhotoButton.disabled = !result?.avatar_path;
+            }
         }
 
         function populateProfile() { const fields = { profileFullName: profile.full_name, profileEmail: user.email, profileUniversity: profile.university, profileDepartment: profile.department, profileDesignation: profile.organizational_title, profileDegreeLevel: profile.degree_level, profileResearchInterests: Array.isArray(profile.research_interests) ? profile.research_interests.join(", ") : profile.research_interests, profileGithub: profile.github_url, profileLinkedin: profile.linkedin_url, profileScholar: profile.google_scholar_url, profilePortfolio: profile.portfolio_url }; Object.entries(fields).forEach(([id, value]) => $(id).value = value || ""); $("profileInitial").textContent = initials(profile.full_name || user.email); }
