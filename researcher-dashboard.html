@@ -1061,9 +1061,7 @@
             }
 
             return {
-                formatStatus,
                 loadMyProjectTeam,
-                renderPersonCard,
                 renderFullProjectCard,
                 renderSupervisorOverview
             };
@@ -1076,7 +1074,7 @@
             renderSupervisorOverview
         } = ProjectUI;
 
-        
+
         // ---- TaskUI (inline helpers) ----
         const TaskUI = (() => {
             // Small helpers shared by the advisor dashboard, researcher dashboard and admin tasks page.
@@ -1253,27 +1251,110 @@
             addTextElement(card, "p", "mt-4 text-xs text-gray-400", dates); parent.appendChild(card);
         }
 
+
         async function loadMyProjects(profileId) {
-            const projectList = $("projectList"), overviewList = $("overviewProjectList");
-            const { data: assignments, error: assignmentError } = await supabase.from("project_researchers").select("project_id").eq("profile_id", profileId);
-            if (assignmentError) { console.error("Project assignment error:", assignmentError); projectList.textContent = "Unable to load your project assignments."; overviewList.textContent = "Unable to load projects."; $("overviewSupervisors").textContent = "Unable to load advisors."; $("projectCount").textContent = "—"; return []; }
-            if (!assignments?.length) { projectList.textContent = "No projects have been assigned to you yet."; overviewList.textContent = "No assigned projects yet."; $("overviewSupervisors").textContent = "No advisor has been assigned yet."; $("projectCount").textContent = "0"; return []; }
+            const projectList = $("projectList");
+            const overviewList = $("overviewProjectList");
+            const supervisorList = $("overviewSupervisors");
+
+            const { data: assignments, error: assignmentError } = await supabase
+                .from("project_researchers")
+                .select("project_id")
+                .eq("profile_id", profileId);
+
+            if (assignmentError) {
+                console.error("Project assignment error:", assignmentError);
+                projectList.textContent = "Unable to load your project assignments.";
+                overviewList.textContent = "Unable to load projects.";
+                supervisorList.textContent = "Unable to load project supervisors.";
+                $("projectCount").textContent = "—";
+                return [];
+            }
+
+            if (!assignments?.length) {
+                projectList.textContent = "No projects have been assigned to you yet.";
+                overviewList.textContent = "No assigned projects yet.";
+                supervisorList.textContent = "No project supervisors to display.";
+                $("projectCount").textContent = "0";
+                assignedProjects = [];
+                return [];
+            }
+
             const projectIds = [...new Set(assignments.map(item => item.project_id))];
-            let { data: projects, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,description,objectives,methodology,status,start_date,expected_end_date,archived_at,created_at,supervisor_id").in("id", projectIds).is("archived_at", null);
-            if (projectError) { console.warn("Full project details unavailable, falling back to summary fields:", projectError); ({ data: projects, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,status,start_date,expected_end_date,archived_at, supervisor_id").in("id", projectIds).is("archived_at", null)); }
-            if (projectError) { console.error("Project loading error:", projectError); projectList.textContent = "Unable to load your project information."; overviewList.textContent = "Unable to load projects."; $("overviewSupervisors").textContent = "Unable to load advisors."; $("projectCount").textContent = "—"; return []; }
-            assignedProjects = projects || []; $("projectCount").textContent = assignedProjects.length;
-            projectList.replaceChildren(); overviewList.replaceChildren();
-            if (!assignedProjects.length) { projectList.textContent = "No active assigned projects are available."; overviewList.textContent = "No active projects yet."; $("overviewSupervisors").textContent = "No advisor has been assigned yet."; return []; }
 
-            const projectTeam = projectTeamData = await loadMyProjectTeam(assignedProjects);
+            let { data: projects, error: projectError } = await supabase
+                .from("projects")
+                .select("id,title,research_area,summary,description,objectives,methodology,status,start_date,expected_end_date,archived_at,created_at,supervisor_id")
+                .in("id", projectIds)
+                .is("archived_at", null);
 
-            assignedProjects.forEach(project => { projectList.appendChild(renderFullProjectCard(project, projectTeam)); renderProjectCard(overviewList, project, true); });
-            renderSupervisorOverview(
-                $("overviewSupervisors"),
-                projectTeam,
-                assignedProjects
-            );
+            if (projectError) {
+                console.warn("Full project details unavailable. Trying summary fields:", projectError);
+
+                ({ data: projects, error: projectError } = await supabase
+                    .from("projects")
+                    .select("id,title,research_area,summary,status,start_date,expected_end_date,archived_at,supervisor_id")
+                    .in("id", projectIds)
+                    .is("archived_at", null));
+            }
+
+            if (projectError) {
+                console.error("Project loading error:", projectError);
+                projectList.textContent = "Unable to load your project information.";
+                overviewList.textContent = "Unable to load projects.";
+                supervisorList.textContent = "Unable to load project supervisors.";
+                $("projectCount").textContent = "—";
+                return [];
+            }
+
+            assignedProjects = projects || [];
+            $("projectCount").textContent = assignedProjects.length;
+
+            projectList.replaceChildren();
+            overviewList.replaceChildren();
+
+            if (!assignedProjects.length) {
+                projectList.textContent = "No active assigned projects are available.";
+                overviewList.textContent = "No active projects yet.";
+                supervisorList.textContent = "No project supervisors to display.";
+                return [];
+            }
+
+            let projectTeam;
+
+            try {
+                projectTeam = await loadMyProjectTeam(assignedProjects);
+                projectTeamData = projectTeam;
+            } catch (error) {
+                console.error("Project team loading error:", error);
+
+                projectTeam = {
+                    available: false,
+                    meId: null,
+                    byProject: new Map(),
+                    supervisors: new Map()
+                };
+
+                projectTeamData = projectTeam;
+                supervisorList.textContent = "Unable to load project supervisors.";
+            }
+
+            assignedProjects.forEach(project => {
+                projectList.appendChild(
+                    renderFullProjectCard(project, projectTeam)
+                );
+
+                renderProjectCard(overviewList, project, true);
+            });
+
+            if (projectTeam.available !== false) {
+                renderSupervisorOverview(
+                    supervisorList,
+                    projectTeam,
+                    assignedProjects
+                );
+            }
+
             return assignedProjects;
         }
 
@@ -1594,7 +1675,27 @@
 
         $("signOutButton").addEventListener("click", async () => { await supabase.auth.signOut(); window.location.replace("./login.html"); });
         $("currentYear").textContent = new Date().getFullYear();
-        initializeDashboard();
+
+        initializeDashboard().catch(error => {
+            console.error("Dashboard initialization failed:", error);
+
+            const projectList = $("projectList");
+            const overviewList = $("overviewProjectList");
+            const supervisorList = $("overviewSupervisors");
+
+            if (projectList?.textContent.includes("Loading")) {
+                projectList.textContent = "Unable to load projects.";
+            }
+
+            if (overviewList?.textContent.includes("Loading")) {
+                overviewList.textContent = "Unable to load projects.";
+            }
+
+            if (supervisorList?.textContent.includes("Loading")) {
+                supervisorList.textContent = "Unable to load project supervisors.";
+            }
+        });
+
     </script>
     <script src="./assets/js/main.js" defer></script>
 </body>
