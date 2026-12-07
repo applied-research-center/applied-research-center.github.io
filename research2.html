@@ -4,8 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Computer Vision Research | AIRC</title>
-    <meta name="description" content="Computer vision research at the Applied Intelligence Research Center.">
+    <title>Computer Vision & Visual Intelligence Research | AIRC</title>
+    <meta name="description"
+        content="Explore AIRC's computer vision research directions in medical image analysis, vision-language learning, robust segmentation, computational pathology, and efficient visual AI.">
+    <meta name="theme-color" content="#5C1524">
     <link rel="icon" type="image/png" href="./assets/images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -13,31 +15,27 @@
 </head>
 
 <body class="overflow-x-hidden">
-
-    <!-- Header and navigation -->
     <header class="airc-bg-primary text-white shadow-md">
         <div class="airc-container">
             <div class="navbar !min-h-[72px] !bg-transparent !border-0 !shadow-none px-0">
-
                 <div class="navbar-start">
-                    <a href="./index.html" class="flex items-center gap-3 no-underline whitespace-nowrap">
-                        <img src="./assets/images/logo.png" alt="AIRC Logo" class="h-11 w-auto">
+                    <a href="./index.html" class="flex items-center gap-3 no-underline whitespace-nowrap"
+                        aria-label="Applied Intelligence Research Center home">
+                        <img src="./assets/images/logo.png" alt="AIRC logo" class="h-11 w-auto">
                         <span class="font-semibold text-sm sm:text-base">Applied Intelligence Research Center</span>
                     </a>
                 </div>
-
-                <!-- Desktop navigation -->
                 <nav class="navbar-end hidden lg:flex" aria-label="Main navigation">
                     <ul class="menu menu-horizontal items-center gap-1">
-                        <li><a href="./index.html" class="text-white hover:!text-white font-semibold">Home</a></li>
+                        <li><a href="./index.html" class="text-white hover:!text-white">Home</a></li>
                         <li><a href="./about.html" class="text-white hover:!text-white">About</a></li>
                         <li><a href="./leadership.html" class="text-white hover:!text-white">Leadership</a></li>
                         <li>
                             <details open>
-                                <summary class="text-white">Research</summary>
+                                <summary class="text-white" aria-current="page">Research</summary>
                                 <ul class="dropdown-content z-30 rounded-lg bg-[#42101B] p-2 shadow-xl">
-                                    <li><a href="./research.html" class="text-white hover:!text-white">Artificial
-                                            Intelligence</a></li>
+                                    <li><a href="./research.html" class="text-white hover:!text-white">AI & Machine
+                                            Learning</a></li>
                                     <li><a href="./research2.html" aria-current="page"
                                             class="text-white hover:!text-white">Computer Vision</a></li>
                                 </ul>
@@ -53,15 +51,11 @@
                                 </ul>
                             </details>
                         </li>
-                        <li>
-                            <a href="./join.html"
-                                class="rounded-lg border border-white bg-white font-semibold !text-[#5C1524] hover:!bg-[#F5EAED] px-4">Join
-                                AIRC</a>
-                        </li>
+                        <li><a href="./join.html" data-auth-nav
+                                class="rounded-lg border border-white bg-white px-4 font-semibold !text-[#5C1524] hover:!bg-[#F5EAED]">Join
+                                AIRC</a></li>
                     </ul>
                 </nav>
-
-                <!-- Mobile navigation -->
                 <div class="navbar-end lg:hidden">
                     <div class="dropdown dropdown-end">
                         <button type="button" tabindex="0" class="btn btn-ghost text-white hover:bg-white/10"
@@ -77,160 +71,174 @@
                             <li><a href="./index.html">Home</a></li>
                             <li><a href="./about.html">About AIRC</a></li>
                             <li><a href="./leadership.html">Leadership</a></li>
-                            <li><a href="./research.html">Artificial Intelligence</a></li>
+                            <li><a href="./research.html">AI & Machine Learning</a></li>
                             <li><a href="./research2.html" aria-current="page">Computer Vision</a></li>
                             <li><a href="./journal.html">Journals</a></li>
                             <li><a href="./conference.html">Conferences</a></li>
-                            <li class="mt-2"><a href="./join.html" data-auth-navclass="font-semibold">Join AIRC</a></li>
+                            <li class="mt-2"><a href="./join.html" data-auth-nav class="font-semibold">Join AIRC</a>
+                            </li>
                         </ul>
                     </div>
                 </div>
-
             </div>
         </div>
     </header>
 
     <main>
-        <!-- Page introduction -->
         <section class="airc-bg-light py-16 md:py-20">
             <div class="airc-container text-center">
-                <p class="airc-text-primary mb-4 text-sm font-bold uppercase tracking-widest">Research Areas</p>
+                <p class="airc-text-primary mb-4 text-sm font-bold uppercase tracking-widest">Research at AIRC</p>
                 <h1 class="mx-auto max-w-4xl text-4xl font-bold leading-tight text-gray-900 md:text-5xl">Computer Vision
-                </h1>
-                <p class="mx-auto mt-5 max-w-3xl leading-relaxed text-gray-600">
-                    Research in medical image analysis, image segmentation, object detection, and deep learning-based
-                    visual computing for healthcare applications.
+                    & Visual Intelligence</h1>
+                <p class="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-gray-600 md:text-lg">
+                    We study how machines can interpret visual information with greater accuracy, efficiency,
+                    and reliability, with particular interest in medical imaging and data-limited settings.
                 </p>
             </div>
         </section>
 
-        <!-- Research projects -->
         <section class="bg-white py-16 md:py-20">
             <div class="airc-container">
-                <div class="mx-auto grid max-w-5xl gap-7">
+                <div class="mx-auto mb-10 max-w-3xl text-center">
+                    <p class="airc-text-primary text-xs font-bold uppercase tracking-widest">Core directions</p>
+                    <h2 class="mt-2 text-2xl font-bold text-gray-900 md:text-3xl">Research Themes</h2>
+                    <p class="mt-3 leading-relaxed text-gray-600">
+                        Our interests connect modern visual learning methods with challenging image-analysis problems.
+                    </p>
+                </div>
 
-                    <article class="airc-card p-7 md:p-9">
-                        <div class="mb-4 flex items-center gap-3">
-                            <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">01</span>
-                            <h2 class="text-xl font-bold md:text-2xl">Bronchial / Airway Segmentation</h2>
-                        </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">Minimally invasive procedures like thoracoscopy
-                            can be used for tissue biopsy, but these increase patient burden and may lead to poor
-                            outcomes. As an alternative, bronchoscopy can be used to non-invasively obtain tissue. To
-                            navigate to the target lesion, a guided map of the airway is needed.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">Traditional pixel-based airway segmentation
-                            methods have high false detection rates and cannot detect fine airways. Deep learning-based
-                            methods have been proposed but are limited in detecting fine airways, and labeled training
-                            data is often incomplete.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">To enhance model sensitivity, we propose the
-                            <strong>Encoder-Guided Attention U-Net</strong>. This model can detect deep and fine airways
-                            even with incomplete labels, achieving top performance in ATM’22 Challenge Long-term
-                            Validation Phase for Tree Detected Ratio (TDR) and Branch Detected Ratio (BDR).
+                <div class="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
+                    <article class="airc-card p-6 md:p-8">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-[#5C1524]">01 · Medical imaging
                         </p>
-                        <p class="mt-4 leading-relaxed text-gray-600">This research is conducted in collaboration with
-                            the Department of Pulmonology at Pusan National University Hospital to guide peripheral
-                            lesions for successful early lung cancer biopsies.</p>
+                        <h3 class="text-xl font-bold leading-snug text-gray-900 md:text-2xl">Medical Image Segmentation
+                            and Quantitative Analysis</h3>
+                        <p class="mt-4 leading-relaxed text-gray-600">
+                            Developing and evaluating methods to identify anatomical structures, lesions, and
+                            tissue regions in medical images. Research interests include U-Net variants, attention
+                            mechanisms, transformer-based segmentation, 2D and 3D analysis, and clinically meaningful
+                            evaluation.
+                        </p>
                     </article>
 
-                    <article class="airc-card p-7 md:p-9">
-                        <div class="mb-4 flex items-center gap-3">
-                            <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">02</span>
-                            <h2 class="text-xl font-bold md:text-2xl">Automatic Lung Cancer Detection from PET-CT Images
-                                Using Deep Learning</h2>
-                        </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">Lung cancer has high incidence and mortality, and
-                            early diagnosis is crucial. CT scans may not clearly show lesions, so PET-CT is used for
-                            comprehensive diagnosis.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">PET highlights areas of high metabolism, which may
-                            indicate tumors, but interpretation requires expert knowledge and is time-consuming. Human
-                            interpretation also varies between radiologists.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">To address this, we propose a deep learning model
-                            based on U-Net to automatically detect tumors from PET-CT images. This includes image
-                            registration, mask preprocessing, PET-CT matching, and post-processing for improved
-                            sensitivity.</p>
+                    <article class="airc-card p-6 md:p-8">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-[#5C1524]">02 · Vision-language
+                            AI</p>
+                        <h3 class="text-xl font-bold leading-snug text-gray-900 md:text-2xl">Vision-Language Models for
+                            Image Understanding</h3>
+                        <p class="mt-4 leading-relaxed text-gray-600">
+                            Exploring models that connect visual content with natural language. Potential directions
+                            include image-text representation learning, medical image-report alignment, visual
+                            question answering, grounded interpretation, and domain-specific adaptation of
+                            vision-language foundation models.
+                        </p>
                     </article>
 
-                    <article class="airc-card p-7 md:p-9">
-                        <div class="mb-4 flex items-center gap-3">
-                            <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">03</span>
-                            <h2 class="text-xl font-bold md:text-2xl">Deep Learning-Based Pathology Image Compression
-                            </h2>
-                        </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">Pathology slides are increasingly digitized for
-                            easier management. High-resolution digital slides require large storage capacity, often in
-                            gigabytes per slide.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">Efficient compression is needed to reduce storage
-                            costs and speed up data transmission and access. This research applies deep learning
-                            techniques to compress pathology images while minimizing quality loss and creating
-                            standardized datasets for AI-based diagnosis and disease prediction.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">This project is supported by Seegene Medical
-                            Foundation.</p>
+                    <article class="airc-card p-6 md:p-8">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-[#5C1524]">03 · Robust perception
+                        </p>
+                        <h3 class="text-xl font-bold leading-snug text-gray-900 md:text-2xl">Robust Learning with
+                            Limited and Imperfect Annotations</h3>
+                        <p class="mt-4 leading-relaxed text-gray-600">
+                            Addressing incomplete masks, inconsistent labels, class imbalance, and limited expert
+                            annotation. Relevant methods include semi-supervised and self-supervised learning,
+                            active learning, weak supervision, and learning from noisy labels.
+                        </p>
                     </article>
 
-                    <article class="airc-card p-7 md:p-9">
-                        <div class="mb-4 flex items-center gap-3">
-                            <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">04</span>
-                            <h2 class="text-xl font-bold md:text-2xl">Object Detection Algorithm for Vocal Cord Position
-                                Prediction</h2>
-                        </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">The vocal cords are often difficult to see
-                            directly due to surrounding structures. This study develops an algorithm to predict vocal
-                            cord positions to assist diagnosis even when not visually visible.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">The research is conducted in collaboration with
-                            Pusan National University Hospital and Dongguk University Ilsan Hospital.</p>
+                    <article class="airc-card p-6 md:p-8">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-[#5C1524]">04 · Computational
+                            pathology</p>
+                        <h3 class="text-xl font-bold leading-snug text-gray-900 md:text-2xl">Computational Pathology and
+                            Whole-Slide Image Analysis</h3>
+                        <p class="mt-4 leading-relaxed text-gray-600">
+                            Studying scalable analysis of high-resolution pathology images. Topics include
+                            patch-based and multiple-instance learning, tissue and cell characterization,
+                            weakly supervised diagnosis, efficient image representation, and preservation of
+                            relevant visual detail.
+                        </p>
                     </article>
 
-                    <article class="airc-card p-7 md:p-9">
-                        <div class="mb-4 flex items-center gap-3">
-                            <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] font-bold text-[#5C1524]">05</span>
-                            <h2 class="text-xl font-bold md:text-2xl">Multimodal Health Data Analysis and Explainable AI
-                                for Complex Disease Prediction</h2>
-                        </div>
-                        <p class="mt-4 leading-relaxed text-gray-600">Early detection of abdominal cancers is critical
-                            due to low survival rates. Current research focuses on individual diseases using
-                            single-modal data, limiting understanding of disease progression.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">This research integrates multimodal data,
-                            including health imaging (ultrasound, CT, MR) and PHR (blood tests, lifestyle information),
-                            to analyze relationships and progression paths of metabolic and abdominal diseases.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">Explainable AI and reinforcement learning
-                            optimization are applied to interpret disease risk and progression visually and
-                            quantitatively, enabling early intervention and customized AI solutions.</p>
-                        <p class="mt-4 leading-relaxed text-gray-600">This project is carried out by the consortium of
-                            PNU AI Convergence Center, Pusan National University Hospital, and Seegene Medical
-                            Foundation.</p>
+                    <article class="airc-card p-6 md:p-8">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-[#5C1524]">05 · Generalization
+                        </p>
+                        <h3 class="text-xl font-bold leading-snug text-gray-900 md:text-2xl">Domain Generalization and
+                            Reliable Visual Recognition</h3>
+                        <p class="mt-4 leading-relaxed text-gray-600">
+                            Investigating how visual models can maintain performance across different devices,
+                            institutions, populations, image qualities, and acquisition protocols. Areas of interest
+                            include domain adaptation, out-of-distribution detection, uncertainty estimation,
+                            and robustness assessment.
+                        </p>
                     </article>
 
+                    <article class="airc-card p-6 md:p-8">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-wider text-[#5C1524]">06 · Efficient vision
+                        </p>
+                        <h3 class="text-xl font-bold leading-snug text-gray-900 md:text-2xl">Lightweight and Edge-Aware
+                            Visual AI</h3>
+                        <p class="mt-4 leading-relaxed text-gray-600">
+                            Designing visual models for settings with limited memory, processing power, or network
+                            connectivity. Potential approaches include compact CNNs and vision transformers,
+                            pruning, quantization, distillation, and efficient inference on mobile or edge devices.
+                        </p>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <!-- Recent research -->
         <section class="airc-bg-light py-16 md:py-20">
             <div class="airc-container">
                 <div class="mx-auto max-w-5xl">
-                    <h2 class="text-2xl font-bold md:text-3xl">Recent Research</h2>
-                    <p class="mt-3 max-w-3xl text-gray-600">Additional computer vision research topics listed by the
-                        center include:</p>
-                    <ul class="mt-7 grid gap-3 sm:grid-cols-2">
-                        <li class="airc-card p-5 text-gray-700">Deep learning-based selection of dermoscopy images</li>
-                        <li class="airc-card p-5 text-gray-700">Dual-energy CT for bone marrow edema detection and
-                            analysis</li>
-                        <li class="airc-card p-5 text-gray-700">CT-based bone density prediction</li>
-                        <li class="airc-card p-5 text-gray-700">Ureter tracking in non-contrast lumbar CT scans</li>
-                    </ul>
-                    <div class="mt-10">
-                        <a href="./research.html" class="btn btn-outline">Explore Artificial Intelligence Research</a>
+                    <p class="airc-text-primary mb-3 text-xs font-bold uppercase tracking-widest">Problem areas</p>
+                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Visual AI in Real-World Settings</h2>
+                    <p class="mt-3 max-w-3xl leading-relaxed text-gray-600">
+                        We are interested in visual intelligence problems where reliable interpretation matters and
+                        where computational or data constraints cannot be ignored.
+                    </p>
+                    <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <div class="airc-card p-5">
+                            <h3 class="font-bold text-gray-900">Radiology and Medical Imaging</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-600">Segmentation, detection, registration,
+                                and quantitative analysis across imaging modalities.</p>
+                        </div>
+                        <div class="airc-card p-5">
+                            <h3 class="font-bold text-gray-900">Digital Pathology</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-600">Tissue representation, whole-slide
+                                analysis, and computationally efficient pathology workflows.</p>
+                        </div>
+                        <div class="airc-card p-5">
+                            <h3 class="font-bold text-gray-900">Mobile and Edge Vision</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-600">Practical visual recognition under
+                                limited hardware and deployment resources.</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Contact -->
+        <section class="bg-white py-16 md:py-20">
+            <div class="airc-container">
+                <div class="mx-auto max-w-5xl rounded-2xl border border-[#eadde0] bg-[#fbf8f8] p-7 md:p-10">
+                    <p class="airc-text-primary mb-3 text-xs font-bold uppercase tracking-widest">Research principles
+                    </p>
+                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Beyond Accuracy: Reliability, Efficiency,
+                        and Reproducibility</h2>
+                    <p class="mt-4 max-w-3xl leading-relaxed text-gray-600">
+                        A useful vision system must do more than perform well on a single benchmark. We emphasize
+                        sound experimental design, transparent evaluation, generalization, computational efficiency,
+                        and careful consideration of the limits of automated predictions.
+                    </p>
+                    <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+                        <a href="./research.html" class="btn btn-outline">Explore AI & Machine Learning</a>
+                        <a href="./join.html" data-auth-nav
+                            class="btn border-[#5C1524] bg-[#5C1524] text-white hover:bg-[#42101B]">Explore Joining
+                            AIRC</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <section class="airc-bg-primary py-12 text-white">
             <div class="airc-container">
                 <div class="flex flex-col items-center justify-between gap-7 md:flex-row">
@@ -242,35 +250,22 @@
                             <p class="text-sm text-white/70">Independent Research Center</p>
                         </div>
                     </div>
-
-                    <div class="flex w-full flex-col items-center px-4 py-2 gap-3 sm:w-auto sm:flex-row">
-                        <button id="copyEmailButton" type="button"
-                            class="btn border-white bg-white hover:bg-gray-100">
-                            <a href="mailto:applied.irc@gmail.com"
-                                class="rounded-lg border border-white/40 text-black hover:bg-white/10 hover:!text-red-900">
-                                applied.irc@gmail.com
-                            </a>
-                        </button>
-                    </div>
+                    <a href="mailto:applied.irc@gmail.com"
+                        class="inline-flex items-center justify-center rounded-lg border border-white bg-white px-5 py-3 font-semibold text-[#5C1524] transition hover:bg-[#F5EAED]">applied.irc@gmail.com</a>
                 </div>
-                <p id="copyMessage" class="mt-3 hidden text-right text-sm text-white" aria-live="polite"></p>
             </div>
         </section>
     </main>
 
-    <!-- Footer -->
     <footer class="airc-footer">
         <div class="mt-6 airc-container">
             <div class="grid grid-cols-1 gap-8 text-center md:grid-cols-4 md:text-left">
-
-                <!-- Brand -->
                 <div class="md:col-span-2">
                     <h2 class="text-xl font-bold text-white">Applied Intelligence Research Center</h2>
                     <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-300 md:mx-0">
-                        An independent, non-profit research organization advancing artificial
-                        intelligence through scientific exploration and collaborative research.
+                        An independent research organization advancing artificial intelligence through scientific
+                        exploration and collaborative research.
                     </p>
-
                     <div class="mt-4 flex items-center justify-center gap-3 md:justify-start">
                         <a href="https://www.facebook.com/applied.irc.official" target="_blank"
                             rel="noopener noreferrer" aria-label="AIRC on Facebook"
@@ -281,7 +276,6 @@
                                     d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                             </svg>
                         </a>
-
                         <a href="https://www.linkedin.com/company/applied-irc-official/" target="_blank"
                             rel="noopener noreferrer" aria-label="AIRC on LinkedIn"
                             class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10 hover:!text-white">
@@ -293,8 +287,6 @@
                         </a>
                     </div>
                 </div>
-
-                <!-- Explore -->
                 <div>
                     <h3 class="mb-4 font-semibold text-white">Explore</h3>
                     <ul class="space-y-2 text-sm">
@@ -304,8 +296,6 @@
                         <li><a href="./journal.html">Publications</a></li>
                     </ul>
                 </div>
-
-                <!-- Get Involved -->
                 <div>
                     <h3 class="mb-4 font-semibold text-white">Get Involved</h3>
                     <ul class="space-y-2 text-sm">
@@ -315,24 +305,17 @@
                         <li><a href="./privacy-policy.html">Privacy Policy</a></li>
                     </ul>
                 </div>
-
             </div>
-
-            <!-- Copyright -->
             <div class="mt-10 border-t border-white/15 pt-6 text-center">
-                <p class="text-sm text-gray-400">
-                    &copy; <span id="currentYear"></span> Applied Intelligence Research Center. All rights reserved.
-                    Developed by
-                    <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">
-                        Nazmul Huda Badhon
-                    </a>.
+                <p class="text-sm text-gray-400">&copy; <span id="currentYear"></span> Applied Intelligence Research
+                    Center. All rights reserved. Developed by
+                    <a href="https://nazmulhudabadhon.github.io/" target="_blank" rel="noopener noreferrer"
+                        class="text-white hover:underline">Nazmul Huda Badhon</a>.
                 </p>
             </div>
         </div>
     </footer>
-
     <script src="./assets/js/main.js" defer></script>
-
 </body>
 
 </html>

@@ -6,36 +6,56 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Join AIRC | Applied Intelligence Research Center</title>
     <meta name="description"
-        content="Explore the Student Researcher opportunity at the Applied Intelligence Research Center.">
+        content="Explore student research opportunities at the Applied Intelligence Research Center and learn how to apply.">
+    <meta name="theme-color" content="#5C1524">
     <link rel="icon" type="image/png" href="./assets/images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
-
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./assets/css/style.css">
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
 
         const actions = document.getElementById("recruitmentActions");
+        let requestVersion = 0;
 
-        function showLogin() {
-            actions.innerHTML = `
-            <a href="./login.html"
-                class="btn airc-bg-primary border-0 text-white hover:opacity-90">
-                Applicant Login
-            </a>
-        `;
+        function createAction(label, href, style = "primary") {
+            const link = document.createElement("a");
+            link.href = href;
+            link.textContent = label;
+            link.className = style === "secondary"
+                ? "btn border-[#5C1524] bg-white text-[#5C1524] hover:bg-[#F5EAED]"
+                : "btn airc-bg-primary border-0 text-white hover:opacity-90";
+            return link;
         }
 
-        async function updateRecruitmentActions() {
-            // Default to Applicant Login
-            showLogin();
+        function showLoggedOutActions() {
+            actions.replaceChildren(
+                createAction("Create Applicant Account", "./register.html"),
+                createAction("Applicant Login", "./login.html", "secondary")
+            );
+        }
 
-            const { data: { session }, error } =
-                await supabase.auth.getSession();
+        function showDashboardAction(label, href) {
+            actions.replaceChildren(createAction(label, href));
+        }
 
-            // Logged out or unable to retrieve session
-            if (error || !session) {
-                return;
+        async function updateRecruitmentActions(sessionOverride) {
+            const currentRequest = ++requestVersion;
+            showLoggedOutActions();
+
+            let session = sessionOverride;
+            if (typeof sessionOverride === "undefined") {
+                const { data, error } = await supabase.auth.getSession();
+                if (currentRequest !== requestVersion) return;
+                if (error) {
+                    console.error("Unable to retrieve authentication session:", error);
+                    return;
+                }
+                session = data.session;
             }
+
+            if (!session) return;
 
             const { data: profile, error: profileError } = await supabase
                 .from("profiles")
@@ -43,47 +63,39 @@
                 .eq("id", session.user.id)
                 .maybeSingle();
 
-            // If profile cannot be verified, keep Applicant Login visible
+            if (currentRequest !== requestVersion) return;
+
             if (profileError || !profile) {
                 console.error("Profile verification failed:", profileError);
-                showLogin();
+                showLoggedOutActions();
                 return;
             }
 
             if (profile.role === "applicant") {
-                actions.innerHTML = `
-                <a href="./applicant-dashboard.html"
-                    class="btn airc-bg-primary border-0 text-white hover:opacity-90">
-                    Applicant Dashboard
-                </a>
-            `;
+                showDashboardAction("Applicant Dashboard", "./applicant-dashboard.html");
             } else if (
                 profile.role === "founder" ||
                 profile.role === "recruitment_admin"
             ) {
-                actions.innerHTML = `
-                <a href="./admin/index.html"
-                    class="btn airc-bg-primary border-0 text-white hover:opacity-90">
-                    Admin Dashboard
-                </a>
-            `;
+                showDashboardAction("Admin Dashboard", "./admin/index.html");
+            } else {
+                showLoggedOutActions();
             }
         }
 
-        updateRecruitmentActions();
-
-        supabase.auth.onAuthStateChange(() => {
-            updateRecruitmentActions();
+        // Register the listener first so authentication changes are not missed.
+        // Defer the async work outside the auth callback to avoid blocking Supabase's
+        // internal auth-state processing.
+        supabase.auth.onAuthStateChange((_event, session) => {
+            queueMicrotask(() => updateRecruitmentActions(session));
         });
-    </script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="./assets/css/style.css">
+        updateRecruitmentActions();
+    </script>
 </head>
 
 <body class="overflow-x-hidden">
 
-    <!-- Header and navigation -->
     <header class="airc-bg-primary text-white shadow-md">
         <div class="airc-container">
             <div class="navbar !min-h-[72px] !bg-transparent !border-0 !shadow-none px-0">
@@ -94,7 +106,6 @@
                     </a>
                 </div>
 
-                <!-- Desktop navigation -->
                 <nav class="navbar-end hidden lg:flex" aria-label="Main navigation">
                     <ul class="menu menu-horizontal items-center gap-1">
                         <li><a href="./index.html" class="text-white hover:!text-white">Home</a></li>
@@ -121,13 +132,14 @@
                                 </ul>
                             </details>
                         </li>
-                        <li><a href="./join.html" aria-current="page"
+                        <li>
+                            <a href="./join.html" aria-current="page"
                                 class="rounded-lg border border-white bg-white font-semibold !text-[#5C1524] hover:!bg-[#F5EAED] px-4">Join
-                                AIRC</a></li>
+                                AIRC</a>
+                        </li>
                     </ul>
                 </nav>
 
-                <!-- Mobile navigation -->
                 <div class="navbar-end lg:hidden">
                     <div class="dropdown dropdown-end">
                         <button type="button" tabindex="0" class="btn btn-ghost text-white hover:bg-white/10"
@@ -157,49 +169,52 @@
     </header>
 
     <main>
-        <!-- Page introduction -->
-        <section class="airc-bg-light py-16 md:py-8">
+        <section class="airc-bg-light py-16 md:py-6">
             <div class="airc-container text-center">
                 <p class="airc-text-primary mb-4 text-sm font-bold uppercase tracking-widest">Get Involved</p>
                 <h1 class="mx-auto max-w-4xl text-4xl font-bold leading-tight text-gray-900 md:text-5xl">Join AIRC</h1>
                 <p class="mx-auto mt-5 max-w-3xl leading-relaxed text-gray-600">
-                    We welcome motivated students who are interested in learning, exploring research questions, and
-                    contributing to collaborative work in artificial intelligence.
+                    We welcome motivated students interested in developing research skills, exploring meaningful
+                    questions,
+                    and contributing to collaborative work in artificial intelligence.
                 </p>
             </div>
         </section>
 
-        <!-- Open position -->
-        <section class="bg-white py-16 md:py-8">
+        <section class="bg-white py-16 md:py-14" aria-labelledby="opportunity-heading">
             <div class="airc-container">
                 <div class="mx-auto max-w-5xl">
-                    <div class="mb-8 text-center">
+                    <div class="mb-9 text-center">
                         <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">Current Opportunity</p>
-                        <h2 class="mt-3 text-3xl font-bold text-gray-900 md:text-4xl">Open Position</h2>
+                        <h2 id="opportunity-heading" class="mt-3 text-3xl font-bold text-gray-900 md:text-4xl">Student
+                            Researcher</h2>
+                        <p class="mx-auto mt-3 max-w-2xl leading-relaxed text-gray-600">
+                            AI and Machine Learning
+                        </p>
                     </div>
 
-                    <article class="airc-card p-7 md:p-10">
+                    <article class="airc-card p-6 md:p-10">
                         <div
                             class="flex flex-col gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-start sm:justify-between">
                             <div>
-                                <h3 class="text-2xl font-bold text-gray-900 md:text-3xl">Student Researcher (AI &amp;
-                                    Machine Learning)</h3>
+                                <h3 class="text-xl font-bold text-gray-900 md:text-2xl">Research with AIRC</h3>
                                 <p class="mt-2 text-gray-600">Student research opportunity · Applied Intelligence
                                     Research Center</p>
                             </div>
                             <span
-                                class="inline-flex w-fit items-center rounded-full bg-[#F5EAED] px-4 py-2 text-sm font-semibold text-[#5C1524]">Open
-                                for Applications</span>
+                                class="inline-flex w-fit items-center rounded-full bg-[#F5EAED] px-4 py-2 text-sm font-semibold text-[#5C1524]">
+                                Open for Applications
+                            </span>
                         </div>
 
-                        <div class="mt-7 grid gap-8 md:grid-cols-2">
+                        <div class="mt-8 grid gap-x-10 gap-y-9 md:grid-cols-2">
                             <div>
                                 <h4 class="text-lg font-bold text-gray-900">Research Areas</h4>
                                 <ul class="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-gray-600">
-                                    <li>Artificial Intelligence and Machine Learning</li>
-                                    <li>Deep Learning and Efficient AI</li>
-                                    <li>Computer Vision and Medical Image Analysis</li>
-                                    <li>Data-Centric Machine Learning</li>
+                                    <li>Artificial intelligence and machine learning</li>
+                                    <li>Deep learning and efficient AI</li>
+                                    <li>Computer vision and medical image analysis</li>
+                                    <li>Data-centric machine learning</li>
                                 </ul>
                             </div>
 
@@ -238,24 +253,34 @@
                             </div>
                         </div>
 
-                        <div class="mt-8 rounded-xl bg-[#F8F4F5] p-5 md:p-6">
+                        <div class="mt-9 rounded-xl bg-[#F8F4F5] p-5 md:p-6">
                             <h4 class="font-bold text-gray-900">Who Should Apply?</h4>
                             <p class="mt-2 leading-relaxed text-gray-600">
-                                This opportunity is suitable for students who want to build practical research skills
-                                and develop their understanding of AI and machine learning. Previous publication
-                                experience is not required. Applicants should be curious, responsible, and willing to
-                                learn through regular research activities.
+                                This opportunity is intended for students who want to build practical research skills
+                                and
+                                strengthen their understanding of AI and machine learning. Previous publication
+                                experience
+                                is not required. Applicants should be curious, responsible, and ready to learn through
+                                regular research activities.
                             </p>
                         </div>
 
-                        <div
-                            class="mt-8 flex flex-col gap-3 border-t border-gray-200 pt-7 sm:flex-row sm:items-center sm:justify-between">
-                            <p class="max-w-xl text-sm leading-relaxed text-gray-500">To apply, create an applicant
-                                account and submit your application through the AIRC portal.</p>
-                            <div id="recruitmentActions" class="flex flex-wrap gap-3">
-                                <a href="./login.html" class="btn airc-bg-primary border-0 text-white hover:opacity-90">
-                                    Applicant Login
-                                </a>
+                        <div class="mt-9 border-t border-gray-200 pt-7">
+                            <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                                <div class="max-w-xl">
+                                    <h4 class="font-bold text-gray-900">Ready to Apply?</h4>
+                                    <p class="mt-2 text-sm leading-relaxed text-gray-600">
+                                        Create an applicant account or sign in to access the AIRC application portal.
+                                    </p>
+                                </div>
+                                <div id="recruitmentActions" class="flex flex-wrap gap-3" aria-live="polite">
+                                    <a href="./register.html"
+                                        class="btn airc-bg-primary border-0 text-white hover:opacity-90">Create
+                                        Applicant Account</a>
+                                    <a href="./login.html"
+                                        class="btn border-[#5C1524] bg-white text-[#5C1524] hover:bg-[#F5EAED]">Applicant
+                                        Login</a>
+                                </div>
                             </div>
                         </div>
                     </article>
@@ -263,14 +288,13 @@
             </div>
         </section>
 
-        <!-- Stay connected -->
-        <section class="airc-bg-light py-16 md:py-20">
+        <section class="airc-bg-light py-16 md:py-20" aria-labelledby="joining-questions-heading">
             <div class="airc-container">
                 <div class="mx-auto max-w-4xl text-center">
-                    <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Questions About Joining?</h2>
+                    <h2 id="joining-questions-heading" class="text-2xl font-bold text-gray-900 md:text-3xl">Questions
+                        About Joining?</h2>
                     <p class="mx-auto mt-4 max-w-2xl leading-relaxed text-gray-600">
-                        If you have questions about the position or the application process, contact AIRC by email.
-                        Please review the position details before submitting your application.
+                        If you have questions about the position or application process, contact AIRC by email.
                     </p>
                     <a href="mailto:applied.irc@gmail.com"
                         class="btn airc-bg-primary mt-7 border-0 text-white hover:opacity-90">Contact AIRC</a>
@@ -279,46 +303,15 @@
         </section>
     </main>
 
-    <!-- Contact -->
-    <section class="airc-bg-primary py-12 text-white">
-        <div class="airc-container">
-            <div class="flex flex-col items-center justify-between gap-7 md:flex-row">
-                <div class="flex items-center gap-5">
-                    <img src="./assets/images/logo.png" alt="AIRC logo" class="h-14 w-auto">
-                    <div>
-                        <h2 class="text-xl font-bold text-white">Contact AIRC</h2>
-                        <p class="mt-1 text-white/85">Applied Intelligence Research Center</p>
-                        <p class="text-sm text-white/70">Independent Research Center</p>
-                    </div>
-                </div>
-
-                <div class="flex w-full flex-col items-center px-4 py-2 gap-3 sm:w-auto sm:flex-row">
-                    <button id="copyEmailButton" type="button" class="btn border-white bg-white hover:bg-gray-100">
-                        <a href="mailto:applied.irc@gmail.com"
-                            class="rounded-lg border border-white/40 text-black hover:bg-white/10 hover:!text-red-900">
-                            applied.irc@gmail.com
-                        </a>
-                    </button>
-                </div>
-            </div>
-            <p id="copyMessage" class="mt-3 hidden text-right text-sm text-white" aria-live="polite"></p>
-        </div>
-    </section>
-    </main>
-
-    <!-- Footer -->
     <footer class="airc-footer">
         <div class="mt-6 airc-container">
             <div class="grid grid-cols-1 gap-8 text-center md:grid-cols-4 md:text-left">
-
-                <!-- Brand -->
                 <div class="md:col-span-2">
                     <h2 class="text-xl font-bold text-white">Applied Intelligence Research Center</h2>
                     <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-300 md:mx-0">
-                        An independent, non-profit research organization advancing artificial
-                        intelligence through scientific exploration and collaborative research.
+                        An independent research organization advancing artificial intelligence through scientific
+                        exploration and collaborative research.
                     </p>
-
                     <div class="mt-4 flex items-center justify-center gap-3 md:justify-start">
                         <a href="https://www.facebook.com/applied.irc.official" target="_blank"
                             rel="noopener noreferrer" aria-label="AIRC on Facebook"
@@ -329,7 +322,6 @@
                                     d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                             </svg>
                         </a>
-
                         <a href="https://www.linkedin.com/company/applied-irc-official/" target="_blank"
                             rel="noopener noreferrer" aria-label="AIRC on LinkedIn"
                             class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10 hover:!text-white">
@@ -342,18 +334,17 @@
                     </div>
                 </div>
 
-                <!-- Explore -->
                 <div>
                     <h3 class="mb-4 font-semibold text-white">Explore</h3>
                     <ul class="space-y-2 text-sm">
                         <li><a href="./about.html">About AIRC</a></li>
                         <li><a href="./leadership.html">Leadership</a></li>
                         <li><a href="./research.html">Research</a></li>
-                        <li><a href="./journal.html">Publications</a></li>
+                        <li><a href="./journal.html">Journal Publications</a></li>
+                        <li><a href="./conference.html">Conference Publications</a></li>
                     </ul>
                 </div>
 
-                <!-- Get Involved -->
                 <div>
                     <h3 class="mb-4 font-semibold text-white">Get Involved</h3>
                     <ul class="space-y-2 text-sm">
@@ -363,17 +354,14 @@
                         <li><a href="./privacy-policy.html">Privacy Policy</a></li>
                     </ul>
                 </div>
-
             </div>
 
-            <!-- Copyright -->
             <div class="mt-10 border-t border-white/15 pt-6 text-center">
                 <p class="text-sm text-gray-400">
                     &copy; <span id="currentYear"></span> Applied Intelligence Research Center. All rights reserved.
                     Developed by
-                    <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">
-                        Nazmul Huda Badhon
-                    </a>.
+                    <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">Nazmul Huda
+                        Badhon</a>.
                 </p>
             </div>
         </div>

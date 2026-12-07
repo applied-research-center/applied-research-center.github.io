@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Intern Portal | AIRC</title>
+    <link rel="icon" type="image/png" href="./assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <style>
+        :root {
+            --wine: #5C1524;
+            --bg: #F6F4F3
+        }
+
+        body {
+            background: var(--bg)
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #35101A 0%, #4B1422 100%)
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            width: 100%;
+            padding: .78rem .9rem;
+            border-radius: .8rem;
+            color: #E9DDE0;
+            font-size: .91rem;
+            font-weight: 500;
+            text-align: left
+        }
+
+        .nav:hover,
+        .nav.active {
+            background: #ffffff20;
+            color: #fff
+        }
+
+        .nav.active {
+            box-shadow: inset 3px 0 0 #E9B9C4
+        }
+
+        .panel {
+            display: none
+        }
+
+        .panel.active {
+            display: block
+        }
+
+        .cardx {
+            background: #fff;
+            border: 1px solid #EAE5E5;
+            border-radius: 1rem;
+            box-shadow: 0 5px 22px #2d141a09
+        }
+
+        .stat {
+            width: 2.65rem;
+            height: 2.65rem;
+            display: grid;
+            place-items: center;
+            border-radius: .85rem;
+            background: #F6EAED;
+            color: var(--wine)
+        }
+
+        @media(max-width:767px) {
+            .sidebar {
+                display: none
+            }
+
+            .sidebar.open {
+                display: flex;
+                position: fixed;
+                inset: 0 auto 0 0;
+                width: min(84vw, 300px);
+                z-index: 50;
+                box-shadow: 20px 0 50px #0003
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-[#262326]">
+    <div class="min-h-screen md:flex">
+        <aside id="sidebar"
+            class="sidebar w-[260px] shrink-0 flex-col px-5 py-6 md:flex md:min-h-screen md:sticky md:top-0 md:h-screen">
+            <div class="mb-9 flex items-center gap-3 px-1"><img src="./assets/images/logo.png"
+                    class="h-11 w-11 rounded-xl bg-white object-contain p-1" alt="AIRC">
+                <div class="text-white">
+                    <p class="text-sm font-bold">AIRC</p>
+                    <p class="mt-1 text-[11px] tracking-wide text-white/65">RESEARCH PORTAL</p>
+                </div><button id="closeNav" class="ml-auto text-white md:hidden">✕</button>
+            </div>
+            <div class="mb-7 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] p-3">
+                <div id="sideInitial"
+                    class="grid h-11 w-11 place-items-center rounded-full bg-white/15 font-bold text-white">—</div>
+                <div class="min-w-0">
+                    <p id="sideName" class="truncate text-sm font-semibold text-white">Loading...</p>
+                    <p class="mt-0.5 text-xs text-white/60">Research Intern</p>
+                </div>
+            </div>
+            <p class="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-white/40">Learning workspace</p>
+            <nav class="space-y-1"><button class="nav active" data-panel="overview">▦ Overview</button><button
+                    class="nav" data-panel="learning">▤ Learning Path</button><button class="nav"
+                    data-panel="resources">▧ Resources</button><button class="nav" data-panel="activities">☷ Training
+                    Activities</button><button class="nav" data-panel="mentorship">♙ Mentorship & Feedback</button>
+            </nav>
+            <div class="mt-auto pt-8"><a href="./index.html" class="nav">↗ AIRC Website</a><button id="signOut"
+                    class="nav mt-1">⇥ Sign Out</button>
+                <p class="mt-5 px-3 text-[10px] text-white/40">© <span id="year"></span> AIRC</p>
+            </div>
+        </aside>
+        <div class="min-w-0 flex-1">
+            <header class="sticky top-0 z-30 border-b border-[#EAE5E5] bg-white/95 backdrop-blur">
+                <div class="flex h-[72px] items-center justify-between px-4 sm:px-7 lg:px-10">
+                    <div class="flex items-center gap-3"><button id="openNav" class="md:hidden">☰</button>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[.14em] text-[#8A777C]">Research
+                                development</p>
+                            <p id="pageTitle" class="font-bold text-[#2D2427]">Overview</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p id="headerName" class="text-sm font-semibold">Loading...</p>
+                        <p class="text-xs text-gray-500">Intern learning portal</p>
+                    </div>
+                </div>
+            </header>
+            <main class="mx-auto max-w-[1440px] px-4 py-7 sm:px-7 lg:px-10 lg:py-9">
+                <section id="panel-overview" class="panel active">
+                    <div
+                        class="mb-8 rounded-2xl bg-gradient-to-r from-[#43111E] via-[#5C1524] to-[#7A293B] px-6 py-8 text-white">
+                        <p class="text-xs font-semibold uppercase tracking-[.18em] text-white/65">Applied Intelligence
+                            Research Center</p>
+                        <h1 class="mt-3 text-2xl font-bold sm:text-3xl">Welcome, <span id="welcomeName">Research
+                                Intern</span></h1>
+                        <p class="mt-2 max-w-2xl text-sm leading-6 text-white/75">A structured space to develop research
+                            skills, explore learning materials, complete training activities, and receive mentorship.
+                        </p>
+                    </div>
+                    <div class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <article class="cardx flex items-center gap-4 p-5">
+                            <div class="stat">▤</div>
+                            <div>
+                                <p class="text-sm text-gray-500">Learning Modules</p>
+                                <p class="mt-1 text-2xl font-bold">—</p>
+                            </div>
+                        </article>
+                        <article class="cardx flex items-center gap-4 p-5">
+                            <div class="stat">☷</div>
+                            <div>
+                                <p class="text-sm text-gray-500">Training Activities</p>
+                                <p class="mt-1 text-2xl font-bold">—</p>
+                            </div>
+                        </article>
+                        <article class="cardx flex items-center gap-4 p-5">
+                            <div class="stat">♙</div>
+                            <div>
+                                <p class="text-sm text-gray-500">Mentor</p>
+                                <p class="mt-1 text-sm font-semibold">To be assigned</p>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="grid gap-5 xl:grid-cols-2">
+                        <section class="cardx p-5 sm:p-6">
+                            <h2 class="text-lg font-bold">Your Learning Path</h2>
+                            <p class="mt-1 text-sm text-gray-500">A progressive introduction to research practice.</p>
+                            <div class="mt-5 space-y-3">
+                                <article class="rounded-xl border border-gray-200 p-4">
+                                    <p class="font-semibold">01 · Foundations of Research</p>
+                                    <p class="mt-1 text-sm text-gray-500">Research questions, literature discovery, and
+                                        critical reading.</p>
+                                </article>
+                                <article class="rounded-xl border border-gray-200 p-4">
+                                    <p class="font-semibold">02 · Research Methods & Reproducibility</p>
+                                    <p class="mt-1 text-sm text-gray-500">Experimental design, documentation, and
+                                        reproducible workflows.</p>
+                                </article>
+                                <article class="rounded-xl border border-gray-200 p-4">
+                                    <p class="font-semibold">03 · Practical AI Research</p>
+                                    <p class="mt-1 text-sm text-gray-500">Data handling, model development, evaluation,
+                                        and responsible practice.</p>
+                                </article>
+                            </div>
+                        </section>
+                        <section class="cardx p-5 sm:p-6">
+                            <h2 class="text-lg font-bold">Getting Started</h2>
+                            <p class="mt-1 text-sm text-gray-500">Your internship learning environment.</p>
+                            <ul class="mt-5 space-y-3 text-sm leading-6 text-gray-700 list-disc pl-5">
+                                <li>Follow the learning sequence assigned by AIRC.</li>
+                                <li>Complete training exercises and document your work.</li>
+                                <li>Discuss questions and feedback with your assigned mentor.</li>
+                                <li>Attend relevant research talks, workshops, and seminars.</li>
+                            </ul>
+                            <div class="mt-5 rounded-xl bg-[#F8F3F4] p-4 text-sm text-[#5C1524]">Your assigned modules,
+                                activities, mentor, and progress records will appear here once the internship management
+                                backend is enabled.</div>
+                        </section>
+                    </div>
+                </section>
+                <section id="panel-learning" class="panel">
+                    <h1 class="text-2xl font-bold">Learning Path</h1>
+                    <p class="mt-1 text-sm text-gray-500">Structured stages for research skill development.</p>
+                    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+                        <article class="cardx p-5">
+                            <p class="text-xs font-bold uppercase tracking-wide text-[#8A777C]">Stage 01</p>
+                            <h2 class="mt-2 font-bold">Foundations of Research</h2>
+                            <p class="mt-2 text-sm text-gray-600">Research questions, literature search, critical
+                                reading, citation practices, and research ethics.</p><span
+                                class="badge badge-outline mt-4">Curriculum preview</span>
+                        </article>
+                        <article class="cardx p-5">
+                            <p class="text-xs font-bold uppercase tracking-wide text-[#8A777C]">Stage 02</p>
+                            <h2 class="mt-2 font-bold">Research Methods & Reproducibility</h2>
+                            <p class="mt-2 text-sm text-gray-600">Experimental design, data management, version control,
+                                and reproducible workflows.</p><span class="badge badge-outline mt-4">Curriculum
+                                preview</span>
+                        </article>
+                        <article class="cardx p-5">
+                            <p class="text-xs font-bold uppercase tracking-wide text-[#8A777C]">Stage 03</p>
+                            <h2 class="mt-2 font-bold">Practical AI Research</h2>
+                            <p class="mt-2 text-sm text-gray-600">Problem formulation, model implementation, evaluation,
+                                and responsible AI practice.</p><span class="badge badge-outline mt-4">Curriculum
+                                preview</span>
+                        </article>
+                        <article class="cardx p-5">
+                            <p class="text-xs font-bold uppercase tracking-wide text-[#8A777C]">Stage 04</p>
+                            <h2 class="mt-2 font-bold">Research Communication</h2>
+                            <p class="mt-2 text-sm text-gray-600">Technical writing, presentations, peer feedback, and
+                                research collaboration.</p><span class="badge badge-outline mt-4">Curriculum
+                                preview</span>
+                        </article>
+                    </div>
+                </section>
+                <section id="panel-resources" class="panel">
+                    <h1 class="text-2xl font-bold">Learning Resources</h1>
+                    <p class="mt-1 text-sm text-gray-500">Reading lists, tutorials, tools, and reference materials
+                        selected by AIRC mentors.</p>
+                    <div class="cardx mt-6 p-6 text-sm text-gray-600">No resource library is connected yet. Once the
+                        internship curriculum and resource records are added to the database, assigned materials will
+                        appear here.</div>
+                </section>
+                <section id="panel-activities" class="panel">
+                    <h1 class="text-2xl font-bold">Training Activities</h1>
+                    <p class="mt-1 text-sm text-gray-500">Exercises, assignments, and practical research tasks.</p>
+                    <div class="cardx mt-6 p-6 text-sm text-gray-600">Training activities and submissions require the
+                        internship backend tables and access policies. This section is ready for that integration.</div>
+                </section>
+                <section id="panel-mentorship" class="panel">
+                    <h1 class="text-2xl font-bold">Mentorship & Feedback</h1>
+                    <p class="mt-1 text-sm text-gray-500">Mentor assignments, guidance, and periodic evaluations.</p>
+                    <div class="cardx mt-6 p-6 text-sm text-gray-600">Mentor assignments and feedback will be displayed
+                        here after the internship mentorship workflow is configured.</div>
+                </section>
+                <div id="notice" class="mt-6 text-sm text-gray-600" role="status" aria-live="polite"></div>
+            </main>
+        </div>
+    </div>
+    <script type="module">
+        import { supabase } from "./assets/js/config.js";
+        const $ = id => document.getElementById(id); $("year").textContent = new Date().getFullYear();
+        function switchPanel(name) { document.querySelectorAll(".panel").forEach(x => x.classList.toggle("active", x.id === `panel-${name}`)); document.querySelectorAll(".nav[data-panel]").forEach(x => x.classList.toggle("active", x.dataset.panel === name)); $("pageTitle").textContent = ({ overview: "Overview", learning: "Learning Path", resources: "Resources", activities: "Training Activities", mentorship: "Mentorship & Feedback" })[name] || "Overview"; $("sidebar").classList.remove("open"); }
+        document.querySelectorAll("[data-panel]").forEach(b => b.addEventListener("click", () => switchPanel(b.dataset.panel))); $("openNav").onclick = () => $("sidebar").classList.add("open"); $("closeNav").onclick = () => $("sidebar").classList.remove("open"); $("signOut").onclick = async () => { await supabase.auth.signOut(); location.href = "./login.html"; };
+        async function init() { const { data, error } = await supabase.auth.getUser(); if (error || !data.user) { location.replace("./login.html"); return; } const user = data.user; const { data: p, error: e } = await supabase.from("profiles").select("id,full_name,role").eq("id", user.id).maybeSingle(); if (e) throw e; if (!p) throw new Error("No AIRC profile is associated with this account."); const name = p.full_name || user.email || "Research Intern"; $("sideName").textContent = name; $("headerName").textContent = name; $("welcomeName").textContent = name; $("sideInitial").textContent = name.split(/\s+/).slice(0, 2).map(x => x[0]).join("").toUpperCase(); $("notice").textContent = `Signed in successfully. Current account role: ${p.role}. Internship-specific access and saved learning progress are not yet connected to the database.`; }
+        init().catch(e => { $("notice").textContent = e.message || "Unable to load your intern workspace."; console.error("Intern dashboard:", e); });
+    </script>
+</body>
+
+</html>

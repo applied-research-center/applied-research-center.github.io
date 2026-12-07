@@ -378,7 +378,6 @@
 
             try {
                 // Step 1: Authenticate user
-                showMessage("TEST: NEW LOGIN SCRIPT LOADED");
                 const { data, error } = await supabase.auth.signInWithPassword({
                     email,
                     password,

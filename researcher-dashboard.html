@@ -409,7 +409,8 @@
                 <section id="panel-feedback" class="portal-panel">
                     <div class="mb-6">
                         <h1 class="text-2xl font-bold">Mentor Feedback</h1>
-                        <p class="mt-1 text-sm text-gray-500">Read feedback from your assigned advisors and mentors.</p>
+                        <p class="mt-1 text-sm text-gray-500">Read individual feedback and project-wide academic updates
+                            from AIRC Research Advisors.</p>
                     </div>
                     <div id="feedbackList" class="space-y-4">
                         <div class="portal-card p-6 text-sm text-gray-500">Loading mentor feedback...</div>
@@ -1251,12 +1252,38 @@
 
         async function loadMyFeedback() {
             const list = $("feedbackList");
-            const { data, error } = await supabase.from("advisory_feedback")
-                .select("id,project_id,report_id,researcher_id,author_id,feedback,feedback_type,status,created_at,updated_at")
-                .eq("researcher_id", currentUser.id).order("created_at", { ascending: false });
-            if (error) { console.error("Feedback loading error:", error); showEmptyState(list, `Unable to load mentor feedback: ${error.message}`); return; }
-            const feedbackRows = data || []; list.replaceChildren();
-            if (!feedbackRows.length) { showEmptyState(list, "No mentor feedback has been shared with you yet."); return; }
+            const columns = "id,project_id,report_id,researcher_id,author_id,feedback,feedback_type,status,created_at,updated_at";
+
+            const { data: directFeedback, error: directError } = await supabase.from("advisory_feedback")
+                .select(columns)
+                .eq("researcher_id", currentUser.id)
+                .order("created_at", { ascending: false });
+            if (directError) {
+                console.error("Personal feedback loading error:", directError);
+                showEmptyState(list, `Unable to load mentor feedback: ${directError.message}`);
+                return;
+            }
+
+            let projectFeedback = [];
+            const projectIds = assignedProjects.map(project => project.id);
+            if (projectIds.length) {
+                const { data, error } = await supabase.from("advisory_feedback")
+                    .select(columns)
+                    .is("researcher_id", null)
+                    .in("project_id", projectIds)
+                    .order("created_at", { ascending: false });
+                if (error) {
+                    console.error("Project-wide feedback loading error:", error);
+                    showEmptyState(list, `Unable to load project-wide updates: ${error.message}`);
+                    return;
+                }
+                projectFeedback = data || [];
+            }
+
+            const feedbackRows = [...(directFeedback || []), ...projectFeedback]
+                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            list.replaceChildren();
+            if (!feedbackRows.length) { showEmptyState(list, "No individual feedback or project-wide updates have been shared with you yet."); return; }
             const authorIds = [...new Set(feedbackRows.map(row => row.author_id).filter(Boolean))];
             let authors = [];
             if (authorIds.length) {
@@ -1271,11 +1298,12 @@
                 const heading = document.createElement("div");
                 addTextElement(heading, "h2", "text-base font-bold text-gray-900", formatStatus(item.feedback_type));
                 const project = assignedProjects.find(p => p.id === item.project_id);
-                addTextElement(heading, "p", "mt-1 text-sm text-[#6B2838]", project?.title || "Assigned project");
+                addTextElement(heading, "p", "mt-1 text-sm text-[#6B2838]", project?.title || "Research project");
+                if (!item.researcher_id) addTextElement(heading, "p", "mt-1 text-xs font-semibold text-[#8A5965]", "Project-wide advisory update");
                 head.appendChild(heading); head.appendChild(makeStatusBadge(item.status)); card.appendChild(head);
                 addTextElement(card, "p", "mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-700", item.feedback);
                 addTextElement(card, "p", "mt-3 text-xs text-gray-400", `From: ${authorMap.get(item.author_id) || "Assigned advisor"} · ${new Date(item.created_at).toLocaleString()}`);
-                if (["open", "acknowledged"].includes(item.status)) {
+                if (item.researcher_id === currentUser.id && ["open", "acknowledged"].includes(item.status)) {
                     const actions = document.createElement("div"); actions.className = "mt-5 flex flex-wrap gap-2";
                     if (item.status === "open") {
                         const ack = document.createElement("button"); ack.type = "button"; ack.className = "soft-btn text-sm"; ack.textContent = "Acknowledge";
