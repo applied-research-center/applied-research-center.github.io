@@ -528,22 +528,26 @@
                     supervisors: new Map()
                 };
 
-                const { data: sessionData } = await supabase.auth.getSession();
+                const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+                if (sessionError) throw sessionError;
                 result.meId = sessionData?.session?.user?.id || null;
 
-                // Load Research Associates and Advisors through the existing RPC.
+                // The RPC already returns supervisors, researchers, and advisors.
+                // Using it as the single source avoids a second profiles query that
+                // may be restricted by profile RLS.
                 const { data, error } = await supabase.rpc("get_my_project_team");
-
                 if (error) {
                     console.warn("Could not load project teams:", error.message);
                     return result;
                 }
 
                 result.available = true;
-
-                const rows = data || [];
+                const rows = Array.isArray(data) ? data : [];
+                const seenMembers = new Set();
 
                 rows.forEach(row => {
+                    if (!row?.project_id || !row?.profile_id) return;
+
                     if (!result.byProject.has(row.project_id)) {
                         result.byProject.set(row.project_id, {
                             researchers: [],
@@ -551,106 +555,64 @@
                         });
                     }
 
-                    const team = result.byProject.get(row.project_id);
-                    const member = { ...row, photo: null };
+                    if (row.member_role === "supervisor") {
+                        let supervisor = result.supervisors.get(row.profile_id);
+                        if (!supervisor) {
+                            supervisor = {
+                                ...row,
+                                profile_id: row.profile_id,
+                                member_role: "supervisor",
+                                photo: null,
+                                projects: []
+                            };
+                            result.supervisors.set(row.profile_id, supervisor);
+                        }
+                        if (!supervisor.projects.some(project => project.id === row.project_id)) {
+                            const project = projects.find(item => item.id === row.project_id);
+                            supervisor.projects.push({
+                                id: row.project_id,
+                                title: project?.title || "Research project"
+                            });
+                        }
+                        return;
+                    }
 
-                    (row.member_role === "advisor"
-                        ? team.advisors
-                        : team.researchers
-                    ).push(member);
+                    const group = row.member_role === "advisor" ? "advisors"
+                        : row.member_role === "researcher" ? "researchers"
+                            : null;
+                    if (!group) return;
+
+                    const uniqueKey = `${row.project_id}:${row.member_role}:${row.profile_id}`;
+                    if (seenMembers.has(uniqueKey)) return;
+                    seenMembers.add(uniqueKey);
+                    result.byProject.get(row.project_id)[group].push({
+                        ...row,
+                        photo: null
+                    });
                 });
 
-                // Collect the supervisor IDs assigned to these projects.
-                const supervisorIds = [
-                    ...new Set(
-                        projects
-                            .map(project => project.supervisor_id)
-                            .filter(Boolean)
-                    )
-                ];
-
-                let supervisorProfiles = [];
-
-                if (supervisorIds.length) {
-                    const { data: profiles, error: profileError } = await supabase
-                        .from("profiles")
-                        .select("id,full_name,email,avatar_path,university")
-                        .in("id", supervisorIds);
-
-                    if (profileError) {
-                        console.warn("Could not load project supervisors:", profileError.message);
-                    } else {
-                        supervisorProfiles = profiles || [];
+                const allProfileIds = [...new Set(rows.map(row => row?.profile_id).filter(Boolean))];
+                let photosByProfileId = new Map();
+                if (allProfileIds.length) {
+                    try {
+                        photosByProfileId = await getProfilePhotos(supabase, allProfileIds);
+                    } catch (photoError) {
+                        console.warn("Team profile photos could not be loaded:", photoError);
                     }
                 }
 
-                // Load profile photos for all team members and supervisors.
-                const allProfileIds = [
-                    ...rows.map(row => row.profile_id),
-                    ...supervisorProfiles.map(profile => profile.id)
-                ].filter(Boolean);
-
-                const photosByProfileId = await getProfilePhotos(
-                    supabase,
-                    allProfileIds
-                );
-
-                // Attach photos to Research Associates and Advisors.
-                rows.forEach(row => {
-                    const member = result.byProject
-                        .get(row.project_id)?.[
-                        row.member_role === "advisor" ? "advisors" : "researchers"
-                    ]
-                        .find(person => person.profile_id === row.profile_id);
-
-                    if (!member) return;
-
-                    let photo = photosByProfileId.get(row.profile_id)?.avatar_url || null;
-
-                    if (
-                        !photo &&
-                        row.member_role === "advisor" &&
-                        /^https?:\/\//i.test(row.photo_url || "")
-                    ) {
-                        photo = row.photo_url;
-                    }
-
-                    member.photo = photo;
-                });
-
-                // Build a supervisor directory keyed by profile ID.
-                supervisorProfiles.forEach(profile => {
-                    result.supervisors.set(profile.id, {
-                        profile_id: profile.id,
-                        full_name: profile.full_name,
-                        email: profile.email,
-                        university: profile.university,
-                        photo: photosByProfileId.get(profile.id)?.avatar_url || null,
-                        projects: []
-                    });
-                });
-
-                // Associate each supervisor with their assigned projects.
-                projects.forEach(project => {
-                    if (!project.supervisor_id) return;
-
-                    const supervisor = result.supervisors.get(project.supervisor_id);
-                    if (!supervisor) return;
-
-                    supervisor.projects.push({
-                        id: project.id,
-                        title: project.title
-                    });
-                });
-
-                // Sort team members and supervisors alphabetically.
-                const byName = (a, b) =>
-                    (a.full_name || "").localeCompare(b.full_name || "");
+                const applyPhoto = person => {
+                    const storedPhoto = photosByProfileId?.get(person.profile_id)?.avatar_url || null;
+                    const rpcPhoto = /^https?:\/\//i.test(person.photo_url || "") ? person.photo_url : null;
+                    person.photo = storedPhoto || rpcPhoto;
+                };
 
                 result.byProject.forEach(team => {
-                    team.researchers.sort(byName);
-                    team.advisors.sort(byName);
+                    [...team.researchers, ...team.advisors].forEach(applyPhoto);
+                    team.researchers.sort((a, b) => (a.full_name || "").localeCompare(b.full_name || ""));
+                    team.advisors.sort((a, b) => (a.full_name || "").localeCompare(b.full_name || ""));
                 });
+                result.supervisors.forEach(applyPhoto);
 
                 return result;
             }
@@ -839,9 +801,13 @@
                 supabase
                     .rpc("get_project_progress", { p_project_id: project.id })
                     .then(({ data, error }) => {
-                        if (error) console.error("Could not load task progress:", error);
-                        const counts = !error && Array.isArray(data) && data.length ? data[0] : null;
+                        if (error) throw error;
+                        const counts = Array.isArray(data) && data.length ? data[0] : null;
                         renderProgress(box, project, counts);
+                    })
+                    .catch(error => {
+                        console.error("Could not load task progress:", error);
+                        renderProgress(box, project, null);
                     });
 
                 return section;
@@ -865,13 +831,8 @@
                     .order("sort_order", { ascending: true })
                     .order("created_at", { ascending: true })
                     .then(({ data, error }) => {
+                        if (error) throw error;
                         list.replaceChildren();
-
-                        if (error) {
-                            console.error("Could not load resources:", error);
-                            list.appendChild(el("p", "text-sm text-gray-500", "Resources could not be loaded."));
-                            return;
-                        }
 
                         if (!data || !data.length) {
                             list.appendChild(el("p", "text-sm text-gray-500", "No resources have been added yet."));
@@ -882,17 +843,21 @@
                             const safe = /^https?:\/\//i.test(resource.url || "");
                             const item = el(
                                 safe ? "a" : "p",
-                                "flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-[#5C1524]" + (safe ? " hover:bg-[#F5EAED]" : ""),
+                                "flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-[#5C1524]" + (safe ? " hover:bg-[#F5EAED]" : "")
                             );
                             if (safe) {
                                 item.href = resource.url;
                                 item.target = "_blank";
                                 item.rel = "noopener noreferrer";
                             }
-                            item.appendChild(el("span", "min-w-0 break-words", resource.title));
+                            item.appendChild(el("span", "min-w-0 break-words", resource.title || "Untitled resource"));
                             if (safe) item.appendChild(el("span", "", "↗"));
                             list.appendChild(item);
                         });
+                    })
+                    .catch(error => {
+                        console.error("Could not load resources:", error);
+                        list.replaceChildren(el("p", "text-sm text-gray-500", "Resources could not be loaded."));
                     });
 
                 return section;
@@ -964,9 +929,9 @@
                     ));
                     groups.appendChild(el("div", "border-t border-gray-100"));
                     groups.appendChild(renderTeamGroup(
-                        "Research Associates",
+                        "Research Team Members",
                         team.researchers,
-                        "No Research Associates assigned yet.",
+                        "No researchers assigned yet.",
                         teamData?.meId
                     ));
                     groups.appendChild(el("div", "border-t border-gray-100"));
@@ -1128,6 +1093,15 @@
                     return;
                 }
 
+                img.onerror = () => {
+                    img.hidden = true;
+                    img.removeAttribute("src");
+                    const fallback = $(
+                        id === "headerAvatar" ? "headerAvatarFallback" : "profileAvatarFallback"
+                    );
+                    if (fallback) fallback.hidden = false;
+                };
+
                 if (url) {
                     img.src = url;
                     img.hidden = false;
@@ -1231,6 +1205,8 @@
             }
 
             if (!assignments?.length) {
+                assignedProjects = [];
+                projectTeamData = null;
                 projectList.textContent = "No projects have been assigned to you yet.";
                 overviewList.textContent = "No assigned projects yet.";
                 $("projectCount").textContent = "0";
@@ -1306,44 +1282,155 @@
         }
 
         async function loadMyProgressReports() {
-            const { data: reports, error } = await supabase.from("progress_reports").select("id,project_id,submitted_by,title,reporting_period_start,reporting_period_end,summary,accomplishments,challenges,next_steps,status,submitted_at,reviewed_at,reviewed_by,created_at,updated_at").eq("submitted_by", currentUser.id).order("created_at", { ascending: false });
-            if (error) { console.error("Progress report loading error:", error); reportList.textContent = "Unable to load your progress reports. Please refresh or contact AIRC."; $("reportCount").textContent = "—"; return; }
-            $("reportCount").textContent = reports.length; reportList.replaceChildren();
-            if (!reports.length) { addTextElement(reportList, "div", "portal-card p-8 text-center text-sm text-gray-500", "You have not created any progress reports yet."); return; }
-            reports.forEach(report => {
-                const card = document.createElement("article"); card.className = "portal-card p-5 sm:p-6";
-                const header = document.createElement("div"); header.className = "flex flex-wrap items-start justify-between gap-3";
-                const heading = document.createElement("div"); addTextElement(heading, "h2", "text-base font-bold text-gray-900", report.title); const project = assignedProjects.find(p => p.id === report.project_id); addTextElement(heading, "p", "mt-1 text-sm font-medium text-[#6B2838]", project?.title || "Assigned project"); header.appendChild(heading);
-                addTextElement(header, "span", "rounded-full bg-[#F6EAED] px-3 py-1 text-xs font-semibold text-[#5C1524]", formatStatus(report.status)); card.appendChild(header);
-                addTextElement(card, "p", "mt-4 whitespace-pre-wrap text-sm leading-6 text-gray-600", report.summary);
-                addTextElement(card, "p", "mt-3 text-xs text-gray-400", `Reporting period: ${formatDate(report.reporting_period_start)} – ${formatDate(report.reporting_period_end)}`);
-                if (report.submitted_at) addTextElement(card, "p", "mt-1 text-xs text-gray-400", `Submitted: ${new Date(report.submitted_at).toLocaleString()}`);
-                if (report.reviewed_at) addTextElement(card, "p", "mt-1 text-xs text-gray-400", `Last reviewed: ${new Date(report.reviewed_at).toLocaleString()}`);
-                if (report.status === "revision_requested") addTextElement(card, "p", "mt-3 text-sm font-medium text-amber-700", "Your mentor requested revisions. Update this report and submit it again.");
-                else if (report.status === "reviewed") addTextElement(card, "p", "mt-3 text-sm font-medium text-green-700", "This report has been reviewed.");
-                else if (report.status === "submitted") addTextElement(card, "p", "mt-3 text-sm text-blue-700", "Your report is awaiting review.");
-                const actions = document.createElement("div"); actions.className = "mt-4 flex flex-wrap gap-2";
-                if (["draft", "revision_requested"].includes(report.status)) {
-                    const edit = document.createElement("button"); edit.type = "button"; edit.className = "soft-btn text-sm"; edit.textContent = "Edit"; edit.addEventListener("click", () => openEditReportForm(report)); actions.appendChild(edit);
-                    const submit = document.createElement("button"); submit.type = "button"; submit.className = "primary-btn text-sm"; submit.textContent = "Submit for review"; submit.addEventListener("click", () => submitReport(report.id, submit)); actions.appendChild(submit);
+            try {
+                const { data: reports, error } = await supabase.from("progress_reports")
+                    .select("id,project_id,submitted_by,title,reporting_period_start,reporting_period_end,summary,accomplishments,challenges,next_steps,status,submitted_at,reviewed_at,reviewed_by,created_at,updated_at")
+                    .eq("submitted_by", currentUser.id)
+                    .order("created_at", { ascending: false });
+
+                if (error) throw error;
+                const rows = reports || [];
+                $("reportCount").textContent = rows.length;
+                reportList.replaceChildren();
+
+                if (!rows.length) {
+                    addTextElement(reportList, "div", "portal-card p-8 text-center text-sm text-gray-500", "You have not created any progress reports yet.");
+                    return;
                 }
-                if (actions.childElementCount) card.appendChild(actions); reportList.appendChild(card);
-            });
+
+                rows.forEach(report => {
+                    const card = document.createElement("article");
+                    card.className = "portal-card p-5 sm:p-6";
+                    const header = document.createElement("div");
+                    header.className = "flex flex-wrap items-start justify-between gap-3";
+                    const heading = document.createElement("div");
+                    addTextElement(heading, "h2", "text-base font-bold text-gray-900", report.title || "Untitled report");
+                    const project = assignedProjects.find(p => p.id === report.project_id);
+                    addTextElement(heading, "p", "mt-1 text-sm font-medium text-[#6B2838]", project?.title || "Assigned project");
+                    header.appendChild(heading);
+                    addTextElement(header, "span", "rounded-full bg-[#F6EAED] px-3 py-1 text-xs font-semibold text-[#5C1524]", formatStatus(report.status));
+                    card.appendChild(header);
+                    addTextElement(card, "p", "mt-4 whitespace-pre-wrap text-sm leading-6 text-gray-600", report.summary || "No summary provided.");
+                    addTextElement(card, "p", "mt-3 text-xs text-gray-400", `Reporting period: ${formatDate(report.reporting_period_start)} – ${formatDate(report.reporting_period_end)}`);
+                    if (report.submitted_at) addTextElement(card, "p", "mt-1 text-xs text-gray-400", `Submitted: ${new Date(report.submitted_at).toLocaleString()}`);
+                    if (report.reviewed_at) addTextElement(card, "p", "mt-1 text-xs text-gray-400", `Last reviewed: ${new Date(report.reviewed_at).toLocaleString()}`);
+                    if (report.status === "revision_requested") addTextElement(card, "p", "mt-3 text-sm font-medium text-amber-700", "Your mentor requested revisions. Update this report and submit it again.");
+                    else if (report.status === "reviewed") addTextElement(card, "p", "mt-3 text-sm font-medium text-green-700", "This report has been reviewed.");
+                    else if (report.status === "submitted") addTextElement(card, "p", "mt-3 text-sm text-blue-700", "Your report is awaiting review.");
+
+                    const actions = document.createElement("div");
+                    actions.className = "mt-4 flex flex-wrap gap-2";
+                    if (["draft", "revision_requested"].includes(report.status)) {
+                        const edit = document.createElement("button");
+                        edit.type = "button";
+                        edit.className = "soft-btn text-sm";
+                        edit.textContent = "Edit";
+                        edit.addEventListener("click", () => openEditReportForm(report));
+                        actions.appendChild(edit);
+
+                        const submit = document.createElement("button");
+                        submit.type = "button";
+                        submit.className = "primary-btn text-sm";
+                        submit.textContent = "Submit for review";
+                        submit.addEventListener("click", () => submitReport(report.id, submit));
+                        actions.appendChild(submit);
+                    }
+                    if (actions.childElementCount) card.appendChild(actions);
+                    reportList.appendChild(card);
+                });
+            } catch (error) {
+                console.error("Progress report loading error:", error);
+                reportList.textContent = "Unable to load your progress reports. Please refresh or contact AIRC.";
+                $("reportCount").textContent = "—";
+            }
         }
 
-        async function submitReport(reportId, button) { if (!window.confirm("Submit this progress report for mentor review? You will not be able to edit it unless revisions are requested.")) return; button.disabled = true; button.textContent = "Submitting..."; const { error } = await supabase.rpc("submit_progress_report", { p_report_id: reportId }); if (error) { console.error("Report submission error:", error); window.alert(error.message || "Unable to submit the report."); button.disabled = false; button.textContent = "Submit for review"; return; } await loadMyProgressReports(); window.alert("Your progress report has been submitted for review."); }
+        async function submitReport(reportId, button) {
+            if (!window.confirm("Submit this progress report for mentor review? You will not be able to edit it unless revisions are requested.")) return;
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = "Submitting...";
+            try {
+                const { error } = await supabase.rpc("submit_progress_report", { p_report_id: reportId });
+                if (error) throw error;
+                await loadMyProgressReports();
+                window.alert("Your progress report has been submitted for review.");
+            } catch (error) {
+                console.error("Report submission error:", error);
+                window.alert(error.message || "Unable to submit the report.");
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
 
         reportForm.addEventListener("submit", async event => {
-            event.preventDefault(); clearReportMessage(); const startDate = $("reportPeriodStart").value || null, endDate = $("reportPeriodEnd").value || null;
-            if (startDate && endDate && endDate < startDate) { showReportMessage("The reporting period end date cannot be earlier than the start date.", true); return; }
-            const reportData = { title: $("reportTitle").value.trim(), reporting_period_start: startDate, reporting_period_end: endDate, summary: $("reportSummary").value.trim(), accomplishments: $("reportAccomplishments").value.trim() || null, challenges: $("reportChallenges").value.trim() || null, next_steps: $("reportNextSteps").value.trim() || null };
-            if (!reportData.title || !reportData.summary) { showReportMessage("Please provide a report title and summary.", true); return; }
-            saveReportButton.disabled = true; saveReportButton.textContent = "Saving..."; const wasEditing = Boolean(editingReportId); let result;
-            if (editingReportId) result = await supabase.from("progress_reports").update(reportData).eq("id", editingReportId).eq("submitted_by", currentUser.id);
-            else result = await supabase.from("progress_reports").insert({ ...reportData, project_id: reportProject.value, submitted_by: currentUser.id, status: "draft", submitted_at: null });
-            saveReportButton.disabled = false; saveReportButton.textContent = wasEditing ? "Save Changes" : "Save Draft";
-            if (result.error) { console.error("Report save error:", result.error); showReportMessage(result.error.message || "Unable to save the report.", true); return; }
-            resetReportForm(); await loadMyProgressReports(); window.alert(wasEditing ? "Your report has been updated." : "Your draft has been saved.");
+            event.preventDefault();
+            clearReportMessage();
+
+            const startDate = $("reportPeriodStart").value || null;
+            const endDate = $("reportPeriodEnd").value || null;
+            if (startDate && endDate && endDate < startDate) {
+                showReportMessage("The reporting period end date cannot be earlier than the start date.", true);
+                return;
+            }
+
+            const reportData = {
+                title: $("reportTitle").value.trim(),
+                reporting_period_start: startDate,
+                reporting_period_end: endDate,
+                summary: $("reportSummary").value.trim(),
+                accomplishments: $("reportAccomplishments").value.trim() || null,
+                challenges: $("reportChallenges").value.trim() || null,
+                next_steps: $("reportNextSteps").value.trim() || null
+            };
+
+            if (!reportData.title || !reportData.summary) {
+                showReportMessage("Please provide a report title and summary.", true);
+                return;
+            }
+            if (!editingReportId && !reportProject.value) {
+                showReportMessage("Select a project for this report.", true);
+                return;
+            }
+
+            const wasEditing = Boolean(editingReportId);
+            saveReportButton.disabled = true;
+            saveReportButton.textContent = "Saving...";
+            try {
+                let result;
+                if (editingReportId) {
+                    result = await supabase.from("progress_reports")
+                        .update(reportData)
+                        .eq("id", editingReportId)
+                        .eq("submitted_by", currentUser.id)
+                        .select("id")
+                        .maybeSingle();
+                } else {
+                    result = await supabase.from("progress_reports")
+                        .insert({
+                            ...reportData,
+                            project_id: reportProject.value,
+                            submitted_by: currentUser.id,
+                            status: "draft",
+                            submitted_at: null
+                        })
+                        .select("id")
+                        .single();
+                }
+
+                if (result.error) throw result.error;
+                if (!result.data?.id) throw new Error("The report was not saved. Check your access and try again.");
+
+                resetReportForm();
+                await loadMyProgressReports();
+                window.alert(wasEditing ? "Your report has been updated." : "Your draft has been saved.");
+            } catch (error) {
+                console.error("Report save error:", error);
+                showReportMessage(error.message || "Unable to save the report.", true);
+            } finally {
+                saveReportButton.disabled = false;
+                saveReportButton.textContent = wasEditing ? "Save Changes" : "Save Draft";
+            }
         });
         $("newReportButton").addEventListener("click", () => { openPanel("reports"); if (!assignedProjects.length) { window.alert("You need an assigned project before creating a progress report."); return; } openNewReportForm(); });
         $("cancelReportButton").addEventListener("click", resetReportForm);
@@ -1363,146 +1450,186 @@
 
         async function loadMyTasks() {
             const list = $("taskList");
-            const { data, error } = await supabase.from("tasks")
-                .select("id,project_id,title,description,assigned_by,priority,status,due_date,completed_at,created_at,updated_at")
-                .eq("assigned_to", currentUser.id)
-                .order("due_date", { ascending: true, nullsFirst: false })
-                .order("created_at", { ascending: false });
-            if (error) {
+            try {
+                const { data, error } = await supabase.from("tasks")
+                    .select("id,project_id,title,description,assigned_by,priority,status,due_date,completed_at,created_at,updated_at")
+                    .eq("assigned_to", currentUser.id)
+                    .order("due_date", { ascending: true, nullsFirst: false })
+                    .order("created_at", { ascending: false });
+                if (error) throw error;
+                myTasks = data || [];
+                $("taskCount").textContent = myTasks.length;
+                $("pendingTaskCount").textContent = myTasks.filter(t => ["pending", "revision_requested"].includes(t.status)).length;
+                list.replaceChildren();
+                if (!myTasks.length) { showEmptyState(list, "You do not have any assigned tasks yet."); return; }
+                myTasks.forEach(task => {
+                    const card = document.createElement("article"); card.className = "portal-card p-5 sm:p-6";
+                    const head = document.createElement("div"); head.className = "flex flex-wrap items-start justify-between gap-3";
+                    const title = document.createElement("div");
+                    addTextElement(title, "h2", "text-base font-bold text-gray-900", task.title);
+                    const project = assignedProjects.find(p => p.id === task.project_id);
+                    if (project) addTextElement(title, "p", "mt-1 text-sm font-medium text-[#6B2838]", project.title);
+                    else addTextElement(title, "p", "mt-1 text-sm font-medium text-[#6B2838]", "Assigned project");
+                    head.appendChild(title); head.appendChild(makeStatusBadge(task.status)); card.appendChild(head);
+                    if (task.description) addTextElement(card, "p", "mt-4 whitespace-pre-wrap text-sm leading-6 text-gray-600", task.description);
+                    const meta = document.createElement("div"); meta.className = "mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-500";
+                    addTextElement(meta, "span", "", `Priority: ${formatStatus(task.priority)}`);
+                    const deadline = deadlineInfo(task.due_date, task.status);
+                    addTextElement(meta, "span", deadline.tone, `Deadline: ${deadline.text}${deadline.note ? " · " + deadline.note : ""}`);
+
+                    const assignedByMember = projectTeamData
+                        ? [
+                            ...[...projectTeamData.byProject.values()]
+                                .flatMap(team => [...team.advisors, ...team.researchers]),
+                            ...projectTeamData.supervisors.values()
+                        ].find(person => person.profile_id === task.assigned_by)
+                        : null;
+
+                    if (assignedByMember) {
+                        addTextElement(
+                            meta,
+                            "span",
+                            "",
+                            `Assigned by: ${assignedByMember.full_name || "AIRC member"}`
+                        );
+                    }
+                    card.appendChild(meta);
+
+                    if (["pending", "in_progress", "revision_requested"].includes(task.status)) {
+                        const actions = document.createElement("div"); actions.className = "mt-5 flex flex-wrap gap-2";
+                        if (["pending", "revision_requested"].includes(task.status)) {
+                            const start = document.createElement("button"); start.type = "button"; start.className = "soft-btn text-sm"; start.textContent = "Start task";
+                            start.addEventListener("click", () => updateTaskStatus(task.id, "in_progress", start)); actions.appendChild(start);
+                        }
+                        if (["in_progress", "revision_requested"].includes(task.status)) {
+                            const submit = document.createElement("button"); submit.type = "button"; submit.className = "primary-btn text-sm"; submit.textContent = "Submit task";
+                            submit.addEventListener("click", () => updateTaskStatus(task.id, "submitted", submit)); actions.appendChild(submit);
+                        }
+                        card.appendChild(actions);
+                    }
+                    list.appendChild(card);
+                });
+            } catch (error) {
                 console.error("Task loading error:", error);
-                showEmptyState(list, `Unable to load your tasks: ${error.message}`);
-                $("taskCount").textContent = "—"; $("pendingTaskCount").textContent = "—"; return;
+                showEmptyState(list, `Unable to load your tasks: ${error.message || "Unknown error"}`);
+                $("taskCount").textContent = "—";
+                $("pendingTaskCount").textContent = "—";
             }
-            myTasks = data || [];
-            $("taskCount").textContent = myTasks.length;
-            $("pendingTaskCount").textContent = myTasks.filter(t => ["pending", "revision_requested"].includes(t.status)).length;
-            list.replaceChildren();
-            if (!myTasks.length) { showEmptyState(list, "You do not have any assigned tasks yet."); return; }
-            myTasks.forEach(task => {
-                const card = document.createElement("article"); card.className = "portal-card p-5 sm:p-6";
-                const head = document.createElement("div"); head.className = "flex flex-wrap items-start justify-between gap-3";
-                const title = document.createElement("div");
-                addTextElement(title, "h2", "text-base font-bold text-gray-900", task.title);
-                const project = assignedProjects.find(p => p.id === task.project_id);
-                if (project) addTextElement(title, "p", "mt-1 text-sm font-medium text-[#6B2838]", project.title);
-                else addTextElement(title, "p", "mt-1 text-sm font-medium text-[#6B2838]", "Assigned project");
-                head.appendChild(title); head.appendChild(makeStatusBadge(task.status)); card.appendChild(head);
-                if (task.description) addTextElement(card, "p", "mt-4 whitespace-pre-wrap text-sm leading-6 text-gray-600", task.description);
-                const meta = document.createElement("div"); meta.className = "mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-500";
-                addTextElement(meta, "span", "", `Priority: ${formatStatus(task.priority)}`);
-                const deadline = deadlineInfo(task.due_date, task.status);
-                addTextElement(meta, "span", deadline.tone, `Deadline: ${deadline.text}${deadline.note ? " · " + deadline.note : ""}`);
-
-                const assignedByMember = projectTeamData
-                    ? [
-                        ...[...projectTeamData.byProject.values()]
-                            .flatMap(team => [...team.advisors, ...team.researchers]),
-                        ...projectTeamData.supervisors.values()
-                    ].find(person => person.profile_id === task.assigned_by)
-                    : null;
-
-                if (assignedByMember) {
-                    addTextElement(
-                        meta,
-                        "span",
-                        "",
-                        `Assigned by: ${assignedByMember.full_name || "AIRC member"}`
-                    );
-                }
-                card.appendChild(meta);
-
-                if (["pending", "in_progress", "revision_requested"].includes(task.status)) {
-                    const actions = document.createElement("div"); actions.className = "mt-5 flex flex-wrap gap-2";
-                    if (["pending", "revision_requested"].includes(task.status)) {
-                        const start = document.createElement("button"); start.type = "button"; start.className = "soft-btn text-sm"; start.textContent = "Start task";
-                        start.addEventListener("click", () => updateTaskStatus(task.id, "in_progress", start)); actions.appendChild(start);
-                    }
-                    if (["in_progress", "revision_requested"].includes(task.status)) {
-                        const submit = document.createElement("button"); submit.type = "button"; submit.className = "primary-btn text-sm"; submit.textContent = "Submit task";
-                        submit.addEventListener("click", () => updateTaskStatus(task.id, "submitted", submit)); actions.appendChild(submit);
-                    }
-                    card.appendChild(actions);
-                }
-                list.appendChild(card);
-            });
         }
+
         async function updateTaskStatus(taskId, status, button) {
-            const old = button.textContent; button.disabled = true; button.textContent = "Updating...";
-            const { error } = await supabase.from("tasks").update({ status }).eq("id", taskId).eq("assigned_to", currentUser.id);
-            if (error) { console.error("Task status update error:", error); window.alert(error.message || "Unable to update task."); button.disabled = false; button.textContent = old; return; }
-            await loadMyTasks();
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = "Updating...";
+            try {
+                const { data, error } = await supabase.from("tasks")
+                    .update({ status })
+                    .eq("id", taskId)
+                    .eq("assigned_to", currentUser.id)
+                    .select("id,status")
+                    .maybeSingle();
+                if (error) throw error;
+                if (!data) throw new Error("The task was not updated. It may have changed or your access may have expired.");
+                await loadMyTasks();
+            } catch (error) {
+                console.error("Task status update error:", error);
+                window.alert(error.message || "Unable to update task.");
+                button.disabled = false;
+                button.textContent = originalText;
+            }
         }
 
         async function loadMyFeedback() {
             const list = $("feedbackList");
-            const columns = "id,project_id,report_id,researcher_id,author_id,feedback,feedback_type,status,created_at,updated_at";
+            try {
+                const columns = "id,project_id,report_id,researcher_id,author_id,feedback,feedback_type,status,created_at,updated_at";
 
-            const { data: directFeedback, error: directError } = await supabase.from("advisory_feedback")
-                .select(columns)
-                .eq("researcher_id", currentUser.id)
-                .order("created_at", { ascending: false });
-            if (directError) {
-                console.error("Personal feedback loading error:", directError);
-                showEmptyState(list, `Unable to load mentor feedback: ${directError.message}`);
-                return;
-            }
-
-            let projectFeedback = [];
-            const projectIds = assignedProjects.map(project => project.id);
-            if (projectIds.length) {
-                const { data, error } = await supabase.from("advisory_feedback")
+                const { data: directFeedback, error: directError } = await supabase.from("advisory_feedback")
                     .select(columns)
-                    .is("researcher_id", null)
-                    .in("project_id", projectIds)
+                    .eq("researcher_id", currentUser.id)
                     .order("created_at", { ascending: false });
-                if (error) {
-                    console.error("Project-wide feedback loading error:", error);
-                    showEmptyState(list, `Unable to load project-wide updates: ${error.message}`);
+                if (directError) {
+                    console.error("Personal feedback loading error:", directError);
+                    showEmptyState(list, `Unable to load mentor feedback: ${directError.message}`);
                     return;
                 }
-                projectFeedback = data || [];
-            }
 
-            const feedbackRows = [...(directFeedback || []), ...projectFeedback]
-                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-            list.replaceChildren();
-            if (!feedbackRows.length) { showEmptyState(list, "No individual feedback or project-wide updates have been shared with you yet."); return; }
-            const authorIds = [...new Set(feedbackRows.map(row => row.author_id).filter(Boolean))];
-            let authors = [];
-            if (authorIds.length) {
-                const result = await supabase.from("profiles").select("id,full_name").in("id", authorIds);
-                if (result.error) console.warn("Advisor names unavailable under profile RLS:", result.error);
-                authors = result.data || [];
-            }
-            const authorMap = new Map(authors.map(a => [a.id, a.full_name]));
-            feedbackRows.forEach(item => {
-                const card = document.createElement("article"); card.className = "portal-card p-5 sm:p-6";
-                const head = document.createElement("div"); head.className = "flex flex-wrap items-start justify-between gap-3";
-                const heading = document.createElement("div");
-                addTextElement(heading, "h2", "text-base font-bold text-gray-900", formatStatus(item.feedback_type));
-                const project = assignedProjects.find(p => p.id === item.project_id);
-                addTextElement(heading, "p", "mt-1 text-sm text-[#6B2838]", project?.title || "Research project");
-                if (!item.researcher_id) addTextElement(heading, "p", "mt-1 text-xs font-semibold text-[#8A5965]", "Project-wide advisory update");
-                head.appendChild(heading); head.appendChild(makeStatusBadge(item.status)); card.appendChild(head);
-                addTextElement(card, "p", "mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-700", item.feedback);
-                addTextElement(card, "p", "mt-3 text-xs text-gray-400", `From: ${authorMap.get(item.author_id) || "Assigned advisor"} · ${new Date(item.created_at).toLocaleString()}`);
-                if (item.researcher_id === currentUser.id && ["open", "acknowledged"].includes(item.status)) {
-                    const actions = document.createElement("div"); actions.className = "mt-5 flex flex-wrap gap-2";
-                    if (item.status === "open") {
-                        const ack = document.createElement("button"); ack.type = "button"; ack.className = "soft-btn text-sm"; ack.textContent = "Acknowledge";
-                        ack.addEventListener("click", () => updateFeedbackStatus(item.id, "acknowledged", ack)); actions.appendChild(ack);
+                let projectFeedback = [];
+                const projectIds = assignedProjects.map(project => project.id);
+                if (projectIds.length) {
+                    const { data, error } = await supabase.from("advisory_feedback")
+                        .select(columns)
+                        .is("researcher_id", null)
+                        .in("project_id", projectIds)
+                        .order("created_at", { ascending: false });
+                    if (error) {
+                        console.error("Project-wide feedback loading error:", error);
+                        showEmptyState(list, `Unable to load project-wide updates: ${error.message}`);
+                        return;
                     }
-                    const resolved = document.createElement("button"); resolved.type = "button"; resolved.className = "primary-btn text-sm"; resolved.textContent = "Mark resolved";
-                    resolved.addEventListener("click", () => updateFeedbackStatus(item.id, "resolved", resolved)); actions.appendChild(resolved); card.appendChild(actions);
+                    projectFeedback = data || [];
                 }
-                list.appendChild(card);
-            });
+
+                const feedbackRows = [...(directFeedback || []), ...projectFeedback]
+                    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                list.replaceChildren();
+                if (!feedbackRows.length) { showEmptyState(list, "No individual feedback or project-wide updates have been shared with you yet."); return; }
+                const authorIds = [...new Set(feedbackRows.map(row => row.author_id).filter(Boolean))];
+                let authors = [];
+                if (authorIds.length) {
+                    const result = await supabase.from("profiles").select("id,full_name").in("id", authorIds);
+                    if (result.error) console.warn("Advisor names unavailable under profile RLS:", result.error);
+                    authors = result.data || [];
+                }
+                const authorMap = new Map(authors.map(a => [a.id, a.full_name]));
+                feedbackRows.forEach(item => {
+                    const card = document.createElement("article"); card.className = "portal-card p-5 sm:p-6";
+                    const head = document.createElement("div"); head.className = "flex flex-wrap items-start justify-between gap-3";
+                    const heading = document.createElement("div");
+                    addTextElement(heading, "h2", "text-base font-bold text-gray-900", formatStatus(item.feedback_type));
+                    const project = assignedProjects.find(p => p.id === item.project_id);
+                    addTextElement(heading, "p", "mt-1 text-sm text-[#6B2838]", project?.title || "Research project");
+                    if (!item.researcher_id) addTextElement(heading, "p", "mt-1 text-xs font-semibold text-[#8A5965]", "Project-wide advisory update");
+                    head.appendChild(heading); head.appendChild(makeStatusBadge(item.status)); card.appendChild(head);
+                    addTextElement(card, "p", "mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-700", item.feedback);
+                    addTextElement(card, "p", "mt-3 text-xs text-gray-400", `From: ${authorMap.get(item.author_id) || "Assigned advisor"} · ${new Date(item.created_at).toLocaleString()}`);
+                    if (item.researcher_id === currentUser.id && ["open", "acknowledged"].includes(item.status)) {
+                        const actions = document.createElement("div"); actions.className = "mt-5 flex flex-wrap gap-2";
+                        if (item.status === "open") {
+                            const ack = document.createElement("button"); ack.type = "button"; ack.className = "soft-btn text-sm"; ack.textContent = "Acknowledge";
+                            ack.addEventListener("click", () => updateFeedbackStatus(item.id, "acknowledged", ack)); actions.appendChild(ack);
+                        }
+                        const resolved = document.createElement("button"); resolved.type = "button"; resolved.className = "primary-btn text-sm"; resolved.textContent = "Mark resolved";
+                        resolved.addEventListener("click", () => updateFeedbackStatus(item.id, "resolved", resolved)); actions.appendChild(resolved); card.appendChild(actions);
+                    }
+                    list.appendChild(card);
+                });
+            } catch (error) {
+                console.error("Mentor feedback loading error:", error);
+                showEmptyState(list, `Unable to load mentor feedback: ${error.message || "Unknown error"}`);
+            }
         }
+
         async function updateFeedbackStatus(id, status, button) {
-            const old = button.textContent; button.disabled = true; button.textContent = "Updating...";
-            const { error } = await supabase.from("advisory_feedback").update({ status }).eq("id", id).eq("researcher_id", currentUser.id);
-            if (error) { console.error("Feedback update error:", error); window.alert(error.message || "Unable to update feedback."); button.disabled = false; button.textContent = old; return; }
-            await loadMyFeedback();
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = "Updating...";
+            try {
+                const { data, error } = await supabase.from("advisory_feedback")
+                    .update({ status })
+                    .eq("id", id)
+                    .eq("researcher_id", currentUser.id)
+                    .select("id,status")
+                    .maybeSingle();
+                if (error) throw error;
+                if (!data) throw new Error("Feedback was not updated. It may have changed or your access may have expired.");
+                await loadMyFeedback();
+            } catch (error) {
+                console.error("Feedback update error:", error);
+                window.alert(error.message || "Unable to update feedback.");
+                button.disabled = false;
+                button.textContent = originalText;
+            }
         }
 
         async function loadMyTeamIds() {
@@ -1512,71 +1639,97 @@
             return [...new Set((data || []).map(row => row.team_id))];
         }
         async function loadMyMeetings() {
-            const list = $("meetingList"); assignedTeamIds = await loadMyTeamIds();
-            const columns = "id,title,description,project_id,team_id,created_by,scheduled_at,duration_minutes,meeting_url,status,created_at";
-            const requests = [];
-            const projectIds = assignedProjects.map(p => p.id);
-            if (projectIds.length) requests.push(supabase.from("meetings").select(columns).in("project_id", projectIds));
-            if (assignedTeamIds.length) requests.push(supabase.from("meetings").select(columns).in("team_id", assignedTeamIds));
-            const participantResult = await supabase.from("meeting_participants")
-                .select("id,meeting_id,profile_id,attendance_status,created_at").eq("profile_id", currentUser.id);
-            if (participantResult.error) console.warn("Meeting participant lookup:", participantResult.error);
-            const results = await Promise.all(requests);
-            const map = new Map(); let queryError = null;
-            results.forEach(r => { if (r.error) queryError = r.error; (r.data || []).forEach(m => map.set(m.id, m)); });
-            const participantRows = participantResult.data || [];
-            const invitedIds = participantRows.map(row => row.meeting_id);
-            if (invitedIds.length) {
-                const invited = await supabase.from("meetings").select(columns).in("id", invitedIds);
-                if (invited.error) console.warn("Invited meeting lookup:", invited.error);
-                (invited.data || []).forEach(m => map.set(m.id, m));
-            }
-            if (queryError && !map.size) { console.error("Meeting loading error:", queryError); showEmptyState(list, `Unable to load meetings: ${queryError.message}`); return; }
-            const meetings = [...map.values()].sort((a, b) => (a.scheduled_at ? new Date(a.scheduled_at).getTime() : 0) - (b.scheduled_at ? new Date(b.scheduled_at).getTime() : 0));
-            list.replaceChildren();
-            if (!meetings.length) { showEmptyState(list, "No project or team meetings are available to you yet."); return; }
-            const participantMap = new Map(participantRows.map(row => [row.meeting_id, row]));
-            meetings.forEach(meeting => {
-                const card = document.createElement("article"); card.className = "portal-card p-5 sm:p-6";
-                const head = document.createElement("div"); head.className = "flex flex-wrap items-start justify-between gap-3";
-                const heading = document.createElement("div"); addTextElement(heading, "h2", "text-base font-bold text-gray-900", meeting.title);
-                const project = assignedProjects.find(p => p.id === meeting.project_id);
-                addTextElement(heading, "p", "mt-1 text-sm text-[#6B2838]", project?.title || (meeting.team_id ? "Team meeting" : "Research meeting"));
-                head.appendChild(heading); head.appendChild(makeStatusBadge(meeting.status)); card.appendChild(head);
-                if (meeting.description) addTextElement(card, "p", "mt-3 whitespace-pre-wrap text-sm leading-6 text-gray-600", meeting.description);
-                addTextElement(card, "p", "mt-4 text-sm text-gray-600", meeting.scheduled_at ? new Date(meeting.scheduled_at).toLocaleString() : "Time not specified");
-                addTextElement(card, "p", "mt-1 text-xs text-gray-400", `Duration: ${meeting.duration_minutes || 60} minutes`);
-                const participant = participantMap.get(meeting.id);
-                if (participant) {
-                    const response = document.createElement("div"); response.className = "mt-4 flex flex-wrap items-center gap-2";
-                    addTextElement(response, "span", "text-sm text-gray-600", `Your response: ${formatStatus(participant.attendance_status)}`);
-                    if (meeting.status === "scheduled" && ["invited", "accepted", "declined"].includes(participant.attendance_status)) {
-                        if (participant.attendance_status === "invited") {
-                            [["accepted", "Accept"], ["declined", "Decline"]].forEach(([status, label]) => {
-                                const button = document.createElement("button"); button.type = "button"; button.className = status === "accepted" ? "primary-btn text-sm" : "soft-btn text-sm"; button.textContent = label;
-                                button.addEventListener("click", () => respondToMeeting(participant.id, status, button)); response.appendChild(button);
-                            });
-                        } else {
-                            const button = document.createElement("button"); button.type = "button"; button.className = "soft-btn text-sm";
-                            button.textContent = participant.attendance_status === "accepted" ? "Change to decline" : "Change to accept";
-                            button.addEventListener("click", () => respondToMeeting(participant.id, participant.attendance_status === "accepted" ? "declined" : "accepted", button)); response.appendChild(button);
-                        }
-                    }
-                    card.appendChild(response);
-                } else addTextElement(card, "p", "mt-4 text-xs text-gray-500", "You can view this meeting through your project or team assignment. No individual invitation response is recorded.");
-                if (meeting.meeting_url) {
-                    const link = document.createElement("a"); link.href = meeting.meeting_url; link.target = "_blank"; link.rel = "noopener noreferrer";
-                    link.className = "mt-4 inline-flex text-sm font-semibold text-[#5C1524] hover:underline"; link.textContent = "Open meeting link ↗"; card.appendChild(link);
+            const list = $("meetingList");
+            try {
+                assignedTeamIds = await loadMyTeamIds();
+                const columns = "id,title,description,project_id,team_id,created_by,scheduled_at,duration_minutes,meeting_url,status,created_at";
+                const requests = [];
+                const projectIds = assignedProjects.map(p => p.id);
+                if (projectIds.length) requests.push(supabase.from("meetings").select(columns).in("project_id", projectIds));
+                if (assignedTeamIds.length) requests.push(supabase.from("meetings").select(columns).in("team_id", assignedTeamIds));
+                const participantResult = await supabase.from("meeting_participants")
+                    .select("id,meeting_id,profile_id,attendance_status,created_at").eq("profile_id", currentUser.id);
+                if (participantResult.error) console.warn("Meeting participant lookup:", participantResult.error);
+                const results = await Promise.all(requests);
+                const map = new Map(); let queryError = null;
+                results.forEach(r => { if (r.error) queryError = r.error; (r.data || []).forEach(m => map.set(m.id, m)); });
+                const participantRows = participantResult.data || [];
+                const invitedIds = participantRows.map(row => row.meeting_id);
+                if (invitedIds.length) {
+                    const invited = await supabase.from("meetings").select(columns).in("id", invitedIds);
+                    if (invited.error) console.warn("Invited meeting lookup:", invited.error);
+                    (invited.data || []).forEach(m => map.set(m.id, m));
                 }
-                list.appendChild(card);
-            });
+                if (queryError && !map.size) { console.error("Meeting loading error:", queryError); showEmptyState(list, `Unable to load meetings: ${queryError.message}`); return; }
+                const meetings = [...map.values()].sort((a, b) => (a.scheduled_at ? new Date(a.scheduled_at).getTime() : 0) - (b.scheduled_at ? new Date(b.scheduled_at).getTime() : 0));
+                list.replaceChildren();
+                if (!meetings.length) { showEmptyState(list, "No project or team meetings are available to you yet."); return; }
+                const participantMap = new Map(participantRows.map(row => [row.meeting_id, row]));
+                meetings.forEach(meeting => {
+                    const card = document.createElement("article"); card.className = "portal-card p-5 sm:p-6";
+                    const head = document.createElement("div"); head.className = "flex flex-wrap items-start justify-between gap-3";
+                    const heading = document.createElement("div"); addTextElement(heading, "h2", "text-base font-bold text-gray-900", meeting.title);
+                    const project = assignedProjects.find(p => p.id === meeting.project_id);
+                    addTextElement(heading, "p", "mt-1 text-sm text-[#6B2838]", project?.title || (meeting.team_id ? "Team meeting" : "Research meeting"));
+                    head.appendChild(heading); head.appendChild(makeStatusBadge(meeting.status)); card.appendChild(head);
+                    if (meeting.description) addTextElement(card, "p", "mt-3 whitespace-pre-wrap text-sm leading-6 text-gray-600", meeting.description);
+                    addTextElement(card, "p", "mt-4 text-sm text-gray-600", meeting.scheduled_at ? new Date(meeting.scheduled_at).toLocaleString() : "Time not specified");
+                    addTextElement(card, "p", "mt-1 text-xs text-gray-400", `Duration: ${meeting.duration_minutes || 60} minutes`);
+                    const participant = participantMap.get(meeting.id);
+                    if (participant) {
+                        const response = document.createElement("div"); response.className = "mt-4 flex flex-wrap items-center gap-2";
+                        addTextElement(response, "span", "text-sm text-gray-600", `Your response: ${formatStatus(participant.attendance_status)}`);
+                        if (meeting.status === "scheduled" && ["invited", "accepted", "declined"].includes(participant.attendance_status)) {
+                            if (participant.attendance_status === "invited") {
+                                [["accepted", "Accept"], ["declined", "Decline"]].forEach(([status, label]) => {
+                                    const button = document.createElement("button"); button.type = "button"; button.className = status === "accepted" ? "primary-btn text-sm" : "soft-btn text-sm"; button.textContent = label;
+                                    button.addEventListener("click", () => respondToMeeting(participant.id, status, button)); response.appendChild(button);
+                                });
+                            } else {
+                                const button = document.createElement("button"); button.type = "button"; button.className = "soft-btn text-sm";
+                                button.textContent = participant.attendance_status === "accepted" ? "Change to decline" : "Change to accept";
+                                button.addEventListener("click", () => respondToMeeting(participant.id, participant.attendance_status === "accepted" ? "declined" : "accepted", button)); response.appendChild(button);
+                            }
+                        }
+                        card.appendChild(response);
+                    } else addTextElement(card, "p", "mt-4 text-xs text-gray-500", "You can view this meeting through your project or team assignment. No individual invitation response is recorded.");
+                    if (/^https?:\/\//i.test(meeting.meeting_url || "")) {
+                        const link = document.createElement("a");
+                        link.href = meeting.meeting_url;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+                        link.className = "mt-4 inline-flex text-sm font-semibold text-[#5C1524] hover:underline";
+                        link.textContent = "Open meeting link ↗";
+                        card.appendChild(link);
+                    }
+                    list.appendChild(card);
+                });
+            } catch (error) {
+                console.error("Meetings loading error:", error);
+                showEmptyState(list, `Unable to load meetings: ${error.message || "Unknown error"}`);
+            }
         }
+
         async function respondToMeeting(participantId, status, button) {
-            const old = button.textContent; button.disabled = true; button.textContent = "Saving...";
-            const { error } = await supabase.from("meeting_participants").update({ attendance_status: status })
-                .eq("id", participantId).eq("profile_id", currentUser.id);
-            if (error) { console.error("Meeting response error:", error); window.alert(error.message || "Unable to save meeting response."); button.disabled = false; button.textContent = old; return; }
-            await loadMyMeetings();
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = "Saving...";
+            try {
+                const { data, error } = await supabase.from("meeting_participants")
+                    .update({ attendance_status: status })
+                    .eq("id", participantId)
+                    .eq("profile_id", currentUser.id)
+                    .select("id,attendance_status")
+                    .maybeSingle();
+                if (error) throw error;
+                if (!data) throw new Error("Your meeting response was not saved. Refresh the page and try again.");
+                await loadMyMeetings();
+            } catch (error) {
+                console.error("Meeting response error:", error);
+                window.alert(error.message || "Unable to save meeting response.");
+                button.disabled = false;
+                button.textContent = originalText;
+            }
         }
 
         function populateProfileForm(profile) {
@@ -1653,18 +1806,25 @@
 
         initializeDashboard().catch(error => {
             console.error("Dashboard initialization failed:", error);
+            const message = error?.message || "An unexpected error occurred.";
 
-            const projectList = $("projectList");
-            const overviewList = $("overviewProjectList");
+            [
+                ["projectList", "Unable to initialize your projects."],
+                ["overviewProjectList", "Unable to initialize your projects."],
+                ["taskList", "Unable to initialize your tasks."],
+                ["reportList", "Unable to initialize your progress reports."],
+                ["feedbackList", "Unable to initialize mentor feedback."],
+                ["meetingList", "Unable to initialize your meetings."]
+            ].forEach(([id, fallback]) => {
+                const container = $(id);
+                if (container && container.textContent.includes("Loading")) {
+                    container.textContent = fallback;
+                }
+            });
 
-            if (projectList?.textContent.includes("Loading")) {
-                projectList.textContent = "Unable to load projects.";
+            if (document.body.contains($("panel-overview"))) {
+                console.error("Dashboard initialization detail:", message);
             }
-
-            if (overviewList?.textContent.includes("Loading")) {
-                overviewList.textContent = "Unable to load projects.";
-            }
-
         });
 
     </script>
