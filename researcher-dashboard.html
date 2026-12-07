@@ -1672,7 +1672,16 @@
             if (profileError || !profile) { console.error("Profile loading error:", profileError); window.alert("Unable to load your profile. Please refresh the page or contact AIRC."); return; }
             if (profile.role !== "applicant") { window.location.replace(profile.role === "advisor" ? "./advisor-dashboard.html" : "./admin/index.html"); return; }
             currentProfile = profile; currentAvatarPath = profile.avatar_path || null; populateProfileForm(profile);
-            const displayName = profile.full_name || user.email; $("sidebarName").textContent = displayName; $("headerName").textContent = displayName; $("welcomeName").textContent = displayName; await refreshAvatar();
+
+            const displayName = profile.full_name || user.email || "Research Associate";
+
+            ["sidebarName", "headerName", "welcomeName"].forEach(id => {
+                const element = $(id);
+                if (element) element.textContent = displayName;
+            });
+
+            await refreshAvatar();
+
             assignedProjects = await loadMyProjects(user.id); populateProjectOptions(); if (!assignedProjects.length) { $("newReportButton").disabled = true; $("newReportButton").title = "You need an assigned project before creating a progress report."; }
             await Promise.all([loadMyProgressReports(), loadMyTasks(), loadMyFeedback(), loadMyMeetings()]);
             $("removeAvatarButton").disabled = !currentAvatarPath;
