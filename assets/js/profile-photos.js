@@ -38,7 +38,11 @@ export async function getProfilePhoto(supabase, profileId) {
         .eq("id", profileId)
         .single();
 
-    if (error) throw error;
+    if (error) {
+        throw new Error(
+            `Profile database lookup failed: ${error.message} (Code: ${error.code || "N/A"})`
+        );
+    }
 
     if (!profile.avatar_path) {
         return {
@@ -51,7 +55,11 @@ export async function getProfilePhoto(supabase, profileId) {
         .from(PHOTO_BUCKET)
         .createSignedUrl(profile.avatar_path, PHOTO_URL_SECONDS);
 
-    if (urlError) throw urlError;
+    if (urlError) {
+        throw new Error(
+            `Storage signed URL generation failed: ${urlError.message} (Code: ${urlError.statusCode || urlError.status || "N/A"})`
+        );
+    }
 
     return {
         ...profile,
