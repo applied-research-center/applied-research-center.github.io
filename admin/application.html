@@ -885,33 +885,6 @@
             const rows = filtered.map(application => {
                 const row = document.createElement("tr");
 
-                if (isFounder) {
-                    const selectionCell = document.createElement("td");
-
-                    if (application.status === "rejected") {
-                        const checkbox = document.createElement("input");
-                        checkbox.type = "checkbox";
-                        checkbox.className = "checkbox checkbox-sm";
-                        checkbox.checked = selectedRejectedIds.has(application.id);
-                        checkbox.dataset.rejectedApplicationId = application.id;
-                        checkbox.setAttribute(
-                            "aria-label",
-                            `Select rejected application from ${application.full_name}`
-                        );
-
-                        checkbox.addEventListener("change", () => {
-                            toggleRejectedSelection(
-                                application.id,
-                                checkbox.checked
-                            );
-                        });
-
-                        selectionCell.append(checkbox);
-                    }
-
-                    row.append(selectionCell);
-                }
-
                 const numberCell = createElement(
                     "td",
                     "whitespace-nowrap font-semibold text-gray-700",

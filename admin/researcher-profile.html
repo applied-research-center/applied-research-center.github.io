@@ -110,152 +110,230 @@
             font-weight: 750;
         }
 
-        /* Applicant cards */
-        .applicant-card {
+        /* Member cards */
+        .member-card {
             display: grid;
-            grid-template-columns: 28px 76px minmax(0, 1fr) 285px;
-            align-items: center;
-            gap: 15px;
-            width: 100%;
-            padding: 15px;
+            grid-template-columns: 64px minmax(0, 1fr) 260px;
+            align-items: start;
+            gap: 18px;
+            padding: 18px;
             background: #fff;
             border: 1px solid #ece7e8;
-            border-radius: 12px;
+            border-radius: 14px;
             transition: border-color 160ms ease, box-shadow 160ms ease;
         }
 
-        .applicant-card:hover {
+        .member-card:hover {
             border-color: #d8bdc4;
-            box-shadow: 0 4px 14px rgba(92, 21, 36, 0.055);
+            box-shadow: 0 6px 18px rgba(92, 21, 36, 0.06);
         }
 
-        .applicant-number {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 27px;
-            height: 27px;
-            border-radius: 8px;
-            background: var(--airc-soft);
-            color: var(--airc-burgundy);
-            font-size: 12px;
-            font-weight: 750;
+        .member-avatar,
+        .member-avatar-img {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
         }
 
-        .applicant-photo,
-        .applicant-placeholder {
-            width: 76px;
-            height: 76px;
-            border: 1px solid #e9e2e3;
-            border-radius: 11px;
-        }
-
-        .applicant-photo {
+        .member-avatar-img {
             object-fit: cover;
+            border: 1px solid #e9e2e3;
             background: #f9f7f7;
         }
 
-        .applicant-placeholder {
+        .member-avatar {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #faf8f8;
-            color: #a19aa0;
-            font-size: 11px;
-            font-weight: 600;
+            background: var(--airc-soft);
+            color: var(--airc-burgundy);
+            font-size: 20px;
+            font-weight: 750;
+            letter-spacing: 0.02em;
         }
 
-        .applicant-info {
+        .member-body {
             min-width: 0;
         }
 
-        .applicant-info h3 {
-            letter-spacing: -0.01em;
-        }
-
-        .applicant-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px 13px;
-            margin-top: 7px;
-            color: #68636a;
-            font-size: 12px;
-            line-height: 1.5;
-        }
-
-        .applicant-meta strong {
-            color: #464047;
-            font-weight: 650;
-        }
-
-        .applicant-interests {
+        .member-head {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 5px;
-            margin-top: 8px;
+            gap: 6px 10px;
+        }
+
+        .member-name {
+            color: #292329;
+            font-size: 16px;
+            font-weight: 750;
+            letter-spacing: -0.01em;
+        }
+
+        .member-email {
+            margin-top: 2px;
+            color: #7a747b;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .member-meta {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            color: #5e5860;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .member-meta span + span::before {
+            content: "·";
+            margin: 0 8px;
+            color: #b9b1b6;
+        }
+
+        .member-tags {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
         }
 
         .interest-tag {
             display: inline-block;
-            padding: 3px 8px;
+            padding: 3px 9px;
             border: 1px solid #eadde1;
-            border-radius: 6px;
+            border-radius: 999px;
             background: #faf5f6;
             color: #713344;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 550;
         }
 
-        .applicant-links {
+        .interest-tag.more {
+            background: transparent;
+            border-style: dashed;
+            color: #8a8289;
+        }
+
+        .member-links {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 7px 13px;
-            margin-top: 9px;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .member-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 11px;
+            border: 1px solid #e6dde0;
+            border-radius: 999px;
+            background: #fff;
+            color: #5a545b;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 140ms ease;
+        }
+
+        .member-link:hover {
+            border-color: var(--airc-burgundy);
+            color: var(--airc-burgundy);
+        }
+
+        .member-link.primary {
+            border-color: var(--airc-burgundy);
+            background: var(--airc-burgundy);
+            color: #fff;
+        }
+
+        .member-link.primary:hover {
+            background: var(--airc-burgundy-dark);
+            color: #fff;
+        }
+
+        .member-link.muted {
+            border-style: dashed;
+            background: #faf8f8;
+            color: #a19aa0;
+            cursor: default;
+        }
+
+        .member-note {
+            color: #b45309;
             font-size: 12px;
         }
 
         /* Designation panel */
-        .applicant-actions {
+        .member-panel {
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            gap: 13px;
-            min-width: 0;
-            height: 100%;
-            padding: 12px 0 12px 16px;
-            border-left: 1px solid #eee8e9;
+            gap: 12px;
+            padding: 14px;
+            background: #faf6f7;
+            border: 1px solid #f0e6e9;
+            border-radius: 12px;
         }
 
-        .designation-heading,
-        .designation-controls {
-            min-width: 0;
-        }
-
-        .designation-heading {
-            padding-bottom: 10px;
-            border-bottom: 1px solid #f0ebec;
-        }
-
-        .designation-controls {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .designation-controls label {
-            color: #716a71;
-            font-size: 10px;
+        .member-panel-title {
+            color: #7a747b;
+            font-size: 11px;
+            font-weight: 700;
             letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+
+        .member-current {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .state-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .state-pill::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .state-pill.awaiting {
+            background: #fff7e6;
+            color: #92400e;
+        }
+
+        .state-pill.designated {
+            background: var(--airc-soft);
+            color: var(--airc-burgundy);
+        }
+
+        .designation-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .designation-controls .select {
             width: 100%;
-            min-height: 39px;
-            height: 39px;
+            min-height: 40px;
+            height: 40px;
             border-color: #ded5d8;
-            border-radius: 8px;
+            border-radius: 9px;
             background-color: #fff;
             color: #302a30;
             font-size: 13px;
@@ -269,16 +347,14 @@
 
         .designation-controls .btn {
             width: 100%;
-            min-height: 39px;
-            height: 39px;
+            min-height: 40px;
+            height: 40px;
             border: 0;
-            border-radius: 8px;
+            border-radius: 9px;
             background: var(--airc-burgundy);
             color: #fff;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 700;
-            letter-spacing: 0.01em;
-            box-shadow: 0 2px 5px rgba(92, 21, 36, 0.13);
         }
 
         .designation-controls .btn:hover {
@@ -290,45 +366,33 @@
             cursor: not-allowed;
         }
 
-        /* Empty and loading states */
+        /* Empty state */
         .empty-state {
             padding: 30px 15px;
             border: 1px dashed #e5dcdf;
-            border-radius: 11px;
+            border-radius: 12px;
             background: #fcfafb;
             color: #858087;
             text-align: center;
             font-size: 13px;
         }
 
-        /* Responsive layout */
-        @media (max-width: 1100px) {
-            .applicant-card {
-                grid-template-columns: 26px 68px minmax(0, 1fr);
-                gap: 12px;
+        /* Responsive */
+        @media (max-width: 900px) {
+            .member-card {
+                grid-template-columns: 56px minmax(0, 1fr);
+                gap: 14px;
             }
 
-            .applicant-photo,
-            .applicant-placeholder {
-                width: 68px;
-                height: 68px;
+            .member-avatar,
+            .member-avatar-img {
+                width: 56px;
+                height: 56px;
+                font-size: 18px;
             }
 
-            .applicant-actions {
+            .member-panel {
                 grid-column: 1 / -1;
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) minmax(180px, 0.8fr);
-                align-items: center;
-                gap: 15px;
-                height: auto;
-                padding: 13px 0 0;
-                border-left: 0;
-                border-top: 1px solid #eee8e9;
-            }
-
-            .designation-heading {
-                padding: 0;
-                border: 0;
             }
         }
 
@@ -342,27 +406,8 @@
                 align-items: flex-start;
             }
 
-            .applicant-card {
-                grid-template-columns: 23px 58px minmax(0, 1fr);
-                gap: 9px;
-                padding: 11px 9px;
-            }
-
-            .applicant-photo,
-            .applicant-placeholder {
-                width: 58px;
-                height: 58px;
-                border-radius: 9px;
-            }
-
-            .applicant-meta {
-                flex-direction: column;
-                gap: 3px;
-            }
-
-            .applicant-actions {
-                grid-template-columns: 1fr;
-                gap: 12px;
+            .member-card {
+                padding: 14px;
             }
 
             .summary-card {
@@ -433,15 +478,14 @@
         <!-- Awaiting Designation -->
         <section class="management-section">
             <div class="section-heading">
-                <h2 class="section-title">
-                    Awaiting Designation
-                </h2>
-                <p class="section-description">
-                    Accepted applicants who have not yet been assigned a designation.
-                </p>
+                <div>
+                    <h2 class="section-title">Awaiting Designation</h2>
+                    <p class="section-description">Accepted applicants who have not yet been assigned a designation.</p>
+                </div>
+                <span id="sectionCount-unassigned" class="section-count">0</span>
             </div>
 
-            <div id="unassignedList" class="space-y-2">
+            <div id="unassignedList" class="space-y-3">
                 <div class="bg-white rounded-lg border p-4 text-sm text-gray-500">
                     Loading accepted applicants...
                 </div>
@@ -451,37 +495,40 @@
         <!-- Supervisors -->
         <section class="management-section">
             <div class="section-heading">
-                <h2 class="section-title">Supervisors</h2>
-                <p class="section-description">
-                    Accepted applicants designated by a Founder as project supervisors.
-                </p>
+                <div>
+                    <h2 class="section-title">Supervisors</h2>
+                    <p class="section-description">Accepted applicants designated by a Founder as project supervisors.</p>
+                </div>
+                <span id="sectionCount-supervisor" class="section-count">0</span>
             </div>
 
-            <div id="supervisorList" class="space-y-2"></div>
+            <div id="supervisorList" class="space-y-3"></div>
         </section>
 
         <!-- Research Associates -->
         <section class="management-section">
             <div class="section-heading">
-                <h2 class="section-title">Research Associates</h2>
-                <p class="section-description">
-                    Accepted applicants designated for participation in research projects.
-                </p>
+                <div>
+                    <h2 class="section-title">Research Associates</h2>
+                    <p class="section-description">Accepted applicants designated for participation in research projects.</p>
+                </div>
+                <span id="sectionCount-research_associate" class="section-count">0</span>
             </div>
 
-            <div id="associateList" class="space-y-2"></div>
+            <div id="associateList" class="space-y-3"></div>
         </section>
 
         <!-- Research Interns -->
-        <section>
+        <section class="management-section">
             <div class="section-heading">
-                <h2 class="section-title">Research Interns</h2>
-                <p class="section-description">
-                    Accepted applicants designated for AIRC's research development and training pool.
-                </p>
+                <div>
+                    <h2 class="section-title">Research Interns</h2>
+                    <p class="section-description">Accepted applicants designated for AIRC's research development and training pool.</p>
+                </div>
+                <span id="sectionCount-research_intern" class="section-count">0</span>
             </div>
 
-            <div id="internList" class="space-y-2"></div>
+            <div id="internList" class="space-y-3"></div>
         </section>
 
     </main>
@@ -838,8 +885,8 @@
 
             for (const [items, container, message] of groups) {
                 container.innerHTML = items.length
-                    ? items.map((applicant, index) =>
-                        renderApplicantCard(applicant, index + 1)
+                    ? items.map(applicant =>
+                        renderApplicantCard(applicant)
                     ).join("")
                     : `
                         <div class="empty-state">
@@ -849,15 +896,34 @@
 
                 attachDesignationEvents(container);
             }
+
+            for (const [key, items] of Object.entries(grouped)) {
+                const counter = document.getElementById(`sectionCount-${key}`);
+                if (counter) counter.textContent = items.length;
+            }
         }
 
-        function renderApplicantCard(applicant, serial) {
+        function getInitials(name) {
+            const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return "?";
+            const first = parts[0][0];
+            const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+            return (first + last).toUpperCase();
+        }
+
+        function renderApplicantCard(applicant) {
             const designation = designationsByProfile.get(applicant.id);
             const membership = membershipsByProfile.get(applicant.id);
+            const isAwaiting = !designation?.designation;
+            const name = applicant.full_name || "Unnamed Applicant";
 
             const interests = Array.isArray(applicant.research_interests)
                 ? applicant.research_interests.filter(Boolean)
                 : [];
+
+            const MAX_TAGS = 4;
+            const visibleInterests = interests.slice(0, MAX_TAGS);
+            const hiddenInterests = interests.slice(MAX_TAGS);
 
             const links = [
                 ["GitHub", applicant.github_url],
@@ -876,164 +942,104 @@
                 `).join("")}
             `;
 
-            const photo = applicant.avatar_url
-                ? `
-                    <img
-                        src="${escapeHTML(applicant.avatar_url)}"
-                        alt="${escapeHTML(applicant.full_name || "Applicant")} photo"
-                        class="applicant-photo"
-                        loading="lazy">
-                `
-                : `
-                    <div class="applicant-placeholder">
-                        No Photo
-                    </div>
-                `;
+            const avatar = applicant.avatar_url
+                ? `<img src="${escapeHTML(applicant.avatar_url)}"
+                        alt="${escapeHTML(name)} photo"
+                        class="member-avatar-img"
+                        loading="lazy">`
+                : `<div class="member-avatar" aria-hidden="true">
+                        ${escapeHTML(getInitials(applicant.full_name))}
+                   </div>`;
 
-            const interestsHTML = interests.length
-                ? interests.map(interest => `
-                    <span class="interest-tag">
-                        ${escapeHTML(interest)}
-                    </span>
-                `).join("")
-                : `
-                    <span class="text-gray-400 text-sm">
-                        Not provided
-                    </span>
-                `;
+            const metaParts = [
+                applicant.university,
+                applicant.department,
+                applicant.degree_level
+            ].filter(Boolean);
+
+            const metaHTML = metaParts.length
+                ? metaParts.map(part => `<span>${escapeHTML(part)}</span>`).join("")
+                : `<span class="text-gray-400">Academic details not provided</span>`;
+
+            const tagsHTML = visibleInterests.length
+                ? visibleInterests.map(interest =>
+                    `<span class="interest-tag">${escapeHTML(interest)}</span>`
+                  ).join("") +
+                  (hiddenInterests.length
+                    ? `<span class="interest-tag more"
+                            title="${escapeHTML(hiddenInterests.join(", "))}">
+                            +${hiddenInterests.length} more
+                       </span>`
+                    : "")
+                : `<span class="text-gray-400 text-xs">No research interests provided</span>`;
 
             const cvHTML = applicant.cv_url
-                ? `
-                    <a
-                        href="${escapeHTML(applicant.cv_url)}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="font-semibold text-[#5C1524] hover:underline">
-                        View CV ↗
-                    </a>
-                `
-                : `
-                    <span class="text-gray-400">
-                        CV unavailable
-                    </span>
-                `;
+                ? `<a href="${escapeHTML(applicant.cv_url)}"
+                      target="_blank" rel="noopener noreferrer"
+                      class="member-link primary">View CV ↗</a>`
+                : `<span class="member-link muted">CV unavailable</span>`;
+
+            const linksHTML = links.map(([label, url]) => `
+                <a href="${escapeHTML(url)}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="member-link">${label}</a>
+            `).join("");
+
+            const stateHTML = isAwaiting
+                ? `<span class="state-pill awaiting">Awaiting designation</span>`
+                : `<span class="state-pill designated">
+                        ${escapeHTML(getDesignationLabel(designation.designation))}
+                   </span>`;
+
+            const membershipHTML = membership
+                ? getStatusBadge(membership.status)
+                : "";
 
             return `
-                <article
-                    class="applicant-card bg-white border border-gray-200 rounded-xl"
-                    data-profile-id="${escapeHTML(applicant.id)}">
+                <article class="member-card" data-profile-id="${escapeHTML(applicant.id)}">
 
-                    <div class="applicant-number">
-                        ${serial}
-                    </div>
+                    <div>${avatar}</div>
 
-                    <div>
-                        ${photo}
-                    </div>
-
-                    <div class="applicant-info">
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <h3 class="font-bold text-gray-900 text-base">
-                                ${escapeHTML(applicant.full_name || "Unnamed Applicant")}
-                            </h3>
-
-                            <span class="text-sm text-gray-500 break-all">
-                                ${escapeHTML(applicant.email || "No email")}
-                            </span>
+                    <div class="member-body">
+                        <div class="member-head">
+                            <h3 class="member-name">${escapeHTML(name)}</h3>
                         </div>
+                        <p class="member-email">${escapeHTML(applicant.email || "No email")}</p>
 
-                        <div class="applicant-meta">
-                            <span>
-                                <strong>University:</strong>
-                                ${escapeHTML(applicant.university || "—")}
-                            </span>
+                        <div class="member-meta">${metaHTML}</div>
 
-                            <span>
-                                <strong>Department:</strong>
-                                ${escapeHTML(applicant.department || "—")}
-                            </span>
+                        <div class="member-tags">${tagsHTML}</div>
 
-                            <span>
-                                <strong>Degree:</strong>
-                                ${escapeHTML(applicant.degree_level || "—")}
-                            </span>
-                        </div>
-
-                        <div class="applicant-interests">
-                            <strong class="text-sm text-gray-700 mr-1">
-                                Research Interests:
-                            </strong>
-                            ${interestsHTML}
-                        </div>
-
-                        <div class="applicant-links">
+                        <div class="member-links">
                             ${cvHTML}
-
-                            ${links.map(([label, url]) => `
-                                <a
-                                    href="${escapeHTML(url)}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="text-gray-600 hover:text-[#5C1524] hover:underline">
-                                    ${label}
-                                </a>
-                            `).join("")}
-
+                            ${linksHTML}
                             ${!applicant.avatar_path
-                    ? `
-                                    <span class="text-amber-700">
-                                        Photo not uploaded
-                                    </span>
-                                `
-                    : ""}
+                                ? `<span class="member-note">No photo uploaded</span>`
+                                : ""}
                         </div>
                     </div>
 
-                    <div class="applicant-actions">
-
-                        <!-- Current designation and membership -->
-                        <div class="designation-heading">
-                            <p class="text-xs font-bold uppercase tracking-wide text-gray-500">
-                                Current Designation
-                            </p>
-
-                            <p class="text-sm font-semibold text-gray-800 mt-1">
-                                ${escapeHTML(
-                        getDesignationLabel(designation?.designation)
-                    )}
-                            </p>
-
-                            ${membership ? `
-                                <div class="mt-2">
-                                    <p class="text-xs text-gray-500 mb-1">
-                                        Membership Status
-                                    </p>
-                                    ${getStatusBadge(membership.status)}
-                                </div>
-                            ` : ""}
+                    <div class="member-panel">
+                        <div class="member-current">
+                            ${stateHTML}
+                            ${membershipHTML}
                         </div>
 
-                        <!-- Designation controls -->
                         <div class="designation-controls">
-                            <label
-                                class="text-xs font-bold uppercase tracking-wide text-gray-500"
-                                for="designation-${escapeHTML(applicant.id)}">
-                                Assign Designation
+                            <label class="member-panel-title"
+                                   for="designation-${escapeHTML(applicant.id)}">
+                                ${isAwaiting ? "Assign designation" : "Change designation"}
                             </label>
 
-                            <select
-                                id="designation-${escapeHTML(applicant.id)}"
-                                class="designation-select select select-bordered select-sm">
+                            <select id="designation-${escapeHTML(applicant.id)}"
+                                    class="designation-select select select-bordered select-sm">
                                 ${designationOptions}
                             </select>
 
-                            <button
-                                type="button"
-                                class="save-designation btn btn-sm bg-[#5C1524] text-white hover:bg-[#46101c]">
+                            <button type="button" class="save-designation btn btn-sm">
                                 Save Designation
                             </button>
                         </div>
-
                     </div>
                 </article>
             `;
