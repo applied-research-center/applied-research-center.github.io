@@ -12,97 +12,220 @@
     <link rel="stylesheet" href="../assets/css/style.css">
 
     <style>
+        :root {
+            --airc-burgundy: #5C1524;
+            --airc-burgundy-dark: #46101c;
+            --airc-soft: #f8f1f3;
+            --airc-border: #e9e2e3;
+            --airc-muted: #6b7280;
+        }
+
+        body {
+            background: #f8f6f5;
+            color: #242124;
+        }
+
+        /* Page header */
+        .page-heading {
+            letter-spacing: -0.025em;
+        }
+
+        .page-subtitle {
+            color: #777078;
+            line-height: 1.6;
+        }
+
+        /* Summary cards */
+        .summary-card {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 125px;
+            padding: 13px 17px;
+            background: #fff;
+            border: 1px solid var(--airc-border);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(40, 20, 25, 0.025);
+        }
+
+        .summary-label {
+            color: #777078;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.075em;
+            text-transform: uppercase;
+        }
+
+        .summary-value {
+            color: var(--airc-burgundy);
+            font-size: 25px;
+            line-height: 1.2;
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Management sections */
+        .management-section {
+            padding: 20px;
+            margin-bottom: 24px;
+            background: #fff;
+            border: 1px solid var(--airc-border);
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(40, 20, 25, 0.025);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            color: #292329;
+            font-size: 17px;
+            font-weight: 750;
+            letter-spacing: -0.015em;
+        }
+
+        .section-description {
+            margin-top: 4px;
+            color: #858087;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .section-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            padding: 0 9px;
+            border-radius: 9px;
+            background: var(--airc-soft);
+            color: var(--airc-burgundy);
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        /* Applicant cards */
         .applicant-card {
             display: grid;
-            grid-template-columns: 28px 86px minmax(0, 1fr) 320px;
+            grid-template-columns: 28px 76px minmax(0, 1fr) 285px;
             align-items: center;
-            gap: 10px;
+            gap: 15px;
             width: 100%;
-            padding: 9px 12px;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #ece7e8;
+            border-radius: 12px;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .applicant-card:hover {
+            border-color: #d8bdc4;
+            box-shadow: 0 4px 14px rgba(92, 21, 36, 0.055);
         }
 
         .applicant-number {
-            width: 26px;
-            height: 26px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 6px;
-            background: #f8f1f3;
-            color: #5C1524;
-            font-weight: 700;
-            font-size: 13px;
+            width: 27px;
+            height: 27px;
+            border-radius: 8px;
+            background: var(--airc-soft);
+            color: var(--airc-burgundy);
+            font-size: 12px;
+            font-weight: 750;
         }
 
         .applicant-photo,
         .applicant-placeholder {
-            width: 86px;
-            height: 86px;
-            border: 1px solid #e5e7eb;
-            border-radius: 9px;
+            width: 76px;
+            height: 76px;
+            border: 1px solid #e9e2e3;
+            border-radius: 11px;
         }
 
         .applicant-photo {
             object-fit: cover;
+            background: #f9f7f7;
         }
 
         .applicant-placeholder {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #f9fafb;
-            color: #9ca3af;
-            font-size: 13px;
+            background: #faf8f8;
+            color: #a19aa0;
+            font-size: 11px;
+            font-weight: 600;
         }
 
         .applicant-info {
             min-width: 0;
         }
 
+        .applicant-info h3 {
+            letter-spacing: -0.01em;
+        }
+
         .applicant-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 3px 10px;
-            margin-top: 4px;
-            font-size: 13px;
-            color: #4b5563;
+            gap: 5px 13px;
+            margin-top: 7px;
+            color: #68636a;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .applicant-meta strong {
+            color: #464047;
+            font-weight: 650;
         }
 
         .applicant-interests {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 4px;
-            margin-top: 5px;
+            gap: 5px;
+            margin-top: 8px;
         }
 
         .interest-tag {
             display: inline-block;
-            background: #f8f1f3;
-            color: #5C1524;
-            border: 1px solid #ead9de;
-            border-radius: 5px;
-            padding: 2px 6px;
-            font-size: 12px;
+            padding: 3px 8px;
+            border: 1px solid #eadde1;
+            border-radius: 6px;
+            background: #faf5f6;
+            color: #713344;
+            font-size: 11px;
+            font-weight: 550;
         }
 
         .applicant-links {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 5px 12px;
-            margin-top: 6px;
-            font-size: 13px;
+            gap: 7px 13px;
+            margin-top: 9px;
+            font-size: 12px;
         }
 
+        /* Designation panel */
         .applicant-actions {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 13px;
             min-width: 0;
-            border-left: 1px solid #e5e7eb;
-            padding-left: 12px;
-            display: grid;
-            grid-template-columns: minmax(100px, 0.85fr) minmax(145px, 1.15fr);
-            align-items: center;
-            gap: 9px;
+            height: 100%;
+            padding: 12px 0 12px 16px;
+            border-left: 1px solid #eee8e9;
         }
 
         .designation-heading,
@@ -110,54 +233,146 @@
             min-width: 0;
         }
 
+        .designation-heading {
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0ebec;
+        }
+
         .designation-controls {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 7px;
         }
 
-        .designation-controls .select,
+        .designation-controls label {
+            color: #716a71;
+            font-size: 10px;
+            letter-spacing: 0.07em;
+        }
+
+        .designation-controls .select {
+            width: 100%;
+            min-height: 39px;
+            height: 39px;
+            border-color: #ded5d8;
+            border-radius: 8px;
+            background-color: #fff;
+            color: #302a30;
+            font-size: 13px;
+        }
+
+        .designation-controls .select:focus {
+            border-color: var(--airc-burgundy);
+            outline: 2px solid rgba(92, 21, 36, 0.1);
+            outline-offset: 1px;
+        }
+
         .designation-controls .btn {
             width: 100%;
-            min-height: 35px;
-            height: 35px;
+            min-height: 39px;
+            height: 39px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--airc-burgundy);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            box-shadow: 0 2px 5px rgba(92, 21, 36, 0.13);
         }
 
-        @media (max-width: 1050px) {
+        .designation-controls .btn:hover {
+            background: var(--airc-burgundy-dark);
+        }
+
+        .designation-controls .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Empty and loading states */
+        .empty-state {
+            padding: 30px 15px;
+            border: 1px dashed #e5dcdf;
+            border-radius: 11px;
+            background: #fcfafb;
+            color: #858087;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        /* Responsive layout */
+        @media (max-width: 1100px) {
             .applicant-card {
-                grid-template-columns: 26px 76px minmax(0, 1fr);
+                grid-template-columns: 26px 68px minmax(0, 1fr);
+                gap: 12px;
             }
 
             .applicant-photo,
             .applicant-placeholder {
-                width: 76px;
-                height: 76px;
+                width: 68px;
+                height: 68px;
             }
 
             .applicant-actions {
                 grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(180px, 0.8fr);
+                align-items: center;
+                gap: 15px;
+                height: auto;
+                padding: 13px 0 0;
                 border-left: 0;
-                border-top: 1px solid #e5e7eb;
-                padding: 8px 0 0;
-                grid-template-columns: minmax(110px, 0.8fr) minmax(150px, 1.2fr);
+                border-top: 1px solid #eee8e9;
+            }
+
+            .designation-heading {
+                padding: 0;
+                border: 0;
             }
         }
 
-        @media (max-width: 520px) {
+        @media (max-width: 640px) {
+            .management-section {
+                padding: 14px;
+                border-radius: 13px;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+            }
+
             .applicant-card {
-                grid-template-columns: 24px 60px minmax(0, 1fr);
-                gap: 7px;
-                padding: 8px;
+                grid-template-columns: 23px 58px minmax(0, 1fr);
+                gap: 9px;
+                padding: 11px 9px;
             }
 
             .applicant-photo,
             .applicant-placeholder {
-                width: 60px;
-                height: 60px;
+                width: 58px;
+                height: 58px;
+                border-radius: 9px;
+            }
+
+            .applicant-meta {
+                flex-direction: column;
+                gap: 3px;
             }
 
             .applicant-actions {
                 grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .summary-card {
+                flex: 1 1 calc(50% - 6px);
+                min-width: 0;
+                padding: 11px 13px;
+            }
+
+            .summary-value {
+                font-size: 22px;
             }
         }
     </style>
@@ -185,36 +400,43 @@
                 <h1 class="text-2xl font-bold text-gray-900">
                     Research Management
                 </h1>
-                <p class="text-sm text-gray-500 mt-1">
+                <p class="section-description">
                     Designate accepted applicants as Supervisors, Research Associates, or Research Interns.
                 </p>
             </div>
 
-            <div class="flex flex-wrap gap-2 text-sm">
-                <span class="bg-white border rounded-lg px-3 py-2">
-                    Accepted: <strong id="acceptedCount">—</strong>
-                </span>
-                <span class="bg-white border rounded-lg px-3 py-2">
-                    Supervisors: <strong id="supervisorCount">—</strong>
-                </span>
-                <span class="bg-white border rounded-lg px-3 py-2">
-                    Associates: <strong id="associateCount">—</strong>
-                </span>
-                <span class="bg-white border rounded-lg px-3 py-2">
-                    Interns: <strong id="internCount">—</strong>
-                </span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                <div class="summary-card">
+                    <span class="summary-label">Accepted</span>
+                    <strong id="acceptedCount" class="summary-value">—</strong>
+                </div>
+
+                <div class="summary-card">
+                    <span class="summary-label">Supervisors</span>
+                    <strong id="supervisorCount" class="summary-value">—</strong>
+                </div>
+
+                <div class="summary-card">
+                    <span class="summary-label">Associates</span>
+                    <strong id="associateCount" class="summary-value">—</strong>
+                </div>
+
+                <div class="summary-card">
+                    <span class="summary-label">Interns</span>
+                    <strong id="internCount" class="summary-value">—</strong>
+                </div>
             </div>
         </div>
 
         <p id="pageMessage" class="hidden mb-4 rounded-lg border p-3 text-sm" role="status" aria-live="polite"></p>
 
         <!-- Awaiting Designation -->
-        <section class="mb-8">
-            <div class="mb-3">
-                <h2 class="text-xl font-bold text-gray-900">
+        <section class="management-section">
+            <div class="section-heading">
+                <h2 class="section-title">
                     Awaiting Designation
                 </h2>
-                <p class="text-sm text-gray-500 mt-1">
+                <p class="section-description">
                     Accepted applicants who have not yet been assigned a designation.
                 </p>
             </div>
@@ -227,10 +449,10 @@
         </section>
 
         <!-- Supervisors -->
-        <section class="mb-8">
-            <div class="mb-3">
-                <h2 class="text-xl font-bold text-gray-900">Supervisors</h2>
-                <p class="text-sm text-gray-500 mt-1">
+        <section class="management-section">
+            <div class="section-heading">
+                <h2 class="section-title">Supervisors</h2>
+                <p class="section-description">
                     Accepted applicants designated by a Founder as project supervisors.
                 </p>
             </div>
@@ -239,10 +461,10 @@
         </section>
 
         <!-- Research Associates -->
-        <section class="mb-8">
-            <div class="mb-3">
-                <h2 class="text-xl font-bold text-gray-900">Research Associates</h2>
-                <p class="text-sm text-gray-500 mt-1">
+        <section class="management-section">
+            <div class="section-heading">
+                <h2 class="section-title">Research Associates</h2>
+                <p class="section-description">
                     Accepted applicants designated for participation in research projects.
                 </p>
             </div>
@@ -252,9 +474,9 @@
 
         <!-- Research Interns -->
         <section>
-            <div class="mb-3">
-                <h2 class="text-xl font-bold text-gray-900">Research Interns</h2>
-                <p class="text-sm text-gray-500 mt-1">
+            <div class="section-heading">
+                <h2 class="section-title">Research Interns</h2>
+                <p class="section-description">
                     Accepted applicants designated for AIRC's research development and training pool.
                 </p>
             </div>
@@ -266,6 +488,7 @@
 
     <script type="module">
         import { supabase } from "../assets/js/config.js";
+        import { getProfilePhotos } from "../assets/js/profile-photos.js";
 
         const unassignedList = document.getElementById("unassignedList");
         const supervisorList = document.getElementById("supervisorList");
@@ -397,7 +620,7 @@
 
         async function loadAllData() {
             unassignedList.innerHTML = `
-                <div class="bg-white rounded-lg border p-4 text-sm text-gray-500">
+                <div class="empty-state">
                     Loading accepted applicants...
                 </div>
             `;
@@ -508,29 +731,27 @@
                     );
                 }
 
+                const photosById = await getProfilePhotos(
+                    supabase,
+                    profileIds
+                );
+
                 applicants = await Promise.all(
                     (profileData || []).map(async profile => {
                         const application = acceptedApplicationByProfile.get(profile.id);
 
-                        const [avatarURL, cvURL] = await Promise.all([
-                            getSignedFileURL(
-                                profile.avatar_path,
-                                "applicant-photos",
-                                3600
-                            ),
-                            getSignedFileURL(
-                                application?.document_path,
-                                CV_BUCKET,
-                                CV_LINK_SECONDS
-                            )
-                        ]);
+                        const cvURL = await getSignedFileURL(
+                            application?.document_path,
+                            CV_BUCKET,
+                            CV_LINK_SECONDS
+                        );
 
                         return {
                             ...profile,
                             application_id: application?.id || null,
                             document_path: application?.document_path || null,
                             document_name: application?.document_name || null,
-                            avatar_url: avatarURL,
+                            avatar_url: photosById.get(profile.id)?.avatar_url || "",
                             cv_url: cvURL
                         };
                     })
@@ -621,7 +842,7 @@
                         renderApplicantCard(applicant, index + 1)
                     ).join("")
                     : `
-                        <div class="bg-white rounded-lg border p-5 text-center text-sm text-gray-500">
+                        <div class="empty-state">
                             ${escapeHTML(message)}
                         </div>
                     `;

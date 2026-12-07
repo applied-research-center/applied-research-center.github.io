@@ -331,6 +331,7 @@
 
     <script type="module">
         import { supabase } from "../assets/js/config.js";
+        import { getProfilePhoto } from "../assets/js/profile-photos.js";
 
         const adminName = document.getElementById("adminName");
         const adminRole = document.getElementById("adminRole");
@@ -528,6 +529,11 @@
 
             adminName.textContent = profile.full_name || profile.email || user.email || "AIRC Administrator";
 
+            const profilePhoto = await getProfilePhoto(supabase, user.id);
+
+            adminAvatar.src = profilePhoto.avatar_url || "../assets/images/logo.png";
+            adminAvatar.alt = profile.full_name || "AIRC Account";
+
             if (profile.role === "founder") {
                 document.getElementById("researchManagementSection").classList.remove("hidden");
                 const founderPhotos = {
@@ -542,16 +548,8 @@
                 };
 
                 adminRole.textContent = "Founder";
-
-                adminAvatar.src = founderPhotos[(profile.email || "").toLowerCase()]
-                    || "../assets/images/logo.png";
-
-                adminAvatar.alt = profile.full_name || "AIRC Founder";
-
             } else {
                 adminRole.textContent = "Recruitment Admin";
-                adminAvatar.src = "../assets/images/logo.png";
-                adminAvatar.alt = "AIRC Administrator";
             }
 
             await Promise.all([

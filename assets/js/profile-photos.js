@@ -67,6 +67,43 @@ export async function getProfilePhoto(supabase, profileId) {
     };
 }
 
+
+/**
+ * Retrieve profile photos for multiple members using their profiles.id values.
+ * Returns a Map keyed by profiles.id, so assignment-table IDs are never used
+ * as storage identifiers.
+ */
+export async function getProfilePhotos(supabase, profileIds) {
+    const ids = [...new Set((profileIds || []).filter(Boolean))];
+    if (!ids.length) return new Map();
+
+    const { data: profiles, error: profileError } = await supabase
+        .from("profiles")
+        .select("id, full_name, avatar_path")
+        .in("id", ids);
+
+    if (profileError) throw profileError;
+
+    const paths = [...new Set((profiles || []).map(profile => profile.avatar_path).filter(Boolean))];
+    const urlByPath = new Map();
+
+    if (paths.length) {
+        const { data: signedFiles, error: signedError } = await supabase.storage
+            .from(PHOTO_BUCKET)
+            .createSignedUrls(paths, PHOTO_URL_SECONDS);
+
+        if (signedError) throw signedError;
+        (signedFiles || []).forEach(file => {
+            if (file.path && file.signedUrl) urlByPath.set(file.path, file.signedUrl);
+        });
+    }
+
+    return new Map((profiles || []).map(profile => [profile.id, {
+        ...profile,
+        avatar_url: profile.avatar_path ? (urlByPath.get(profile.avatar_path) || "") : ""
+    }]));
+}
+
 /**
  * Upload a new photo or replace the existing photo.
  * Always operates on the authenticated user's own profile.

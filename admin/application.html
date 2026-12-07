@@ -176,6 +176,11 @@
                             </p>
                         </div>
 
+                        <label class="flex items-center gap-2 whitespace-nowrap text-sm font-medium text-gray-700">
+                            <input id="selectAllRejected" type="checkbox" class="checkbox checkbox-sm">
+                            Select all
+                        </label>
+
                         <button id="deleteSelectedButton" type="button"
                             class="btn border-0 bg-red-700 text-white hover:bg-red-800" disabled>
                             Delete selected (0)
@@ -198,12 +203,6 @@
                         <table class="table table-zebra">
                             <thead>
                                 <tr>
-                                    <th id="selectAllHeader" class="hidden">
-                                        <label class="flex items-center gap-2 whitespace-nowrap">
-                                            <input id="selectAllRejected" type="checkbox" class="checkbox checkbox-sm">
-                                            <span class="text-xs">Select all</span>
-                                        </label>
-                                    </th>
                                     <th>No.</th>
                                     <th>Applicant</th>
                                     <th>Position</th>
@@ -428,9 +427,9 @@
 
     <script type="module">
         import { supabase } from "../assets/js/config.js";
+        import { getProfilePhotos } from "../assets/js/profile-photos.js";
 
         const DOCUMENT_BUCKET = "applicant-documents";
-        const PHOTO_BUCKET = "applicant-photos";
         const SIGNED_URL_SECONDS = 300;
 
         const VALID_STATUSES = [
@@ -484,7 +483,6 @@
 
         const bulkDeleteToolbar = document.getElementById("bulkDeleteToolbar");
         const deleteSelectedButton = document.getElementById("deleteSelectedButton");
-        const selectAllHeader = document.getElementById("selectAllHeader");
         const selectAllRejected = document.getElementById("selectAllRejected");
 
         let allApplications = [];
@@ -820,7 +818,7 @@
                 message
             );
 
-            cell.colSpan = isFounder ? 7 : 6;
+            cell.colSpan = 6;
             row.append(cell);
 
             applicationsTable.replaceChildren(row);
@@ -921,8 +919,30 @@
                 );
 
                 const applicantCell = document.createElement("td");
+                const applicantInfo = document.createElement("div");
+                applicantInfo.className = "flex items-center gap-3";
 
-                applicantCell.append(
+                if (isFounder && application.status === "rejected") {
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.className = "checkbox checkbox-sm shrink-0";
+                    checkbox.checked = selectedRejectedIds.has(application.id);
+                    checkbox.dataset.rejectedApplicationId = application.id;
+                    checkbox.setAttribute(
+                        "aria-label",
+                        `Select rejected application from ${application.full_name}`
+                    );
+
+                    checkbox.addEventListener("change", () => {
+                        toggleRejectedSelection(application.id, checkbox.checked);
+                    });
+
+                    applicantInfo.append(checkbox);
+                }
+
+                const applicantDetails = document.createElement("div");
+
+                applicantDetails.append(
                     createElement(
                         "p",
                         "font-semibold text-gray-900",
@@ -934,6 +954,9 @@
                         application.email || "Email unavailable"
                     )
                 );
+
+                applicantInfo.append(applicantDetails);
+                applicantCell.append(applicantInfo);
 
                 const positionCell = createElement(
                     "td",
@@ -1026,7 +1049,7 @@
                 applicantIds.length
                     ? supabase
                         .from("profiles")
-                        .select("id, full_name, email, avatar_path")
+                        .select("id, full_name, email")
                         .in("id", applicantIds)
                     : Promise.resolve({ data: [], error: null }),
 
@@ -1037,6 +1060,8 @@
                         .in("id", positionIds)
                     : Promise.resolve({ data: [], error: null })
             ]);
+
+            const photosById = await getProfilePhotos(supabase, applicantIds);
 
             if (profilesResult.error) {
                 throw new Error(
@@ -1097,7 +1122,7 @@
                         profile?.email ||
                         "Email unavailable",
 
-                    avatar_path: profile?.avatar_path || null,
+                    avatar_url: photosById.get(application.applicant_id)?.avatar_url || "",
 
                     position_title:
                         position?.title || "Position unavailable",
@@ -1114,25 +1139,15 @@
         // Applicant profile photo
         // --------------------------------------------------
 
-        async function loadApplicantProfileImage(avatarPath) {
+        function loadApplicantProfileImage(avatarUrl) {
             const image = document.getElementById("applicantProfileImage");
-            const placeholder = document.getElementById(
-                "applicantProfilePlaceholder"
-            );
+            const placeholder = document.getElementById("applicantProfilePlaceholder");
 
             image.classList.add("hidden");
             image.removeAttribute("src");
             placeholder.classList.remove("hidden");
 
-            if (!avatarPath) return;
-
-            const { data, error } = await supabase.storage
-                .from(PHOTO_BUCKET)
-                .createSignedUrl(avatarPath, 3600);
-
-            if (error || !data?.signedUrl) {
-                return;
-            }
+            if (!avatarUrl) return;
 
             image.onload = () => {
                 image.classList.remove("hidden");
@@ -1144,13 +1159,10 @@
                 placeholder.classList.remove("hidden");
             };
 
-            image.src = data.signedUrl;
+            image.src = avatarUrl;
         }
 
-        // --------------------------------------------------
         // Application detail helpers
-        // --------------------------------------------------
-
         function appendDetail(dl, label, value) {
             const wrapper = document.createElement("div");
             wrapper.className = "min-w-0";
@@ -1234,7 +1246,7 @@
             document.getElementById("applicantProfilePlaceholder").textContent =
                 applicantName.trim().charAt(0).toUpperCase() || "A";
 
-            await loadApplicantProfileImage(application.avatar_path);
+            loadApplicantProfileImage(application.avatar_url);
 
             // Personal and academic information
             const personalDetails =
@@ -1655,7 +1667,6 @@
             // The bulk deletion controls are never shown to Recruitment Admins.
             if (isFounder) {
                 bulkDeleteToolbar.classList.remove("hidden");
-                selectAllHeader.classList.remove("hidden");
             }
 
             document.getElementById("adminName").textContent =

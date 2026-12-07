@@ -371,6 +371,7 @@
 
     <script type="module">
         import { supabase } from "../assets/js/config.js";
+        import { getProfilePhotos } from "../assets/js/profile-photos.js";
 
         const pageMessage = document.getElementById("pageMessage");
         const adminName = document.getElementById("adminName");
@@ -448,6 +449,35 @@
                 .trim()
                 .replace(/[^a-z0-9]+/g, "-")
                 .replace(/^-+|-+$/g, "");
+        }
+
+        function createMemberAvatar(name, photoUrl) {
+            const fallback = document.createElement("div");
+            fallback.className =
+                "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
+            fallback.textContent = (name || "A")
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part[0])
+                .join("")
+                .toUpperCase();
+
+            if (!photoUrl) {
+                return fallback;
+            }
+
+            const image = document.createElement("img");
+            image.src = photoUrl;
+            image.alt = name || "AIRC member";
+            image.className =
+                "h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover";
+
+            image.onerror = () => {
+                image.replaceWith(fallback);
+            };
+
+            return image;
         }
 
         titleInput.addEventListener("blur", () => {
@@ -644,6 +674,11 @@
                 return;
             }
 
+            const photosById = await getProfilePhotos(
+                supabase,
+                (researchers || []).map(researcher => researcher.id)
+            );
+
             let assignedIds = [];
 
             if (projectId) {
@@ -692,7 +727,15 @@
                 email.textContent = researcher.email || "";
 
                 details.append(name, email);
-                label.append(checkbox, details);
+
+                label.append(
+                    checkbox,
+                    createMemberAvatar(
+                        researcher.full_name,
+                        photosById.get(researcher.id)?.avatar_url || ""
+                    ),
+                    details
+                );
 
                 researcherList.appendChild(label);
             });
@@ -733,6 +776,11 @@
                 advisorList.textContent = "Could not load advisor profiles.";
                 return;
             }
+
+            const photosById = await getProfilePhotos(
+                supabase,
+                (profiles || []).map(profile => profile.id)
+            );
 
             let assignedIds = [];
 
@@ -789,7 +837,15 @@
                 expertise.textContent = advisor.expertise || "";
 
                 details.append(name, affiliation, expertise);
-                label.append(checkbox, details);
+
+                label.append(
+                    checkbox,
+                    createMemberAvatar(
+                        profile.full_name,
+                        photosById.get(profile.id)?.avatar_url || ""
+                    ),
+                    details
+                );
 
                 advisorList.appendChild(label);
             });

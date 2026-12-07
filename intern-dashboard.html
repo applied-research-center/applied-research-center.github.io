@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 
@@ -17,7 +16,9 @@
             --bg: #F6F4F3;
         }
 
-        body { background: var(--bg); }
+        body {
+            background: var(--bg);
+        }
 
         .sidebar {
             background: linear-gradient(180deg, #35101A 0%, #4B1422 100%);
@@ -46,8 +47,13 @@
             box-shadow: inset 3px 0 0 #E9B9C4;
         }
 
-        .panel { display: none; }
-        .panel.active { display: block; }
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
 
         .cardx {
             background: #fff;
@@ -74,7 +80,9 @@
             border-bottom: 1px solid #F0EBEC;
         }
 
-        .person-row:last-child { border-bottom: 0; }
+        .person-row:last-child {
+            border-bottom: 0;
+        }
 
         .person-avatar {
             display: grid;
@@ -90,7 +98,9 @@
         }
 
         @media(max-width:767px) {
-            .sidebar { display: none; }
+            .sidebar {
+                display: none;
+            }
 
             .sidebar.open {
                 display: flex;
@@ -112,8 +122,7 @@
             class="sidebar w-[260px] shrink-0 flex-col px-5 py-6 md:flex md:min-h-screen md:sticky md:top-0 md:h-screen">
 
             <div class="mb-9 flex items-center gap-3 px-1">
-                <img src="./assets/images/logo.png"
-                    class="h-11 w-11 rounded-xl bg-white object-contain p-1" alt="AIRC">
+                <img src="./assets/images/logo.png" class="h-11 w-11 rounded-xl bg-white object-contain p-1" alt="AIRC">
                 <div class="text-white">
                     <p class="text-sm font-bold">AIRC</p>
                     <p class="mt-1 text-[11px] tracking-wide text-white/65">RESEARCH PORTAL</p>
@@ -122,8 +131,10 @@
             </div>
 
             <div class="mb-7 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] p-3">
-                <div id="sideInitial"
-                    class="grid h-11 w-11 place-items-center rounded-full bg-white/15 font-bold text-white">—</div>
+                <div class="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-white/15">
+                    <img id="internSideAvatar" class="h-full w-full object-cover" alt="Profile photo" hidden>
+                    <div id="sideInitial" class="grid h-full w-full place-items-center font-bold text-white">—</div>
+                </div>
                 <div class="min-w-0">
                     <p id="sideName" class="truncate text-sm font-semibold text-white">Loading...</p>
                     <p class="mt-0.5 text-xs text-white/60">Research Intern</p>
@@ -141,6 +152,7 @@
                 <button class="nav" data-panel="activities">☷ Training Activities</button>
                 <button class="nav" data-panel="mentorship">♙ Mentorship & Feedback</button>
                 <button class="nav" data-panel="teams">♧ Research Teams</button>
+                <button class="nav" data-panel="profile">◎ My Profile</button>
             </nav>
 
             <div class="mt-auto pt-8">
@@ -176,7 +188,8 @@
 
                 <section id="panel-overview" class="panel active">
 
-                    <div class="mb-8 rounded-2xl bg-gradient-to-r from-[#43111E] via-[#5C1524] to-[#7A293B] px-6 py-8 text-white">
+                    <div
+                        class="mb-8 rounded-2xl bg-gradient-to-r from-[#43111E] via-[#5C1524] to-[#7A293B] px-6 py-8 text-white">
                         <p class="text-xs font-semibold uppercase tracking-[.18em] text-white/65">
                             Applied Intelligence Research Center
                         </p>
@@ -369,12 +382,40 @@
 
                 <div id="notice" class="mt-6 text-sm text-gray-600" role="status" aria-live="polite"></div>
 
+                <section id="panel-profile" class="panel">
+                    <h1 class="text-2xl font-bold">My Profile</h1>
+                    <p class="mt-1 text-sm text-gray-500">Manage your profile photo. Your photo is shared across AIRC
+                        wherever your profile appears.</p>
+                    <div class="cardx mt-6 flex flex-wrap items-center gap-5 p-6">
+                        <div
+                            class="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-[#F6EAED] text-2xl font-bold text-[#5C1524]">
+                            <img id="internProfilePhoto" class="h-full w-full object-cover" alt="Your profile photo"
+                                hidden>
+                            <span id="internProfileFallback">I</span>
+                        </div>
+                        <div>
+                            <p id="internProfileName" class="font-semibold text-gray-900">Research Intern</p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <label for="internPhotoInput"
+                                    class="btn border-0 bg-[#5C1524] text-white hover:bg-[#43111E]">Choose photo</label>
+                                <input id="internPhotoInput" type="file" accept="image/jpeg,image/png,image/webp"
+                                    class="hidden">
+                                <button id="removeInternPhoto" type="button"
+                                    class="btn btn-outline border-[#5C1524] text-[#5C1524]">Remove photo</button>
+                            </div>
+                            <p id="internPhotoMessage" class="mt-2 text-xs text-gray-500" role="status">JPG, PNG, or
+                                WebP. Maximum 5 MB.</p>
+                        </div>
+                    </div>
+                </section>
+
             </main>
         </div>
     </div>
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
+        import { getProfilePhoto, getProfilePhotos, uploadProfilePhoto, removeProfilePhoto } from "./assets/js/profile-photos.js";
 
         const $ = id => document.getElementById(id);
 
@@ -386,7 +427,8 @@
             resources: "Resources",
             activities: "Training Activities",
             mentorship: "Mentorship & Feedback",
-            teams: "Research Teams"
+            teams: "Research Teams",
+            profile: "My Profile"
         };
 
         function switchPanel(name) {
@@ -445,13 +487,15 @@
 
             return `
                 <div class="person-row">
-                    <div class="person-avatar">${escapeHTML(initials(name))}</div>
+                    ${person?.avatar_url
+                    ? `<img src="${escapeHTML(person.avatar_url)}" alt="${escapeHTML(name)} profile photo" class="person-avatar object-cover" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'person-avatar',textContent:'${escapeHTML(initials(name))}'}))">`
+                    : `<div class="person-avatar">${escapeHTML(initials(name))}</div>`}
                     <div class="min-w-0">
                         <p class="text-sm font-semibold text-gray-800">${escapeHTML(name)}</p>
                         <p class="text-xs text-[#8A777C]">${escapeHTML(role)}</p>
                         ${university
-                            ? `<p class="mt-1 text-xs text-gray-500">${escapeHTML(university)}</p>`
-                            : ""}
+                    ? `<p class="mt-1 text-xs text-gray-500">${escapeHTML(university)}</p>`
+                    : ""}
                     </div>
                 </div>
             `;
@@ -508,21 +552,30 @@
                 if (item.profile_id) profileIds.add(item.profile_id);
             });
 
-            (advisorAssignments || []).forEach(item => {
-                if (item.advisor_id) profileIds.add(item.advisor_id);
-            });
+            const advisorRecordIds = [...new Set((advisorAssignments || []).map(item => item.advisor_id).filter(Boolean))];
+            let advisorProfileByRecordId = new Map();
+            if (advisorRecordIds.length) {
+                const { data: advisorRecords, error: advisorRecordsError } = await supabase
+                    .from("advisors")
+                    .select("id,profile_id")
+                    .in("id", advisorRecordIds);
+                if (advisorRecordsError) throw advisorRecordsError;
+                advisorProfileByRecordId = new Map((advisorRecords || []).map(record => [record.id, record.profile_id]));
+                advisorProfileByRecordId.forEach(profileId => { if (profileId) profileIds.add(profileId); });
+            }
 
             let profilesById = new Map();
 
             if (profileIds.size > 0) {
                 const { data: profiles, error: profilesError } = await supabase
                     .from("profiles")
-                    .select("id,full_name,university,role")
+                    .select("id,full_name,university,role,avatar_path")
                     .in("id", [...profileIds]);
 
                 if (profilesError) throw profilesError;
 
-                profilesById = new Map((profiles || []).map(profile => [profile.id, profile]));
+                const photoProfiles = await getProfilePhotos(supabase, [...profileIds]);
+                profilesById = new Map((profiles || []).map(profile => [profile.id, { ...profile, avatar_url: photoProfiles.get(profile.id)?.avatar_url || "" }]));
             }
 
             const { data: activeMemberships, error: membershipsError } = await supabase
@@ -552,7 +605,7 @@
 
                 const advisors = (advisorAssignments || [])
                     .filter(item => item.project_id === project.id)
-                    .map(item => profilesById.get(item.advisor_id))
+                    .map(item => profilesById.get(advisorProfileByRecordId.get(item.advisor_id)))
                     .filter(Boolean);
 
                 return `
@@ -569,22 +622,22 @@
                         <div class="border-t border-[#F0EBEC] pt-3">
                             <h3 class="text-sm font-bold text-[#5C1524]">Project Supervisor</h3>
                             ${supervisor
-                                ? renderPerson(supervisor, "Supervisor")
-                                : `<p class="py-3 text-sm text-gray-500">No Supervisor assigned.</p>`}
+                        ? renderPerson(supervisor, "Supervisor")
+                        : `<p class="py-3 text-sm text-gray-500">No Supervisor assigned.</p>`}
                         </div>
 
                         <div class="mt-4 border-t border-[#F0EBEC] pt-3">
                             <h3 class="text-sm font-bold text-[#5C1524]">Research Associates</h3>
                             ${associates.length
-                                ? associates.map(person => renderPerson(person, "Research Associate")).join("")
-                                : `<p class="py-3 text-sm text-gray-500">No active Research Associates assigned.</p>`}
+                        ? associates.map(person => renderPerson(person, "Research Associate")).join("")
+                        : `<p class="py-3 text-sm text-gray-500">No active Research Associates assigned.</p>`}
                         </div>
 
                         <div class="mt-4 border-t border-[#F0EBEC] pt-3">
                             <h3 class="text-sm font-bold text-[#5C1524]">Research Advisors</h3>
                             ${advisors.length
-                                ? advisors.map(person => renderPerson(person, "Research Advisor")).join("")
-                                : `<p class="py-3 text-sm text-gray-500">No Research Advisors assigned.</p>`}
+                        ? advisors.map(person => renderPerson(person, "Research Advisor")).join("")
+                        : `<p class="py-3 text-sm text-gray-500">No Research Advisors assigned.</p>`}
                         </div>
                     </article>
                 `;
@@ -603,10 +656,11 @@
             }
 
             const user = authData.user;
+            currentInternProfileId = user.id;
 
             const { data: profile, error: profileError } = await supabase
                 .from("profiles")
-                .select("id,full_name")
+                .select("id,full_name,avatar_path")
                 .eq("id", user.id)
                 .maybeSingle();
 
@@ -656,11 +710,36 @@
             $("headerName").textContent = name;
             $("welcomeName").textContent = name;
             $("sideInitial").textContent = initials(name);
+            $("internProfileName").textContent = name;
+            $("internProfileFallback").textContent = initials(name);
+            await refreshInternPhoto();
 
             showNotice("Your active Research Intern membership has been verified.");
 
             await loadResearchTeams();
         }
+
+        async function refreshInternPhoto() {
+            const photo = await getProfilePhoto(supabase, currentInternProfileId);
+            const urls = [$("internSideAvatar"), $("internProfilePhoto")];
+            const fallbacks = [$("sideInitial"), $("internProfileFallback")];
+            urls.forEach(image => { image.hidden = !photo.avatar_url; if (photo.avatar_url) image.src = photo.avatar_url; else image.removeAttribute("src"); });
+            fallbacks.forEach(fallback => fallback.hidden = Boolean(photo.avatar_url));
+            $("removeInternPhoto").disabled = !photo.avatar_path;
+        }
+        let currentInternProfileId = null;
+        $("internPhotoInput").addEventListener("change", async event => {
+            const file = event.target.files?.[0]; if (!file) return;
+            const status = $("internPhotoMessage"); status.textContent = "Uploading photo...";
+            try { const result = await uploadProfilePhoto(supabase, file); await refreshInternPhoto(); status.textContent = result.cleanupWarning || "Profile photo updated."; }
+            catch (error) { status.textContent = error.message || "Photo upload failed."; }
+            event.target.value = "";
+        });
+        $("removeInternPhoto").addEventListener("click", async () => {
+            const button = $("removeInternPhoto"); const status = $("internPhotoMessage"); button.disabled = true; status.textContent = "Removing photo...";
+            try { const result = await removeProfilePhoto(supabase); await refreshInternPhoto(); status.textContent = result.cleanupWarning || "Profile photo removed."; }
+            catch (error) { status.textContent = error.message || "Could not remove photo."; button.disabled = false; }
+        });
 
         init().catch(error => {
             console.error("Intern dashboard error:", error);
@@ -674,4 +753,5 @@
         });
     </script>
 </body>
+
 </html>

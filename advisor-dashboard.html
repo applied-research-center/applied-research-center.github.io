@@ -800,6 +800,7 @@
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
+        import { getProfilePhoto, uploadProfilePhoto, removeProfilePhoto, getProfilePhotos } from "./assets/js/profile-photos.js";
 
         // ---- ProjectUI (inline helpers) ----
         const ProjectUI = (() => {
@@ -807,8 +808,6 @@
             // Shows an project in full (same sections as admin/project-details.html)
             // together with its team: researchers (photo + university) and advisors.
 
-
-            const AVATAR_BUCKET = "applicant-photos";
 
             function formatStatus(status) {
                 return ({
@@ -844,15 +843,7 @@
                 return node;
             }
 
-            async function signedPhotoUrl(path) {
-                if (!path) return null;
-                const { data, error } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, 3600);
-                if (error) {
-                    console.warn("Could not create photo URL:", error.message);
-                    return null;
-                }
-                return data?.signedUrl || null;
-            }
+
 
             /** One person row: round photo (or initials) + name + university/affiliation. */
             function renderPersonCard(member, meId = null) {
@@ -1301,14 +1292,7 @@
             if (profilesError) throw profilesError;
 
             const profileById = new Map((profiles || []).map(profile => [profile.id, profile]));
-            const photoByPath = new Map();
-            const paths = [...new Set((profiles || []).map(profile => profile.avatar_path).filter(Boolean))];
-            await Promise.all(paths.map(async path => {
-                const { data, error } = await supabase.storage
-                    .from("applicant-photos")
-                    .createSignedUrl(path, 3600);
-                if (!error && data?.signedUrl) photoByPath.set(path, data.signedUrl);
-            }));
+            const photosByProfileId = await getProfilePhotos(supabase, visibleIds);
 
             assignedResearchers = [];
             (assignments || []).forEach(row => {
@@ -1323,8 +1307,8 @@
                     email: profile.email,
                     university: profile.university,
                     avatar_path: profile.avatar_path,
-                    avatar_url: photoByPath.get(profile.avatar_path) || null,
-                    photo: photoByPath.get(profile.avatar_path) || null,
+                    avatar_url: photosByProfileId.get(profile.id)?.avatar_url || null,
+                    photo: photosByProfileId.get(profile.id)?.avatar_url || null,
                     member_role: "researcher"
                 };
                 assignedResearchers.push(member);
@@ -1567,11 +1551,12 @@
         async function refreshAdvisorAvatar() {
             if (currentAvatarObjectUrl) { URL.revokeObjectURL(currentAvatarObjectUrl); currentAvatarObjectUrl = null; }
             let imageUrl = null;
-            if (currentAvatarPath) {
-                const { data, error } = await supabase.storage.from("applicant-photos").createSignedUrl(currentAvatarPath, 3600);
-                if (!error && data?.signedUrl) imageUrl = data.signedUrl;
-                else console.warn("Could not create signed profile photo URL:", error);
-            }
+            try {
+                const photo = await getProfilePhoto(supabase, currentAdvisorProfileId);
+                currentAvatarPath = photo.avatar_path || null;
+                currentProfile = { ...currentProfile, avatar_path: currentAvatarPath };
+                imageUrl = photo.avatar_url || null;
+            } catch (error) { console.warn("Could not load signed profile photo URL:", error); }
             if (!imageUrl && currentAdvisor?.photo_url && /^https?:\/\//i.test(currentAdvisor.photo_url)) imageUrl = currentAdvisor.photo_url;
             setAvatarElements(imageUrl, currentProfile?.full_name);
             document.getElementById("removeAdvisorPhoto").disabled = !currentAvatarPath;
@@ -1611,47 +1596,35 @@
             const file = event.target.files?.[0];
             if (!file) return;
             const message = document.getElementById("advisorPhotoMessage");
-            if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { message.textContent = "Choose a PNG, JPG, or WebP image."; event.target.value = ""; return; }
-            if (file.size > 5 * 1024 * 1024) { message.textContent = "Image must be 5 MB or smaller."; event.target.value = ""; return; }
             message.textContent = "Uploading photo...";
-            const extension = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-            const path = `${currentAdvisorProfileId}/${Date.now()}.${extension}`;
-            const { error: uploadError } = await supabase.storage.from("applicant-photos").upload(path, file, { contentType: file.type, upsert: false });
-            if (uploadError) { console.error("Advisor photo upload error:", uploadError); message.textContent = "Upload failed: " + uploadError.message; event.target.value = ""; return; }
-            const { error: updateError } = await supabase.from("profiles").update({ avatar_path: path, updated_at: new Date().toISOString() }).eq("id", currentAdvisorProfileId);
-            if (updateError) {
-                await supabase.storage.from("applicant-photos").remove([path]);
-                console.error("Advisor avatar path update error:", updateError);
-                message.textContent = "Photo uploaded but profile update failed: " + updateError.message;
-                event.target.value = "";
-                return;
+            try {
+                const result = await uploadProfilePhoto(supabase, file);
+                currentAvatarPath = result.avatar_path;
+                currentProfile.avatar_path = result.avatar_path;
+                await refreshAdvisorAvatar();
+                message.textContent = result.cleanupWarning || "Profile photo updated.";
+            } catch (error) {
+                console.error("Advisor photo upload error:", error);
+                message.textContent = "Upload failed: " + (error.message || "Unknown error");
             }
-            const oldPath = currentAvatarPath;
-            currentAvatarPath = path;
-            currentProfile.avatar_path = path;
-            await refreshAdvisorAvatar();
-            if (oldPath && oldPath !== path) {
-                const { error: removeError } = await supabase.storage.from("applicant-photos").remove([oldPath]);
-                if (removeError) console.warn("Previous advisor photo could not be removed:", removeError);
-            }
-            message.textContent = "Profile photo updated.";
             event.target.value = "";
         }
 
         async function removeAdvisorPhoto() {
-            if (!currentAvatarPath) return;
             const button = document.getElementById("removeAdvisorPhoto");
             const message = document.getElementById("advisorPhotoMessage");
-            button.disabled = true;
-            const oldPath = currentAvatarPath;
-            const { error: updateError } = await supabase.from("profiles").update({ avatar_path: null, updated_at: new Date().toISOString() }).eq("id", currentAdvisorProfileId);
-            if (updateError) { button.disabled = false; message.textContent = "Could not remove photo: " + updateError.message; return; }
-            currentAvatarPath = null;
-            currentProfile.avatar_path = null;
-            await refreshAdvisorAvatar();
-            const { error: removeError } = await supabase.storage.from("applicant-photos").remove([oldPath]);
-            if (removeError) console.warn("Photo path cleared but storage cleanup failed:", removeError);
-            message.textContent = "Profile photo removed.";
+            button.disabled = true; message.textContent = "Removing photo...";
+            try {
+                const result = await removeProfilePhoto(supabase);
+                currentAvatarPath = null;
+                currentProfile.avatar_path = null;
+                await refreshAdvisorAvatar();
+                message.textContent = result.cleanupWarning || "Profile photo removed.";
+            } catch (error) {
+                console.error("Advisor photo removal error:", error);
+                message.textContent = "Could not remove photo: " + (error.message || "Unknown error");
+                button.disabled = false;
+            }
         }
 
 

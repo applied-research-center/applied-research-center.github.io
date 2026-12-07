@@ -520,6 +520,7 @@
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
+        import { getProfilePhoto, uploadProfilePhoto, removeProfilePhoto, getProfilePhotos } from "./assets/js/profile-photos.js";
 
         // ---- ProjectUI (inline helpers) ----
         const ProjectUI = (() => {
@@ -527,8 +528,6 @@
             // Shows an assigned project in full (same sections as admin/project-details.html)
             // together with its team: researchers (photo + university) and advisors.
 
-
-            const AVATAR_BUCKET = "applicant-photos";
 
             function formatStatus(status) {
                 return ({
@@ -564,15 +563,7 @@
                 return node;
             }
 
-            async function signedPhotoUrl(path) {
-                if (!path) return null;
-                const { data, error } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, 3600);
-                if (error) {
-                    console.warn("Could not create photo URL:", error.message);
-                    return null;
-                }
-                return data?.signedUrl || null;
-            }
+
 
             /**
              * Loads every member of every project the signed-in user belongs to
@@ -593,15 +584,13 @@
                 result.available = true;
 
                 const rows = data || [];
-                const photoByPath = new Map();
-                await Promise.all(
-                    [...new Set(rows.map(row => row.avatar_path).filter(Boolean))].map(async path => {
-                        photoByPath.set(path, await signedPhotoUrl(path));
-                    })
+                const photosByProfileId = await getProfilePhotos(
+                    supabase,
+                    rows.map(row => row.profile_id).filter(Boolean)
                 );
 
                 rows.forEach(row => {
-                    let photo = row.avatar_path ? photoByPath.get(row.avatar_path) : null;
+                    let photo = photosByProfileId.get(row.profile_id)?.avatar_url || null;
                     if (!photo && row.member_role === "advisor" && /^https?:\/\//i.test(row.photo_url || "")) {
                         photo = row.photo_url;
                     }
@@ -1065,13 +1054,15 @@
             if ($("removeAvatarButton")) $("removeAvatarButton").disabled = !currentAvatarPath && !previewObjectUrl;
         }
         async function refreshAvatar() {
-            let signedUrl = null;
-            if (currentAvatarPath) {
-                const { data, error } = await supabase.storage.from("applicant-photos").createSignedUrl(currentAvatarPath, 3600);
-                if (!error) signedUrl = data?.signedUrl || null;
-                else console.warn("Profile photo could not be loaded:", error);
+            try {
+                const photo = await getProfilePhoto(supabase, currentUser.id);
+                currentAvatarPath = photo.avatar_path || null;
+                currentProfile = { ...currentProfile, avatar_path: currentAvatarPath };
+                setAvatarElements(photo.avatar_url || null, currentProfile?.full_name || currentUser?.email);
+            } catch (error) {
+                console.warn("Profile photo could not be loaded:", error);
+                setAvatarElements(null, currentProfile?.full_name || currentUser?.email);
             }
-            setAvatarElements(signedUrl, currentProfile?.full_name || currentUser?.email);
         }
 
         function showReportMessage(message, isError = false) { reportFormMessage.textContent = message; reportFormMessage.className = `text-sm ${isError ? "text-red-600" : "text-green-700"}`; }
@@ -1415,16 +1406,21 @@
         });
         $("profileForm").addEventListener("submit", async event => {
             event.preventDefault(); clearProfileMessage(); const fullName = $("profileFullName").value.trim(); if (!fullName) { showProfileMessage("Please enter your full name.", true); return; }
-            const selectedFile = $("avatarFile").files?.[0] || null; const oldPath = currentAvatarPath; let newPath = currentAvatarPath;
+            const selectedFile = $("avatarFile").files?.[0] || null;
             const saveButton = $("saveProfileButton"); saveButton.disabled = true; saveButton.textContent = "Saving...";
             try {
-                if (selectedFile) { const ext = selectedFile.name.split(".").pop().toLowerCase(); const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg"; newPath = `${currentUser.id}/${Date.now()}.${safeExt}`; const { error: uploadError } = await supabase.storage.from("applicant-photos").upload(newPath, selectedFile, { contentType: selectedFile.type, upsert: false }); if (uploadError) throw uploadError; }
-                else if (removeCurrentAvatar) newPath = null;
                 const interests = $("profileResearchInterests").value.split(",").map(item => item.trim()).filter(Boolean);
-                const updates = { full_name: fullName, university: $("profileUniversity").value.trim() || null, department: $("profileDepartment").value.trim() || null, degree_level: $("profileDegreeLevel").value || null, research_interests: interests, github_url: $("profileGithub").value.trim() || null, linkedin_url: $("profileLinkedin").value.trim() || null, google_scholar_url: $("profileScholar").value.trim() || null, portfolio_url: $("profilePortfolio").value.trim() || null, avatar_path: newPath, updated_at: new Date().toISOString() };
-                const { error: updateError } = await supabase.from("profiles").update(updates).eq("id", currentUser.id); if (updateError) { if (selectedFile && newPath && newPath !== oldPath) await supabase.storage.from("applicant-photos").remove([newPath]); throw updateError; }
-                if (oldPath && oldPath !== newPath) { const { error: deleteError } = await supabase.storage.from("applicant-photos").remove([oldPath]); if (deleteError) console.warn("Profile saved, but previous photo could not be removed:", deleteError); }
-                currentAvatarPath = newPath; currentProfile = { ...currentProfile, ...updates }; $("avatarFile").value = ""; $("avatarFileName").textContent = "No new photo selected."; removeCurrentAvatar = false;
+                const updates = { full_name: fullName, university: $("profileUniversity").value.trim() || null, department: $("profileDepartment").value.trim() || null, degree_level: $("profileDegreeLevel").value || null, research_interests: interests, github_url: $("profileGithub").value.trim() || null, linkedin_url: $("profileLinkedin").value.trim() || null, google_scholar_url: $("profileScholar").value.trim() || null, portfolio_url: $("profilePortfolio").value.trim() || null, updated_at: new Date().toISOString() };
+                const { error: updateError } = await supabase.from("profiles").update(updates).eq("id", currentUser.id);
+                if (updateError) throw updateError;
+                if (selectedFile) {
+                    const photoResult = await uploadProfilePhoto(supabase, selectedFile);
+                    if (photoResult.cleanupWarning) console.warn(photoResult.cleanupWarning);
+                } else if (removeCurrentAvatar) {
+                    const photoResult = await removeProfilePhoto(supabase);
+                    if (photoResult.cleanupWarning) console.warn(photoResult.cleanupWarning);
+                }
+                currentProfile = { ...currentProfile, ...updates }; $("avatarFile").value = ""; $("avatarFileName").textContent = "No new photo selected."; removeCurrentAvatar = false;
                 if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = null; }
                 $("sidebarName").textContent = fullName; $("headerName").textContent = fullName; $("welcomeName").textContent = fullName; await refreshAvatar(); showProfileMessage("Your profile has been saved.");
             } catch (error) { console.error("Profile save error:", error); showProfileMessage(error.message || "Unable to save your profile.", true); }

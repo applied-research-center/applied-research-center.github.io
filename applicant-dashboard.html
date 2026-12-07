@@ -181,6 +181,7 @@
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
+        import { getProfilePhoto } from "./assets/js/profile-photos.js";
 
         const applicantName = document.getElementById("applicantName");
         const applicantEmail = document.getElementById("applicantEmail");
@@ -234,32 +235,26 @@
             return "badge badge-ghost";
         }
 
-        async function loadApplicantAvatar(avatarPath) {
+        async function loadApplicantAvatar(profileId) {
             applicantAvatar.classList.add("hidden");
             applicantAvatarPlaceholder.classList.remove("hidden");
 
-            if (!avatarPath) return;
+            try {
+                const profile = await getProfilePhoto(supabase, profileId);
+                if (!profile.avatar_url) return;
 
-            const { data, error } = await supabase.storage
-                .from("applicant-photos")
-                .createSignedUrl(avatarPath, 3600);
-
-            if (error || !data?.signedUrl) {
+                applicantAvatar.onload = () => {
+                    applicantAvatar.classList.remove("hidden");
+                    applicantAvatarPlaceholder.classList.add("hidden");
+                };
+                applicantAvatar.onerror = () => {
+                    applicantAvatar.classList.add("hidden");
+                    applicantAvatarPlaceholder.classList.remove("hidden");
+                };
+                applicantAvatar.src = profile.avatar_url;
+            } catch (error) {
                 console.warn("Could not load applicant profile photo:", error);
-                return;
             }
-
-            applicantAvatar.onload = () => {
-                applicantAvatar.classList.remove("hidden");
-                applicantAvatarPlaceholder.classList.add("hidden");
-            };
-
-            applicantAvatar.onerror = () => {
-                applicantAvatar.classList.add("hidden");
-                applicantAvatarPlaceholder.classList.remove("hidden");
-            };
-
-            applicantAvatar.src = data.signedUrl;
         }
 
         async function initializeDashboard() {
@@ -274,7 +269,7 @@
 
             const { data: profile, error: profileError } = await supabase
                 .from("profiles")
-                .select("full_name, email, role, avatar_path")
+                .select("id, full_name, email, role")
                 .eq("id", user.id)
                 .single();
 
@@ -298,7 +293,7 @@
 
             applicantName.textContent = profile.full_name || "AIRC Applicant";
             applicantEmail.textContent = profile.email || user.email || "";
-            await loadApplicantAvatar(profile.avatar_path);
+            await loadApplicantAvatar(user.id);
 
             // Load applications first to identify submitted positions.
             const appliedPositionIds = await loadApplications(user.id);
@@ -306,6 +301,11 @@
             // Then load open positions and their application buttons.
             await loadPositions(appliedPositionIds);
         }
+
+        window.addEventListener("pageshow", async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) await loadApplicantAvatar(user.id);
+        });
 
         async function loadPositions(appliedPositionIds = new Set()) {
             const { data, error } = await supabase

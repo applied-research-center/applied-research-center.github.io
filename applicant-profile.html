@@ -258,7 +258,7 @@
 
     <script type="module">
         import { supabase } from "./assets/js/config.js";
-        import { getProfilePhoto } from "./assets/js/profile-photos.js";
+        import { getProfilePhoto, uploadProfilePhoto, removeProfilePhoto } from "./assets/js/profile-photos.js";
 
         const form = document.getElementById("profileForm");
         const messageBox = document.getElementById("pageMessage");
@@ -398,18 +398,11 @@
             currentAvatarPath = profile.avatar_path || null;
 
             if (currentAvatarPath) {
-                const { data: signedData, error: signedError } =
-                    await supabase.storage
-                        .from("applicant-photos")
-                        .createSignedUrl(currentAvatarPath, 3600);
-
-                if (!signedError && signedData?.signedUrl) {
-                    setAvatarPreview(signedData.signedUrl);
-                } else {
-                    console.error(
-                        "Could not load profile photo:",
-                        signedError
-                    );
+                try {
+                    const photo = await getProfilePhoto(supabase, currentUser.id);
+                    setAvatarPreview(photo.avatar_url || null);
+                } catch (error) {
+                    console.error("Could not load profile photo:", error);
                     setAvatarPreview(null);
                 }
             } else {
@@ -497,7 +490,6 @@
                 return;
             }
 
-            const oldAvatarPath = currentAvatarPath;
             let newAvatarPath = currentAvatarPath;
 
             // Diagnostic: identify the operation that fails.
@@ -507,37 +499,20 @@
             saveButton.textContent = "Saving...";
 
             try {
-                // STEP 1: Upload the new photo.
+                // STEP 1: Store the photo through the shared profile-photo utility.
                 if (selectedFile) {
                     failedStage = "Uploading profile photo";
-
-                    const extension = selectedFile.name
-                        .split(".")
-                        .pop()
-                        .toLowerCase();
-
-                    const safeExtension = [
-                        "jpg",
-                        "jpeg",
-                        "png",
-                        "webp"
-                    ].includes(extension)
-                        ? extension
-                        : "jpg";
-
-                    newAvatarPath =
-                        `${currentUser.id}/${Date.now()}.${safeExtension}`;
-
-                    const { error: uploadError } = await supabase.storage
-                        .from("applicant-photos")
-                        .upload(newAvatarPath, selectedFile, {
-                            contentType: selectedFile.type,
-                            upsert: false
-                        });
-
-                    if (uploadError) throw uploadError;
+                    const photoResult = await uploadProfilePhoto(supabase, selectedFile);
+                    newAvatarPath = photoResult.avatar_path;
+                    currentAvatarPath = newAvatarPath;
+                    setAvatarPreview(photoResult.avatar_url || null);
+                    if (photoResult.cleanupWarning) console.warn(photoResult.cleanupWarning);
                 } else if (removeCurrentAvatar) {
+                    failedStage = "Removing profile photo";
+                    await removeProfilePhoto(supabase);
                     newAvatarPath = null;
+                    currentAvatarPath = null;
+                    setAvatarPreview(null);
                 }
 
                 // STEP 2: Prepare profile information.
@@ -576,8 +551,6 @@
                     portfolio_url:
                         document.getElementById("portfolioUrl").value.trim() || null,
 
-                    avatar_path: newAvatarPath,
-
                     updated_at: new Date().toISOString()
                 };
 
@@ -590,40 +563,7 @@
                     .eq("id", currentUser.id);
 
                 if (updateError) {
-                    if (
-                        selectedFile &&
-                        newAvatarPath &&
-                        newAvatarPath !== oldAvatarPath
-                    ) {
-                        const { error: rollbackError } = await supabase.storage
-                            .from("applicant-photos")
-                            .remove([newAvatarPath]);
-
-                        if (rollbackError) {
-                            console.error(
-                                "Uploaded photo cleanup failed:",
-                                rollbackError
-                            );
-                        }
-                    }
-
                     throw updateError;
-                }
-
-                // STEP 4: Remove the previous photo if necessary.
-                if (oldAvatarPath && oldAvatarPath !== newAvatarPath) {
-                    failedStage = "Removing previous profile photo";
-
-                    const { error: deleteError } = await supabase.storage
-                        .from("applicant-photos")
-                        .remove([oldAvatarPath]);
-
-                    if (deleteError) {
-                        console.warn(
-                            "Profile saved, but old photo could not be removed:",
-                            deleteError
-                        );
-                    }
                 }
 
                 // Update local state after successful database update.

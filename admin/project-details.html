@@ -158,6 +158,10 @@
     <script type="module">
 
         import { supabase } from "../assets/js/config.js";
+        import {
+            getProfilePhoto,
+            getProfilePhotos
+        } from "../assets/js/profile-photos.js";
 
         const params = new URLSearchParams(window.location.search);
         const projectId = params.get("id");
@@ -273,6 +277,29 @@
                 .join("");
         }
 
+        function createMemberAvatar(name, photoUrl) {
+            const fallback = document.createElement("div");
+            fallback.className =
+                "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
+            fallback.textContent = createInitials(name);
+
+            if (!photoUrl) {
+                return fallback;
+            }
+
+            const image = document.createElement("img");
+            image.src = photoUrl;
+            image.alt = name || "AIRC member";
+            image.className =
+                "h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover";
+
+            image.onerror = () => {
+                image.replaceWith(fallback);
+            };
+
+            return image;
+        }
+
         async function loadAssignedSupervisor() {
             const container = document.getElementById("assignedSupervisor");
             container.textContent = "Loading project supervisor...";
@@ -292,8 +319,23 @@
                 return;
             }
 
+            let photoUrl = "";
+
+            try {
+                const photo = await getProfilePhoto(supabase, supervisor.id);
+                photoUrl = photo.avatar_url || "";
+            } catch (error) {
+                console.error("Could not load supervisor photo:", error);
+            }
+
             const card = document.createElement("div");
-            card.className = "rounded-lg border border-gray-200 bg-gray-50 p-3";
+            card.className =
+                "flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3";
+
+            card.appendChild(
+                createMemberAvatar(supervisor.full_name, photoUrl)
+            );
+
             const name = document.createElement("p");
             name.className = "font-semibold text-gray-800";
             name.textContent = supervisor.full_name || "Unnamed supervisor";
@@ -333,7 +375,7 @@
 
             const { data: researchers, error: researcherError } = await supabase
                 .from("profiles")
-                .select("id, full_name, email, avatar_path")
+                .select("id, full_name, email")
                 .in("id", profileIds)
                 .order("full_name");
 
@@ -343,29 +385,20 @@
                 return;
             }
 
+            let photosById = new Map();
+
+            try {
+                photosById = await getProfilePhotos(supabase, profileIds);
+            } catch (error) {
+                console.error("Could not load researcher photos:", error);
+            }
+
             container.replaceChildren();
 
             for (const researcher of (researchers || [])) {
-                let photoUrl = null;
-
-                if (researcher.avatar_path) {
-                    const { data: imageData, error: imageError } = await supabase
-                        .storage
-                        .from("applicant-photos")
-                        .createSignedUrl(researcher.avatar_path, 3600);
-
-                    if (imageError) {
-                        console.error(
-                            `Could not load photo for ${researcher.full_name}:`,
-                            imageError
-                        );
-                    } else {
-                        photoUrl = imageData?.signedUrl || null;
-                    }
-                }
-
                 const card = document.createElement("div");
-                card.className = "flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3";
+                card.className =
+                    "flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3";
 
                 const details = document.createElement("div");
                 details.className = "min-w-0";
@@ -378,26 +411,12 @@
                 email.className = "mt-1 break-all text-xs text-gray-500";
                 email.textContent = researcher.email || "";
 
-                if (photoUrl) {
-                    const image = document.createElement("img");
-                    image.src = photoUrl;
-                    image.alt = researcher.full_name || "Researcher";
-                    image.className = "h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover";
-
-                    image.onerror = () => {
-                        const fallback = document.createElement("div");
-                        fallback.className = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
-                        fallback.textContent = createInitials(researcher.full_name);
-                        image.replaceWith(fallback);
-                    };
-
-                    card.appendChild(image);
-                } else {
-                    const fallback = document.createElement("div");
-                    fallback.className = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
-                    fallback.textContent = createInitials(researcher.full_name);
-                    card.appendChild(fallback);
-                }
+                card.appendChild(
+                    createMemberAvatar(
+                        researcher.full_name,
+                        photosById.get(researcher.id)?.avatar_url || ""
+                    )
+                );
 
                 details.append(name, email);
                 card.appendChild(details);
@@ -431,7 +450,7 @@
 
             const { data: advisors, error: advisorError } = await supabase
                 .from("advisors")
-                .select("id, profile_id, expertise, affiliation, photo_url")
+                .select("id, profile_id, expertise, affiliation")
                 .in("id", advisorIds);
 
             if (advisorError) {
@@ -449,13 +468,21 @@
 
             const { data: profiles, error: profileError } = await supabase
                 .from("profiles")
-                .select("id, full_name, email, avatar_path")
+                .select("id, full_name, email")
                 .in("id", profileIds);
 
             if (profileError) {
                 console.error("Could not load advisor profiles:", profileError);
                 container.textContent = "Could not load advisor profiles.";
                 return;
+            }
+
+            let photosById = new Map();
+
+            try {
+                photosById = await getProfilePhotos(supabase, profileIds);
+            } catch (error) {
+                console.error("Could not load advisor photos:", error);
             }
 
             const profileMap = new Map(
@@ -469,24 +496,8 @@
 
                 if (!profile) continue;
 
-                let photoUrl = advisor.photo_url || null;
-
-                // If an advisor has an uploaded profile photo, use it instead.
-                if (profile.avatar_path) {
-                    const { data: imageData, error: imageError } = await supabase
-                        .storage
-                        .from("applicant-photos")
-                        .createSignedUrl(profile.avatar_path, 3600);
-
-                    if (imageError) {
-                        console.error(
-                            `Could not load photo for ${profile.full_name}:`,
-                            imageError
-                        );
-                    } else {
-                        photoUrl = imageData?.signedUrl || photoUrl;
-                    }
-                }
+                const photoUrl =
+                    photosById.get(profile.id)?.avatar_url || "";
 
                 const card = document.createElement("div");
                 card.className =
@@ -503,29 +514,9 @@
                 affiliation.className = "mt-1 text-xs text-gray-500";
                 affiliation.textContent = advisor.affiliation || "Affiliation not provided";
 
-                if (photoUrl) {
-                    const image = document.createElement("img");
-                    image.src = photoUrl;
-                    image.alt = profile.full_name || "Advisor";
-                    image.className =
-                        "h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover";
-
-                    image.onerror = () => {
-                        const fallback = document.createElement("div");
-                        fallback.className =
-                            "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
-                        fallback.textContent = createInitials(profile.full_name);
-                        image.replaceWith(fallback);
-                    };
-
-                    card.appendChild(image);
-                } else {
-                    const fallback = document.createElement("div");
-                    fallback.className =
-                        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5EAED] text-sm font-bold text-[#5C1524]";
-                    fallback.textContent = createInitials(profile.full_name);
-                    card.appendChild(fallback);
-                }
+                card.appendChild(
+                    createMemberAvatar(profile.full_name, photoUrl)
+                );
 
                 details.append(name, affiliation);
                 card.appendChild(details);
