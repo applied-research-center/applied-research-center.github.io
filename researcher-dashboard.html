@@ -876,19 +876,45 @@
                 sections.appendChild(renderResourcesSection(project.id));
                 body.appendChild(sections);
 
-                const team = teamData?.byProject?.get(project.id) || { researchers: [], advisors: [] };
+                const team = teamData?.byProject?.get(project.id) || {
+                    researchers: [],
+                    advisors: []
+                };
+                const supervisor = teamData?.supervisors?.get(project.supervisor_id) || null;
+
                 const aside = el("aside", "h-fit rounded-xl border border-gray-200 p-4");
                 aside.appendChild(el("h4", "text-lg font-bold text-gray-900", "Project team"));
 
                 if (teamData && !teamData.available) {
-                    aside.appendChild(el("p", "mt-3 text-sm text-gray-500", "Team information is not available yet."));
+                    aside.appendChild(
+                        el("p", "mt-3 text-sm text-gray-500", "Team information is not available yet.")
+                    );
                 } else {
                     const groups = el("div", "mt-3 space-y-4");
-                    groups.appendChild(renderTeamGroup("Advisors", team.advisors, "No advisors assigned yet.", teamData?.meId));
+
+                    groups.appendChild(
+                        renderTeamGroup(
+                            "Project Supervisor",
+                            supervisor ? [supervisor] : [],
+                            "No supervisor assigned yet.",
+                            teamData?.meId
+                        )
+                    );
+
                     groups.appendChild(el("div", "border-t border-gray-100"));
-                    groups.appendChild(renderTeamGroup("Researchers", team.researchers, "No researchers assigned yet.", teamData?.meId));
+
+                    groups.appendChild(
+                        renderTeamGroup(
+                            "Research Associates",
+                            team.researchers,
+                            "No Research Associates assigned yet.",
+                            teamData?.meId
+                        )
+                    );
+
                     aside.appendChild(groups);
                 }
+                
                 body.appendChild(aside);
 
                 card.appendChild(body);
@@ -1117,8 +1143,8 @@
             if (assignmentError) { console.error("Project assignment error:", assignmentError); projectList.textContent = "Unable to load your project assignments."; overviewList.textContent = "Unable to load projects."; $("overviewAdvisors").textContent = "Unable to load advisors."; $("projectCount").textContent = "—"; return []; }
             if (!assignments?.length) { projectList.textContent = "No projects have been assigned to you yet."; overviewList.textContent = "No assigned projects yet."; $("overviewAdvisors").textContent = "No advisor has been assigned yet."; $("projectCount").textContent = "0"; return []; }
             const projectIds = [...new Set(assignments.map(item => item.project_id))];
-            let { data: projects, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,description,objectives,methodology,status,start_date,expected_end_date,archived_at,created_at").in("id", projectIds).is("archived_at", null);
-            if (projectError) { console.warn("Full project details unavailable, falling back to summary fields:", projectError); ({ data: projects, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,status,start_date,expected_end_date,archived_at").in("id", projectIds).is("archived_at", null)); }
+            let { data: projects, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,description,objectives,methodology,status,start_date,expected_end_date,archived_at,created_at,supervisor_id").in("id", projectIds).is("archived_at", null);
+            if (projectError) { console.warn("Full project details unavailable, falling back to summary fields:", projectError); ({ data: projects, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,status,start_date,expected_end_date,archived_at, supervisor_id").in("id", projectIds).is("archived_at", null)); }
             if (projectError) { console.error("Project loading error:", projectError); projectList.textContent = "Unable to load your project information."; overviewList.textContent = "Unable to load projects."; $("overviewAdvisors").textContent = "Unable to load advisors."; $("projectCount").textContent = "—"; return []; }
             assignedProjects = projects || []; $("projectCount").textContent = assignedProjects.length;
             projectList.replaceChildren(); overviewList.replaceChildren();
