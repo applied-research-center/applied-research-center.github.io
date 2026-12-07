@@ -1064,11 +1064,60 @@
         async function cancelMeeting(id, button) { if (!confirm("Cancel this meeting? Researchers will see its updated status.")) return; button.disabled = true; try { const { data, error } = await supabase.from("meetings").update({ status: "cancelled" }).eq("id", id).eq("created_by", user.id).select("id,status").maybeSingle(); if (error) throw error; if (!data) throw new Error("The meeting was not updated. Only the meeting organizer can cancel it."); const meeting = meetings.find(m => m.id === id); if (meeting) meeting.status = "cancelled"; renderMeetings(); showNotice("Meeting cancelled.", "success"); } catch (error) { showNotice(error.message || "Unable to cancel the meeting.", "error"); button.disabled = false; } }
 
         let profilePhotoUrl = "";
-        async function refreshPhoto() { const result = await getProfilePhoto(supabase, user.id); profilePhotoUrl = result?.avatar_url || ""; const imgIds = ["sideAvatar", "headerAvatar", "profilePhoto"], fallbackIds = ["sideInitial", "headerInitial", "profileInitial"]; imgIds.forEach(id => { const img = $(id); img.hidden = !profilePhotoUrl; if (profilePhotoUrl) { img.src = profilePhotoUrl; img.onerror = () => { img.hidden = true; profilePhotoUrl = ""; }; } else img.removeAttribute("src"); }); fallbackIds.forEach(id => $(id).hidden = Boolean(profilePhotoUrl)); $("removePhotoButton").disabled = !result?.avatar_path; }
+        async function refreshPhoto() {
+            const result = await getProfilePhoto(supabase, user.id);
+            profilePhotoUrl = result?.avatar_url || "";
+
+            const imageElements = {
+                headerAvatar: $("headerAvatar"),
+                profilePhoto: $("profilePhoto")
+            };
+
+            Object.values(imageElements).forEach(img => {
+                if (!img) return;
+
+                img.hidden = !profilePhotoUrl;
+
+                if (profilePhotoUrl) {
+                    img.src = profilePhotoUrl;
+                    img.onerror = () => {
+                        img.hidden = true;
+                        profilePhotoUrl = "";
+                    };
+                } else {
+                    img.removeAttribute("src");
+                }
+            });
+
+            const headerFallback = $("headerAvatarFallback");
+            if (headerFallback) {
+                headerFallback.hidden = Boolean(profilePhotoUrl);
+            }
+
+            const profileInitial = $("profileInitial");
+            if (profileInitial) {
+                profileInitial.hidden = Boolean(profilePhotoUrl);
+            }
+
+            $("removePhotoButton").disabled = !result?.avatar_path;
+        }
+
         function populateProfile() { const fields = { profileFullName: profile.full_name, profileEmail: user.email, profileUniversity: profile.university, profileDepartment: profile.department, profileDesignation: profile.organizational_title, profileDegreeLevel: profile.degree_level, profileResearchInterests: Array.isArray(profile.research_interests) ? profile.research_interests.join(", ") : profile.research_interests, profileGithub: profile.github_url, profileLinkedin: profile.linkedin_url, profileScholar: profile.google_scholar_url, profilePortfolio: profile.portfolio_url }; Object.entries(fields).forEach(([id, value]) => $(id).value = value || ""); $("profileInitial").textContent = initials(profile.full_name || user.email); }
         $("photoInput").addEventListener("change", event => { const file = event.target.files?.[0]; if (!file) return; if (file.size > 5 * 1024 * 1024) { $("photoMessage").textContent = "The selected photo exceeds 5 MB."; event.target.value = ""; return; } if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = URL.createObjectURL(file); $("profilePhoto").src = previewUrl; $("profilePhoto").hidden = false; $("profileInitial").hidden = true; $("photoMessage").textContent = `Selected: ${file.name}. Save profile changes to upload.`; removePhotoRequested = false; });
         $("removePhotoButton").addEventListener("click", () => { if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; } $("photoInput").value = ""; $("profilePhoto").hidden = true; $("profileInitial").hidden = false; removePhotoRequested = true; $("photoMessage").textContent = "Photo will be removed when you save profile changes."; });
-        $("profileForm").addEventListener("submit", async event => { event.preventDefault(); const fullName = $("profileFullName").value.trim(); if (!fullName) { $("profileMessage").textContent = "Please enter your full name."; return; } const button = $("saveProfileButton"); button.disabled = true; button.textContent = "Saving…"; $("profileMessage").textContent = ""; try { const interests = $("profileResearchInterests").value.split(",").map(x => x.trim()).filter(Boolean); const updates = { full_name: fullName, university: $("profileUniversity").value.trim() || null, department: $("profileDepartment").value.trim() || null, organizational_title: $("profileDesignation").value.trim() || null, degree_level: $("profileDegreeLevel").value || null, research_interests: interests, github_url: $("profileGithub").value.trim() || null, linkedin_url: $("profileLinkedin").value.trim() || null, google_scholar_url: $("profileScholar").value.trim() || null, portfolio_url: $("profilePortfolio").value.trim() || null, updated_at: new Date().toISOString() }; const { error } = await supabase.from("profiles").update(updates).eq("id", user.id); if (error) throw error; const file = $("photoInput").files?.[0]; if (file) { const result = await uploadProfilePhoto(supabase, file); if (result.cleanupWarning) console.warn(result.cleanupWarning); } else if (removePhotoRequested) { const result = await removeProfilePhoto(supabase); if (result.cleanupWarning) console.warn(result.cleanupWarning); } profile = { ...profile, ...updates }; $("sideName").textContent = fullName; $("headerName").textContent = fullName; $("welcomeName").textContent = fullName; $("profileInitial").textContent = initials(fullName); $("sideInitial").textContent = initials(fullName); $("headerInitial").textContent = initials(fullName); $("photoInput").value = ""; removePhotoRequested = false; if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; } await refreshPhoto(); $("profileMessage").textContent = "Your profile has been updated."; showNotice("Profile changes saved.", "success"); } catch (error) { console.error("Profile update:", error); $("profileMessage").textContent = error.message || "Unable to save profile changes."; } finally { button.disabled = false; button.textContent = "Save profile changes"; } });
+        $("profileForm").addEventListener("submit", async event => {
+            event.preventDefault(); const fullName = $("profileFullName").value.trim(); if (!fullName) { $("profileMessage").textContent = "Please enter your full name."; return; } const button = $("saveProfileButton"); button.disabled = true; button.textContent = "Saving…"; $("profileMessage").textContent = ""; try {
+                const interests = $("profileResearchInterests").value.split(",").map(x => x.trim()).filter(Boolean); const updates = { full_name: fullName, university: $("profileUniversity").value.trim() || null, department: $("profileDepartment").value.trim() || null, organizational_title: $("profileDesignation").value.trim() || null, degree_level: $("profileDegreeLevel").value || null, research_interests: interests, github_url: $("profileGithub").value.trim() || null, linkedin_url: $("profileLinkedin").value.trim() || null, google_scholar_url: $("profileScholar").value.trim() || null, portfolio_url: $("profilePortfolio").value.trim() || null, updated_at: new Date().toISOString() }; const { error } = await supabase.from("profiles").update(updates).eq("id", user.id); if (error) throw error; const file = $("photoInput").files?.[0]; if (file) { const result = await uploadProfilePhoto(supabase, file); if (result.cleanupWarning) console.warn(result.cleanupWarning); } else if (removePhotoRequested) { const result = await removeProfilePhoto(supabase); if (result.cleanupWarning) console.warn(result.cleanupWarning); } profile = { ...profile, ...updates };
+
+                $("headerName").textContent = fullName;
+                $("headerAvatarFallback").textContent = initials(fullName);
+                $("welcomeName").textContent = fullName;
+                $("profileInitial").textContent = initials(fullName);
+
+                $("photoInput").value = ""; removePhotoRequested = false; if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; } await refreshPhoto();
+                $("profileMessage").textContent = "Your profile has been updated."; showNotice("Profile changes saved.", "success");
+            } catch (error) { console.error("Profile update:", error); $("profileMessage").textContent = error.message || "Unable to save profile changes."; } finally { button.disabled = false; button.textContent = "Save profile changes"; }
+        });
 
         async function loadData() {
             const { data: auth, error: authError } = await supabase.auth.getUser(); if (authError || !auth?.user) { location.replace("./login.html"); return; } user = auth.user;
@@ -1082,7 +1131,12 @@
                 return;
             }
             $("workspaceShell").hidden = false;
-            const displayName = profile.full_name || user.email || "Supervisor"; setText("sideName", displayName); setText("headerName", displayName); setText("welcomeName", displayName); setText("sideInitial", initials(displayName)); setText("headerInitial", initials(displayName)); populateProfile(); await refreshPhoto();
+            const displayName = profile.full_name || user.email || "Supervisor";
+            setText("headerName", displayName);
+            setText("welcomeName", displayName);
+            setText("headerAvatarFallback", initials(displayName));
+            populateProfile();
+            await refreshPhoto();
             const { data: projectData, error: projectError } = await supabase.from("projects").select("id,title,research_area,summary,description,objectives,methodology,status,start_date,expected_end_date,archived_at,created_at").eq("supervisor_id", user.id).is("archived_at", null).order("created_at", { ascending: false }); if (projectError) throw projectError; projects = projectData || []; if (!projects.length) { renderAll(); showNotice("You are assigned as a supervisor, but currently have no active projects.", "error"); return; } projects.forEach(p => projectById.set(p.id, p));
             const projectIds = projects.map(p => p.id);
             // SECURITY DEFINER RPC returns the caller's project team with supervisor/researcher/advisor roles.
