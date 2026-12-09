@@ -1745,7 +1745,7 @@
             const url = safePreviewURL(value);
             try {
                 if (!companionWindow || companionWindow.closed) {
-                    const width = Math.floor(screen.availWidth * 0.55);
+                    const width = Math.floor(screen.availWidth * 0.53);
                     const left = (screen.availLeft || 0) + width;
                     const top = screen.availTop || 0;
                     companionWindow = window.open("about:blank", "_blank", `popup,width=${width},height=${screen.availHeight},left=${left},top=${top}`);
