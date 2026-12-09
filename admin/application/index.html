@@ -37,6 +37,35 @@
 .airc-admin #applicationsTable .btn {min-height:34px;height:34px;}
 .airc-admin #bulkDeleteToolbar {border-color:#e8c7c7;box-shadow:none;}
 @media(max-width:600px){.airc-admin .workspace-body {padding:12px;}.airc-admin .workspace-head,.airc-admin .workspace-foot {padding:12px;}.airc-admin #assessmentDialog {max-width:100vw;width:100vw;}}
+/* Split review: preserve the existing application content and independent scrolling. */
+.airc-admin #reviewDialog {inset:0;margin:auto;width:96vw;max-width:96vw;height:95dvh;max-height:95dvh;border-radius:8px;}
+.airc-admin #reviewSplit {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);flex:1;min-height:0;overflow:hidden;}
+.airc-admin #reviewBody {min-width:0;min-height:0;overflow:auto;padding:18px;}
+.airc-admin #previewPane {min-width:0;min-height:0;display:flex;flex-direction:column;background:#f4f4f4;border-left:1px solid #ded9db;overflow:hidden;}
+.airc-admin .preview-bar {display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#fff;border-bottom:1px solid #e2e2e2;}
+.airc-admin #previewTitle {font-size:14px;font-weight:600;overflow-wrap:anywhere;flex:1;min-width:0;}
+.airc-admin #previewHint {padding:9px 12px;font-size:12px;color:#625c60;background:white;border-bottom:1px solid #e2e2e2;overflow-wrap:anywhere;}
+.airc-admin #previewStage {position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.airc-admin #previewStage iframe {width:100%;height:100%;border:0;background:white;}
+.airc-admin #previewEmpty {padding:24px;max-width:380px;text-align:center;color:#625c60;font-size:14px;}
+.airc-admin #mobileReviewToggle {display:none;}
+.airc-admin #previewExternal:not([href]) {display:none;}
+.airc-admin #detailSection a {overflow-wrap:anywhere;}
+@media(max-width:800px){
+ .airc-admin #reviewDialog {width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;}
+ .airc-admin #reviewSplit {display:flex;flex-direction:column;}
+ .airc-admin #previewPane {display:none;border-left:0;flex:1;}
+ .airc-admin #reviewSplit.show-preview #previewPane {display:flex;}
+ .airc-admin #reviewSplit.show-preview #reviewBody {display:none;}
+ .airc-admin #mobileReviewToggle {display:inline-flex;}
+ .airc-admin #reviewBody {padding:12px;}
+}
+/* Neutral review header, separate from the institutional masthead. */
+.airc-admin #reviewDialog > .workspace-head {background:#fff;color:#262326;border-bottom:1px solid #e2e2e2;}
+.airc-admin #reviewDialog > .workspace-head #detailHeading {color:#262326;}
+.airc-admin #reviewDialog > .workspace-head .workspace-action {background:#fff;color:#374151;border-color:#d1d5db;}
+.airc-admin #reviewDialog > .workspace-head .workspace-action:hover {background:#f3f4f6;}
+.airc-admin #reviewDialog > .workspace-head :focus-visible {outline-color:#374151;}
 </style>
 </head>
 
@@ -259,9 +288,13 @@
         <dialog id="reviewDialog" class="workspace-dialog" aria-labelledby="detailHeading">
             <div class="workspace-head">
                 <div class="min-w-0"><p class="text-xs text-gray-500">Application details</p><h2 id="detailHeading" class="font-semibold break-words">Applicant</h2></div>
-                <button id="closeDetailsButton" type="button" class="workspace-action">Close</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="mobileReviewToggle" type="button" class="workspace-action" aria-controls="previewPane" aria-expanded="false">Show preview</button>
+                    <button id="closeDetailsButton" type="button" class="workspace-action">Close</button>
+                </div>
             </div>
             <p id="reviewNotice" role="status" aria-live="polite"></p>
+            <div id="reviewSplit">
             <div id="reviewBody" class="workspace-body">
                 <p id="reviewLoading" class="hidden text-sm text-gray-600" role="status">Loading application details…</p>
         <section id="detailSection" class="airc-bg-light hidden py-10 md:py-14">
@@ -433,6 +466,18 @@
                 </div>
             </div>
         </section>
+            </div>
+            <aside id="previewPane" aria-label="Document and website preview">
+                <div class="preview-bar">
+                    <span id="previewTitle">Document &amp; web preview</span>
+                    <button id="previewReload" type="button" class="workspace-action" disabled>Reload</button>
+                    <a id="previewExternal" class="workspace-action" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open externally ↗</a>
+                </div>
+                <p id="previewHint" role="status" aria-live="polite">Select a CV or profile link from the application to preview it here.</p>
+                <div id="previewStage">
+                    <div id="previewEmpty">Select the applicant's CV or any provided web link to view it here.</div>
+                </div>
+            </aside>
             </div>
             <div class="workspace-foot">
                 <button id="previousApplicant" type="button" class="workspace-action">← Previous</button>
@@ -1227,6 +1272,141 @@
             document.getElementById("profileLinks").replaceChildren();
         }
 
+        // Only the active preview is loaded; clear all document URLs when changing applicants.
+        const previewPane = document.getElementById("previewPane");
+        const previewStage = document.getElementById("previewStage");
+        const previewEmpty = document.getElementById("previewEmpty");
+        const previewTitle = document.getElementById("previewTitle");
+        const previewHint = document.getElementById("previewHint");
+        const previewExternal = document.getElementById("previewExternal");
+        const previewReload = document.getElementById("previewReload");
+        const reviewSplit = document.getElementById("reviewSplit");
+        const mobileReviewToggle = document.getElementById("mobileReviewToggle");
+        let previewGeneration = 0;
+        let previewAbort = null;
+        let previewObjectUrl = null;
+        let activePreview = null;
+        function showMobilePreview(show) {
+            reviewSplit.classList.toggle("show-preview", show);
+            mobileReviewToggle.textContent = show ? "Show application" : "Show preview";
+            mobileReviewToggle.setAttribute("aria-expanded", String(show));
+        }
+        function releasePreview() {
+            previewGeneration++;
+            previewAbort?.abort(); previewAbort = null;
+            previewStage.querySelectorAll("iframe").forEach(frame => frame.remove());
+            if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = null;
+            previewEmpty.classList.remove("hidden");
+        }
+        function resetPreview() {
+            releasePreview(); activePreview = null;
+            previewTitle.textContent = "Document & web preview";
+            previewExternal.removeAttribute("href");
+            previewReload.disabled = true;
+            previewHint.textContent = "Select a CV or profile link from the application to preview it here.";
+            previewEmpty.textContent = "Select the applicant's CV or any provided web link to view it here.";
+            showMobilePreview(false);
+        }
+        function safePreviewURL(value) {
+            const url = new URL(value);
+            if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) throw new Error("This link is not a valid HTTP or HTTPS URL.");
+            return url;
+        }
+        function mountPreviewFrame(url, label, isPDF = false) {
+            const frame = document.createElement("iframe");
+            frame.title = `${label} preview`;
+            frame.referrerPolicy = "no-referrer";
+            // Only a locally validated PDF blob is rendered without sandbox restrictions.
+            if (!isPDF) frame.setAttribute("sandbox", "allow-scripts allow-forms");
+            frame.src = url;
+            previewStage.append(frame);
+            previewEmpty.classList.add("hidden");
+        }
+        function beginPreview(label, url, kind) {
+            releasePreview();
+            activePreview = {label, url, kind};
+            previewTitle.textContent = label;
+            previewExternal.href = url;
+            previewReload.disabled = false;
+            showMobilePreview(true);
+            return previewGeneration;
+        }
+        function openWebPreview(label, value) {
+            if (!reviewDialog.open || !selectedApplication || detailSection.classList.contains("hidden")) return;
+            let url;
+            try { url = safePreviewURL(value); }
+            catch (error) { previewHint.textContent = error.message; return; }
+            beginPreview(label, url.href, "web");
+            if (url.protocol === "http:" && location.protocol === "https:") {
+                previewHint.textContent = "An insecure HTTP website cannot be embedded in this HTTPS workspace.";
+                previewEmpty.textContent = "Use Open externally to visit this website."; return;
+            }
+            previewHint.textContent = "Some websites block embedded access or require cookies/sign-in. If the preview is blank or refused, use Open externally.";
+            mountPreviewFrame(url.href, label);
+        }
+        async function openCVPreview(application) {
+            if (!reviewDialog.open || selectedApplication !== application || !application.document_path) return;
+            releasePreview(); activePreview = {kind:"cv", application};
+            const generation = previewGeneration;
+            const label = application.document_name || "Applicant CV";
+            previewTitle.textContent = label;
+            previewExternal.removeAttribute("href"); previewReload.disabled = true;
+            previewHint.textContent = "Preparing secure CV preview…";
+            previewEmpty.textContent = "Loading document…"; showMobilePreview(true);
+            try {
+                const {data,error} = await supabase.storage.from(DOCUMENT_BUCKET).createSignedUrl(application.document_path, SIGNED_URL_SECONDS);
+                if (generation !== previewGeneration || selectedApplication !== application || !reviewDialog.open) return;
+                if (error || !data?.signedUrl) throw error || new Error("Secure link unavailable");
+                const signed = safePreviewURL(data.signedUrl).href;
+                previewExternal.href = signed;
+                previewReload.disabled = false;
+                previewAbort = new AbortController();
+                const response = await fetch(signed, {signal:previewAbort.signal,credentials:"omit",referrerPolicy:"no-referrer"});
+                if (!response.ok) throw new Error(`Document request failed (${response.status})`);
+                const blob = await response.blob();
+                const header = new TextDecoder().decode(await blob.slice(0,1024).arrayBuffer());
+                if (generation !== previewGeneration || selectedApplication !== application || !reviewDialog.open) return;
+                if (!header.startsWith("%PDF-")) {
+                    previewHint.textContent = "This document is not a PDF. Use Open externally to view or download it.";
+                    previewEmpty.textContent = "Inline viewing is available for PDF CVs."; return;
+                }
+                previewObjectUrl = URL.createObjectURL(new Blob([blob],{type:"application/pdf"}));
+                mountPreviewFrame(previewObjectUrl,label,true);
+                previewHint.textContent = "Secure PDF preview. If the browser cannot display PDFs, use Open externally. Reload renews the secure link.";
+            } catch (error) {
+                if (generation !== previewGeneration || !reviewDialog.open) return;
+                previewHint.textContent = `Unable to preview the CV: ${error.message}. Use Open externally if available, or Reload to retry.`;
+                previewEmpty.textContent = "Document preview unavailable.";
+            } finally {
+                if (generation === previewGeneration) {previewReload.disabled = false; previewAbort = null;}
+            }
+        }
+        previewReload.addEventListener("click", () => {
+            if (activePreview?.kind === "cv") openCVPreview(activePreview.application);
+            else if (activePreview) openWebPreview(activePreview.label,activePreview.url);
+        });
+        previewExternal.addEventListener("click", event => {
+            // Guard against a missing signed link while a CV is loading.
+            if (activePreview?.kind === "cv" && !previewExternal.getAttribute("href")) event.preventDefault();
+        });
+        mobileReviewToggle.addEventListener("click", () => showMobilePreview(!reviewSplit.classList.contains("show-preview")));
+        function linkifyApplicationText(element, text) {
+            element.replaceChildren();
+            const pattern = /https?:\/\/[^\s<>"']+/gi;
+            let end = 0;
+            for (const match of text.matchAll(pattern)) {
+                const raw = match[0]; const url = raw.replace(/[.,;:!?\)\]\}]+$/, "");
+                element.append(document.createTextNode(text.slice(end,match.index)));
+                const link = document.createElement("a");
+                link.textContent = url; link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+                link.className = "underline text-[#5C1524] break-all";
+                link.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();openWebPreview("Application link",url);});
+                element.append(link,document.createTextNode(raw.slice(url.length)));
+                end = match.index + raw.length;
+            }
+            element.append(document.createTextNode(text.slice(end)));
+        }
         function addProfileLink(label, url) {
             if (!url) return;
 
@@ -1246,7 +1426,12 @@
                 anchor.href = parsed.toString();
                 anchor.target = "_blank";
                 anchor.rel = "noopener noreferrer";
-
+                anchor.referrerPolicy = "no-referrer";
+                if (parsed.hostname === "orcid.org" || parsed.hostname === "www.orcid.org") anchor.textContent = "ORCID";
+                anchor.addEventListener("click", event => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault(); openWebPreview(anchor.textContent, parsed.href);
+                });
                 document.getElementById("profileLinks").append(anchor);
 
             } catch {
@@ -1265,6 +1450,7 @@
             if (!listItem) return;
             if (savingStatus) return;
             const request = ++reviewRequest;
+            resetPreview();
             selectedApplication = listItem;
             reviewIndex = reviewSequence.indexOf(applicationId);
             document.getElementById("detailHeading").textContent = listItem.full_name || "Applicant";
@@ -1341,11 +1527,8 @@
                 appendDetail(technicalDetails, label, value);
             });
 
-            document.getElementById("experienceText").textContent =
-                application.previous_experience || "Not provided.";
-
-            document.getElementById("motivationText").textContent =
-                application.motivation || "Not provided.";
+            linkifyApplicationText(document.getElementById("experienceText"), application.previous_experience || "Not provided.");
+            linkifyApplicationText(document.getElementById("motivationText"), application.motivation || "Not provided.");
 
             // Online profiles
             clearLinks();
@@ -1376,30 +1559,10 @@
             if (application.document_path) {
                 cvName.textContent = application.document_name || "Applicant CV";
                 cvLink.href = "#";
-                cvLink.textContent = "Prepare secure CV link";
+                cvLink.textContent = "View CV";
                 cvLink.classList.remove("hidden");
-                let signedUntil = 0;
-                let pending = false;
-                cvLink.onclick = async (event) => {
-                    if (signedUntil > Date.now()) return;
-                    event.preventDefault();
-                    if (pending || selectedApplication !== application) return;
-                    pending = true; cvLink.textContent = "Preparing…";
-                    try {
-                        const {data,error} = await supabase.storage.from(DOCUMENT_BUCKET)
-                            .createSignedUrl(application.document_path, SIGNED_URL_SECONDS);
-                        if (selectedApplication !== application) return;
-                        if (error || !data?.signedUrl) throw error || new Error("Secure link unavailable");
-                        cvLink.href = data.signedUrl;
-                        cvLink.textContent = "Open CV in new tab";
-                        signedUntil = Date.now() + (SIGNED_URL_SECONDS - 15) * 1000;
-                    } catch (error) {
-                        if (selectedApplication === application) {
-                            cvName.textContent = `Unable to prepare CV: ${error.message}`;
-                            cvLink.textContent = "Retry secure CV link";
-                        }
-                    } finally { pending = false; }
-                };
+                cvLink.removeAttribute("target");
+                cvLink.onclick = event => { event.preventDefault(); openCVPreview(application); };
 
             } else {
                 cvName.textContent =
@@ -1798,6 +1961,7 @@
         document.getElementById("closeDetailsButton").addEventListener("click", closeReview);
         reviewDialog.addEventListener("cancel", event => { if (savingStatus) event.preventDefault(); });
         reviewDialog.addEventListener("close", () => {
+            resetPreview();
             reviewRequest++;
             selectedApplication = null;
             detailSection.classList.add("hidden");
