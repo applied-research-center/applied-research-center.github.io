@@ -61,21 +61,6 @@
  .airc-admin #mobileReviewToggle {display:inline-flex;}
  .airc-admin #reviewBody {padding:12px;}
 }
-/* Neutral review header, separate from the institutional masthead. */
-.airc-admin #reviewDialog > .workspace-head {background:#fff;color:#262326;border-bottom:1px solid #e2e2e2;}
-.airc-admin #reviewDialog > .workspace-head #detailHeading {color:#262326;}
-.airc-admin #reviewDialog > .workspace-head .workspace-action {background:#fff;color:#374151;border-color:#d1d5db;}
-.airc-admin #reviewDialog > .workspace-head .workspace-action:hover {background:#f3f4f6;}
-.airc-admin #reviewDialog > .workspace-head :focus-visible {outline-color:#374151;}
-
-/* Compact review chrome: reserve the right pane exclusively for the document. */
-.airc-admin #reviewDialog > .workspace-head,
-.airc-admin #reviewDialog > .workspace-foot {padding:4px 10px;gap:8px;min-height:0;}
-.airc-admin #reviewDialog > .workspace-head .workspace-action,
-.airc-admin #reviewDialog > .workspace-foot .workspace-action {min-height:28px;height:auto;padding:3px 9px;font-size:12px;line-height:18px;border-radius:4px;}
-.airc-admin #reviewDialog > .workspace-head > div:first-child {display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
-.airc-admin #reviewDialog > .workspace-head > div:first-child p {margin:0;font-size:11px;line-height:1.25;}
-.airc-admin #reviewDialog > .workspace-head #detailHeading {margin:0;font-size:15px!important;line-height:1.25;}
 .airc-admin #reviewDialog #reviewNotice {margin:0 0 8px;padding:6px 9px;}
 .airc-admin #reviewDialog #reviewNotice:empty {display:none;}
 .airc-admin #reviewBody .preview-bar {padding:6px 0 0;gap:6px;border:0;background:transparent;}
@@ -86,6 +71,27 @@
 .airc-admin #previewStage {align-items:stretch;justify-content:stretch;}
 .airc-admin #previewStage iframe {display:block;flex:1;min-width:0;min-height:0;}
 .airc-admin #previewEmpty {margin:auto;}
+
+/* Compact applicant-only navigation; the PDF occupies the entire right column. */
+.airc-admin #reviewSplit {grid-template-columns:minmax(320px,38fr) minmax(0,62fr);}
+.airc-admin #reviewLeft {display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;}
+.airc-admin #reviewBody {padding:10px;flex:1;}
+.airc-admin #reviewProfile {display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:start;gap:10px;padding:10px;margin:0 0 10px;box-shadow:none;}
+.airc-admin #reviewProfile > div:first-child {width:48px;height:48px;}
+.airc-admin #reviewProfile #applicantProfileName {margin:0;overflow-wrap:anywhere;line-height:1.25;font-size:15px!important;}
+.airc-admin #reviewProfile #applicantProfileEmail {margin-top:3px;}
+.airc-admin #reviewProfile p:last-child {margin-top:3px;}
+.airc-admin #reviewProfile .workspace-action,.airc-admin #reviewNavigation .workspace-action {min-height:28px;height:auto;padding:3px 8px;font-size:12px;line-height:18px;border-radius:4px;white-space:nowrap;}
+.airc-admin #reviewProfile .workspace-action {color:#374151;border-color:#d1d5db;}
+.airc-admin #reviewProfile .workspace-action:hover {background:#f3f4f6;}
+.airc-admin #reviewNavigation {justify-content:center;gap:8px;padding:4px 6px;min-height:0;}
+.airc-admin #reviewNavigation #reviewPosition {text-align:center;line-height:1.2;}
+@media(max-width:800px){
+ .airc-admin #reviewSplit {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;}
+ .airc-admin #reviewLeft {display:contents;}
+ .airc-admin #reviewBody,.airc-admin #previewPane {grid-row:1;grid-column:1;}
+ .airc-admin #reviewNavigation {grid-row:2;grid-column:1;}
+}
 </style>
 </head>
 
@@ -305,29 +311,12 @@
         </section>
 
         <!-- Application details -->
-        <dialog id="reviewDialog" class="workspace-dialog" aria-labelledby="detailHeading">
-            <div class="workspace-head">
-                <div class="min-w-0"><p class="text-xs text-gray-500">Application details</p><h2 id="detailHeading" class="font-semibold break-words">Applicant</h2></div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button id="mobileReviewToggle" type="button" class="workspace-action" aria-controls="previewPane" aria-expanded="false">Show preview</button>
-                    <button id="closeDetailsButton" type="button" class="workspace-action">Close</button>
-                </div>
-            </div>
+        <dialog id="reviewDialog" class="workspace-dialog" aria-labelledby="applicantProfileName">
             <div id="reviewSplit">
+            <div id="reviewLeft">
             <div id="reviewBody" class="workspace-body">
-            <p id="reviewNotice" role="status" aria-live="polite"></p>
-
-                <p id="reviewLoading" class="hidden text-sm text-gray-600" role="status">Loading application details…</p>
-        <section id="detailSection" class="airc-bg-light hidden py-10 md:py-14">
-            <div class="airc-container">
-
-                <div class="detail-grid">
-
-                    <!-- Left column -->
-                    <div class="space-y-6">
-
                         <!-- Applicant profile -->
-                        <article class="airc-card flex items-center gap-5 p-6">
+                        <article id="reviewProfile" class="airc-card">
                             <div
                                 class="h-20 w-20 shrink-0 overflow-hidden rounded-full border border-gray-200 bg-gray-100">
                                 <img id="applicantProfileImage" src="" alt="Applicant profile photo"
@@ -348,7 +337,20 @@
                                     Applicant profile
                                 </p>
                             </div>
+                            <button id="closeDetailsButton" type="button" class="workspace-action">Close</button>
                         </article>
+
+
+            <p id="reviewNotice" role="status" aria-live="polite"></p>
+
+                <p id="reviewLoading" class="hidden text-sm text-gray-600" role="status">Loading application details…</p>
+        <section id="detailSection" class="airc-bg-light hidden py-10 md:py-14">
+            <div class="airc-container">
+
+                <div class="detail-grid">
+
+                    <!-- Left column -->
+                    <div class="space-y-6">
 
                         <!-- Personal and academic information -->
                         <article class="airc-card p-6 md:p-8">
@@ -494,17 +496,20 @@
             </div>
         </section>
             </div>
+            <div id="reviewNavigation" class="workspace-foot">
+                <button id="previousApplicant" type="button" class="workspace-action">← Previous</button>
+                <span id="reviewPosition" class="text-xs text-gray-500" aria-live="polite"></span>
+                <button id="nextApplicant" type="button" class="workspace-action">Next →</button>
+                <button id="mobileReviewToggle" type="button" class="workspace-action" aria-controls="previewPane" aria-expanded="false">Show preview</button>
+            </div>
+            </div>
             <aside id="previewPane" aria-label="Document and website preview">
                 <div id="previewStage">
                     <div id="previewEmpty">The applicant’s CV will appear here automatically when available.</div>
                 </div>
             </aside>
             </div>
-            <div class="workspace-foot">
-                <button id="previousApplicant" type="button" class="workspace-action">← Previous</button>
-                <span id="reviewPosition" class="text-xs text-gray-500" aria-live="polite"></span>
-                <button id="nextApplicant" type="button" class="workspace-action">Next →</button>
-            </div>
+
         </dialog>
     </main>
 
@@ -711,7 +716,7 @@
                 rejected: "badge badge-error badge-outline",
                 withdrawn: "badge badge-ghost",
                 interview: "badge badge-info badge-outline",
-                assessment: "badge badge-info badge-outline",
+                assessment: "badge badge-outline border-purple-600 text-purple-700",
                 screening: "badge badge-warning badge-outline",
                 waitlisted: "badge badge-warning badge-outline"
             };
@@ -1505,7 +1510,10 @@
             resetPreview();
             selectedApplication = listItem;
             reviewIndex = reviewSequence.indexOf(applicationId);
-            document.getElementById("detailHeading").textContent = listItem.full_name || "Applicant";
+            document.getElementById("applicantProfileName").textContent = listItem.full_name || "Applicant";
+            document.getElementById("applicantProfileEmail").textContent = listItem.email || "Email unavailable";
+            document.getElementById("applicantProfilePlaceholder").textContent = (listItem.full_name || "Applicant").trim().charAt(0).toUpperCase() || "A";
+            loadApplicantProfileImage("");
             detailSection.classList.add("hidden");
             reviewLoading.classList.remove("hidden");
             saveStatusButton.disabled = true;
@@ -1526,9 +1534,6 @@
             const application = { ...details, full_name: listItem.full_name, email: listItem.email, position_title: listItem.position_title };
             selectedApplication = application;
             const applicantName = application.full_name || "Applicant";
-
-            document.getElementById("detailHeading").textContent =
-                applicantName;
 
             document.getElementById("applicantProfileName").textContent =
                 applicantName;
