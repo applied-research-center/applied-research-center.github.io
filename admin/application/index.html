@@ -67,6 +67,25 @@
 .airc-admin #reviewDialog > .workspace-head .workspace-action {background:#fff;color:#374151;border-color:#d1d5db;}
 .airc-admin #reviewDialog > .workspace-head .workspace-action:hover {background:#f3f4f6;}
 .airc-admin #reviewDialog > .workspace-head :focus-visible {outline-color:#374151;}
+
+/* Compact review chrome: reserve the right pane exclusively for the document. */
+.airc-admin #reviewDialog > .workspace-head,
+.airc-admin #reviewDialog > .workspace-foot {padding:4px 10px;gap:8px;min-height:0;}
+.airc-admin #reviewDialog > .workspace-head .workspace-action,
+.airc-admin #reviewDialog > .workspace-foot .workspace-action {min-height:28px;height:auto;padding:3px 9px;font-size:12px;line-height:18px;border-radius:4px;}
+.airc-admin #reviewDialog > .workspace-head > div:first-child {display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.airc-admin #reviewDialog > .workspace-head > div:first-child p {margin:0;font-size:11px;line-height:1.25;}
+.airc-admin #reviewDialog > .workspace-head #detailHeading {margin:0;font-size:15px!important;line-height:1.25;}
+.airc-admin #reviewDialog #reviewNotice {margin:0 0 8px;padding:6px 9px;}
+.airc-admin #reviewDialog #reviewNotice:empty {display:none;}
+.airc-admin #reviewBody .preview-bar {padding:6px 0 0;gap:6px;border:0;background:transparent;}
+.airc-admin #reviewBody .preview-bar .workspace-action {min-height:26px;padding:3px 8px;font-size:12px;line-height:18px;}
+.airc-admin #reviewBody #previewHint {padding:4px 0 0;border:0;background:transparent;font-size:11px;line-height:1.35;}
+.airc-admin #reviewBody #previewHint:empty {display:none;}
+.airc-admin .preview-sr-only {position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;}
+.airc-admin #previewStage {align-items:stretch;justify-content:stretch;}
+.airc-admin #previewStage iframe {display:block;flex:1;min-width:0;min-height:0;}
+.airc-admin #previewEmpty {margin:auto;}
 </style>
 </head>
 
@@ -294,9 +313,10 @@
                     <button id="closeDetailsButton" type="button" class="workspace-action">Close</button>
                 </div>
             </div>
-            <p id="reviewNotice" role="status" aria-live="polite"></p>
             <div id="reviewSplit">
             <div id="reviewBody" class="workspace-body">
+            <p id="reviewNotice" role="status" aria-live="polite"></p>
+
                 <p id="reviewLoading" class="hidden text-sm text-gray-600" role="status">Loading application details…</p>
         <section id="detailSection" class="airc-bg-light hidden py-10 md:py-14">
             <div class="airc-container">
@@ -385,6 +405,12 @@
                                     class="btn btn-sm mt-3 hidden airc-bg-primary border-0 text-white hover:opacity-90">
                                     Open CV
                                 </a>
+                <div class="preview-bar" aria-label="Preview controls">
+                    <span id="previewTitle" class="preview-sr-only">Document &amp; web preview</span>
+                    <button id="previewReload" type="button" class="workspace-action" disabled>Reload</button>
+                    <a id="previewExternal" class="workspace-action" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open externally ↗</a>
+                </div>
+                <p id="previewHint" role="status" aria-live="polite">The CV loads automatically when available. Select a profile link to review it.</p>
                             </div>
                         </article>
 
@@ -469,12 +495,6 @@
         </section>
             </div>
             <aside id="previewPane" aria-label="Document and website preview">
-                <div class="preview-bar">
-                    <span id="previewTitle">Document &amp; web preview</span>
-                    <button id="previewReload" type="button" class="workspace-action" disabled>Reload</button>
-                    <a id="previewExternal" class="workspace-action" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open externally ↗</a>
-                </div>
-                <p id="previewHint" role="status" aria-live="polite">The CV loads automatically when available. Select a profile link to review it.</p>
                 <div id="previewStage">
                     <div id="previewEmpty">The applicant’s CV will appear here automatically when available.</div>
                 </div>
@@ -1369,7 +1389,7 @@
             if (requiresCompanion(url)) {
                 const opened = openCompanion(url.href);
                 previewHint.textContent = opened ? "Opened in the companion browser window. Position and reuse depend on browser policy." : "The browser blocked the companion window. Use Open externally to continue.";
-                previewEmpty.textContent = opened ? "External profile opened separately. Select View CV to return to the document preview." : "Select Open externally to open this profile.";
+                previewEmpty.textContent = opened ? "External profile opened separately. Return to the application and select View CV to restore the document." : "Return to the application and select Open externally to open this profile.";
                 return;
             }
             previewHint.textContent = "Some websites block embedded access. Use Open externally if the preview is unavailable.";
@@ -1399,15 +1419,15 @@
                 if (generation !== previewGeneration || selectedApplication !== application || !reviewDialog.open) return;
                 if (!header.startsWith("%PDF-")) {
                     previewHint.textContent = "This document is not a PDF. Use Open externally to view or download it.";
-                    previewEmpty.textContent = "Inline viewing is available for PDF CVs."; return;
+                    previewEmpty.textContent = "Inline viewing is available for PDF CVs. Return to the application to open this document externally."; return;
                 }
                 previewObjectUrl = URL.createObjectURL(new Blob([blob],{type:"application/pdf"}));
                 mountPreviewFrame(previewObjectUrl,label,true);
-                previewHint.textContent = "Secure PDF preview. If the browser cannot display PDFs, use Open externally. Reload renews the secure link.";
+                previewHint.textContent = "";
             } catch (error) {
                 if (generation !== previewGeneration || !reviewDialog.open) return;
                 previewHint.textContent = `Unable to preview the CV: ${error.message}. Use Open externally if available, or Reload to retry.`;
-                previewEmpty.textContent = "Document preview unavailable.";
+                previewEmpty.textContent = "Document preview unavailable. Return to the application to retry or open externally.";
             } finally {
                 if (generation === previewGeneration) {previewReload.disabled = false; previewAbort = null;}
             }
