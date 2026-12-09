@@ -378,7 +378,7 @@
 
         /* Compact applicant-only navigation; the PDF occupies the entire right column. */
         .airc-admin #reviewSplit {
-            grid-template-columns: minmax(320px, 42fr) minmax(0, 58fr);
+            grid-template-columns: minmax(320px, 44fr) minmax(0, 56fr);
         }
 
         .airc-admin #reviewLeft {
@@ -396,24 +396,24 @@
 
         .airc-admin #reviewProfile {
             display: grid;
-            grid-template-columns: 48px minmax(0, 1fr) auto;
-            align-items: start;
-            gap: 10px;
-            padding: 10px;
+            grid-template-columns: 80px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 20px;
+            padding: 24px;
             margin: 0 0 10px;
             box-shadow: none;
         }
 
         .airc-admin #reviewProfile>div:first-child {
-            width: 48px;
-            height: 48px;
+            width: 80px;
+            height: 80px;
         }
 
         .airc-admin #reviewProfile #applicantProfileName {
             margin: 0;
             overflow-wrap: anywhere;
             line-height: 1.25;
-            font-size: 15px !important;
+            font-size: 18px !important;
         }
 
         .airc-admin #reviewProfile #applicantProfileEmail {
@@ -436,6 +436,8 @@
         }
 
         .airc-admin #reviewProfile .workspace-action {
+            align-self: center;
+            justify-self: end;
             color: #374151;
             border-color: #d1d5db;
         }
@@ -477,6 +479,19 @@
                 grid-row: 2;
                 grid-column: 1;
             }
+        }
+
+        @media(max-width:420px) {
+            .airc-admin #reviewProfile {
+                grid-template-columns: 80px minmax(0, 1fr) auto;
+                gap: 10px;
+                padding: 12px;
+            }
+        }
+
+        #previewReload,
+        #previewExternal {
+            display: none !important;
         }
     </style>
 </head>
@@ -786,6 +801,39 @@
                                             </p>
                                         </article>
 
+                                        <!-- Availability -->
+                                        <article class="airc-card p-6">
+                                            <h3 class="text-lg font-bold text-gray-900">
+                                                Availability
+                                            </h3>
+                                            <dl id="availabilityDetails" class="mt-4 grid gap-4"></dl>
+                                        </article>
+
+                                        <!-- Application record -->
+                                        <article class="airc-card p-6">
+                                            <h3 class="text-lg font-bold text-gray-900">
+                                                Application Record
+                                            </h3>
+
+                                            <p class="mt-3 text-xs text-gray-500">
+                                                Application Reference
+                                            </p>
+                                            <p id="applicationId"
+                                                class="mt-1 font-mono text-sm font-semibold text-gray-700">
+                                                —
+                                            </p>
+
+                                            <p class="mt-4 text-xs text-gray-500">
+                                                Submitted
+                                            </p>
+                                            <p id="applicationCreatedAt" class="mt-1 text-sm text-gray-700"></p>
+
+                                            <p class="mt-4 text-xs text-gray-500">
+                                                Privacy Consent
+                                            </p>
+                                            <p id="privacyConsent" class="mt-1 text-sm text-gray-700"></p>
+                                        </article>
+
                                         <!-- Online profiles and CV -->
                                         <article class="airc-card p-6 md:p-8">
                                             <h3 class="text-lg font-bold text-gray-900">
@@ -860,39 +908,6 @@
                                             </button>
 
                                             <p id="statusUpdatedAt" class="mt-3 text-xs text-gray-500"></p>
-                                        </article>
-
-                                        <!-- Availability -->
-                                        <article class="airc-card p-6">
-                                            <h3 class="text-lg font-bold text-gray-900">
-                                                Availability
-                                            </h3>
-                                            <dl id="availabilityDetails" class="mt-4 grid gap-4"></dl>
-                                        </article>
-
-                                        <!-- Application record -->
-                                        <article class="airc-card p-6">
-                                            <h3 class="text-lg font-bold text-gray-900">
-                                                Application Record
-                                            </h3>
-
-                                            <p class="mt-3 text-xs text-gray-500">
-                                                Application Reference
-                                            </p>
-                                            <p id="applicationId"
-                                                class="mt-1 font-mono text-sm font-semibold text-gray-700">
-                                                —
-                                            </p>
-
-                                            <p class="mt-4 text-xs text-gray-500">
-                                                Submitted
-                                            </p>
-                                            <p id="applicationCreatedAt" class="mt-1 text-sm text-gray-700"></p>
-
-                                            <p class="mt-4 text-xs text-gray-500">
-                                                Privacy Consent
-                                            </p>
-                                            <p id="privacyConsent" class="mt-1 text-sm text-gray-700"></p>
                                         </article>
 
                                     </aside>
