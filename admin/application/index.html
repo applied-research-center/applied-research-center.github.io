@@ -378,7 +378,7 @@
 
         /* Compact applicant-only navigation; the PDF occupies the entire right column. */
         .airc-admin #reviewSplit {
-            grid-template-columns: minmax(320px, 44fr) minmax(0, 56fr);
+            grid-template-columns: minmax(320px, 43fr) minmax(0, 57fr);
         }
 
         .airc-admin #reviewLeft {
@@ -1745,7 +1745,7 @@
             const url = safePreviewURL(value);
             try {
                 if (!companionWindow || companionWindow.closed) {
-                    const width = Math.floor(screen.availWidth / 2);
+                    const width = Math.floor(screen.availWidth * 0.57);
                     const left = (screen.availLeft || 0) + width;
                     const top = screen.availTop || 0;
                     companionWindow = window.open("about:blank", "_blank", `popup,width=${width},height=${screen.availHeight},left=${left},top=${top}`);
