@@ -2,6 +2,7 @@
 <html lang="en" class="scroll-smooth">
 
 <head>
+    <script>if (location.pathname === "/index.html") history.replaceState(history.state, '', "/" + location.search + location.hash)</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -39,99 +40,60 @@
         },
         "sameAs": [
             "https://www.facebook.com/applied.irc.official",
-            "https://www.linkedin.com/company/applied-irc-official/",
-            "https://www.wikidata.org/wiki/Q142394775"
+            "https://www.linkedin.com/company/applied-irc-official/"
         ]
     }
     </script>
 
-    <link rel="icon" type="image/png" href="./assets/images/logo.png">
+    <link rel="icon" type="image/png" href="/assets/images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <meta name="theme-color" content="#5C1524">
 </head>
 
-<body class="overflow-x-hidden">
+<body class="airc-public overflow-x-hidden">
 
     <!-- Header and navigation -->
-    <header class="airc-bg-primary text-white shadow-md">
-        <div class="airc-container">
-            <div class="navbar !min-h-[72px] !bg-transparent !border-0 !shadow-none px-0">
-                <div class="navbar-start">
-                    <a href="./index.html" class="flex items-center gap-3 no-underline whitespace-nowrap"
-                        aria-label="Applied Intelligence Research Center home">
-                        <img src="./assets/images/logo.png" alt="AIRC logo" class="h-11 w-auto">
-                        <span class="font-semibold text-sm sm:text-base">Applied Intelligence Research Center</span>
-                    </a>
-                </div>
-
-                <nav class="navbar-end hidden lg:flex" aria-label="Main navigation">
-                    <ul class="menu menu-horizontal items-center gap-1">
-                        <li><a href="./index.html" aria-current="page"
-                                class="text-white hover:!text-white font-semibold">Home</a></li>
-                        <li><a href="./about.html" class="text-white hover:!text-white">About</a></li>
-                        <li><a href="./leadership.html" class="text-white hover:!text-white">Leadership</a></li>
-                        <li>
-                            <details>
-                                <summary class="text-white">Research</summary>
-                                <ul class="dropdown-content z-30 rounded-lg bg-[#42101B] p-2 shadow-xl">
-                                    <li><a href="./research.html" class="text-white hover:!text-white">Artificial
-                                            Intelligence</a></li>
-                                    <li><a href="./research2.html" class="text-white hover:!text-white">Computer
-                                            Vision</a></li>
-                                </ul>
-                            </details>
-                        </li>
-                        <li>
-                            <details>
-                                <summary class="text-white">Publications</summary>
-                                <ul class="dropdown-content z-30 rounded-lg bg-[#42101B] p-2 shadow-xl">
-                                    <li><a href="./journal.html" class="text-white hover:!text-white">Journals</a></li>
-                                    <li><a href="./conference.html" class="text-white hover:!text-white">Conferences</a>
-                                    </li>
-                                </ul>
-                            </details>
-                        </li>
-                        <li>
-                            <a href="./join.html" data-auth-nav
-                                class="rounded-lg border border-white bg-white font-semibold !text-[#5C1524] hover:!bg-[#F5EAED] px-4">
-                                Join AIRC
-                            </a>
-                        </li>
-                    </ul>
+    <header class="airc-institution-header">
+        <div class="airc-container airc-brand-row">
+            <a href="/" class="airc-brand" aria-label="AIRC home">
+                <img src="/assets/images/logo.png" width="42" height="42" alt="AIRC logo">
+                <span>
+                    <strong>Applied Intelligence Research Center
+                    </strong>
+                </span>
+            </a>
+        </div>
+        <div class="airc-nav-band">
+            <div class="airc-container">
+                <nav class="airc-desktop-nav" aria-label="Main navigation">
+                    <a href="/" aria-current="page">Home</a>
+                    <a href="/about/">About</a>
+                    <details><summary>Team</summary><div class="airc-nav-pop"><a href="/leadership/">Leadership</a><a href="/researchers/">Researchers</a></div></details>
+                    <details><summary>Research</summary><div class="airc-nav-pop"><details class="airc-nav-nested"><summary>Research Directions</summary><div class="airc-nav-sub"><a href="/research/">Artificial Intelligence</a><a href="/research2/">Computer Vision</a></div></details><a href="/publications/">Publications</a></div></details>
+                    <details><summary>Explore</summary><div class="airc-nav-pop"><a href="/news/">News</a><a href="/events/">Events</a></div></details>
+                    <a href="/join/" class="airc-nav-cta airc-rounded-cta">Open Positions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
                 </nav>
-
-                <div class="navbar-end lg:hidden">
-                    <div class="dropdown dropdown-end">
-                        <button type="button" tabindex="0" class="btn btn-ghost text-white hover:bg-white/10"
-                            aria-label="Open navigation menu">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
-                        </button>
-                        <ul tabindex="0"
-                            class="menu dropdown-content z-50 mt-3 w-64 rounded-box bg-white p-3 text-gray-800 shadow-xl">
-                            <li><a href="./index.html">Home</a></li>
-                            <li><a href="./about.html">About AIRC</a></li>
-                            <li><a href="./leadership.html">Leadership</a></li>
-                            <li><a href="./research.html">Artificial Intelligence</a></li>
-                            <li><a href="./research2.html">Computer Vision</a></li>
-                            <li><a href="./journal.html">Journals</a></li>
-                            <li><a href="./conference.html">Conferences</a></li>
-                            <li class="mt-2"><a href="./join.html" data-auth-nav class="font-semibold">Join AIRC</a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+                <details class="airc-mobile-nav">
+                    <summary>Explore AIRC <span aria-hidden="true">☰</span></summary>
+                    <nav aria-label="Mobile navigation">
+                    <a href="/" aria-current="page">Home</a>
+                    <a href="/about/">About</a>
+                    <details><summary>Team</summary><div class="airc-nav-pop"><a href="/leadership/">Leadership</a><a href="/researchers/">Researchers</a></div></details>
+                    <details><summary>Research</summary><div class="airc-nav-pop"><details class="airc-nav-nested"><summary>Research Directions</summary><div class="airc-nav-sub"><a href="/research/">Artificial Intelligence</a><a href="/research2/">Computer Vision</a></div></details><a href="/publications/">Publications</a></div></details>
+                    <details><summary>Explore</summary><div class="airc-nav-pop"><a href="/news/">News</a><a href="/events/">Events</a></div></details>
+                    <a href="/join/" class="airc-nav-cta airc-rounded-cta">Open Positions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                    <a href="/login/" class="airc-portal-link">Lab Portal</a>
+                </nav>
+                </details>
             </div>
         </div>
     </header>
 
     <main>
         <!-- Hero -->
-        <section class="airc-bg-light py-16 md:py-24">
+        <section class="airc-hero airc-bg-light py-16 md:py-24">
             <div class="airc-container">
                 <div class="flex flex-col items-center gap-12 md:flex-row">
                     <div class="w-full flex-1">
@@ -140,7 +102,7 @@
                         </p>
                         <h1 class="text-4xl font-bold leading-tight text-gray-900 md:text-5xl lg:text-5xl">
                             Advancing Artificial Intelligence.
-                            <span class="airc-text-primary">Through Research.</span>
+                            <span class="airc-text-primary">Through Rigorous Research.</span>
                         </h1>
                         <p class="mt-7 text-lg leading-relaxed text-gray-600">
                             The Applied Intelligence Research Center (AIRC) is an independent research organization
@@ -151,21 +113,50 @@
                             Our work emphasizes sound research practices, efficient and reliable methods, and the
                             development of emerging researchers.
                         </p>
+
                         <div class="mt-8 flex flex-wrap gap-4">
-                            <a href="./research.html" class="btn btn-primary px-7">Explore Our Research</a>
-                            <a href="./about.html" class="btn btn-outline px-7">About AIRC</a>
+
+                            <a href="/about/" class="btn btn-primary airc-rounded-cta">
+                                Explore About AIRC
+                            </a>
+
+                            <a href="/login/" class="btn btn-outline airc-rounded-cta">
+                                Lab Portal
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M15 3h6v6" />
+                                    <path d="M10 14L21 3" />
+                                    <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+                                </svg>
+                            </a>
+
                         </div>
                     </div>
 
                     <div class="w-full flex-1">
                         <!-- Existing homepage image intentionally retained -->
-                        <img src="./assets/images/download.jpg" alt="Research and artificial intelligence at AIRC"
-                            class="w-full rounded-xl object-cover shadow-lg" fetchpriority="high">
+                        <img src="/assets/images/home-hero.webp" width="1280" height="883"
+                            alt="Research and artificial intelligence at AIRC"
+                            class="airc-hero-image w-full rounded-xl object-cover shadow-lg" fetchpriority="high">
                     </div>
                 </div>
             </div>
         </section>
 
+        <section class="airc-principles" aria-label="Research principles">
+            <div class="airc-container airc-principles-grid">
+                <div><span>01 / Research </span><strong>Research & Innovation</strong>
+                    <p>Scientific investigation and practical AI solutions.</p>
+                </div>
+                <div><span>02 / Collaboration</span><strong>Academic Engagement</strong>
+                    <p>Research partnerships, talks, and seminars.</p>
+                </div>
+                <div><span>03 / Development</span><strong>Education & Training</strong>
+                    <p>Technical workshops and structured training.</p>
+                </div>
+            </div>
+        </section>
         <!-- About AIRC -->
         <section class="bg-white py-16 md:py-20">
             <div class="airc-container">
@@ -186,7 +177,7 @@
                             Alongside research activity, we aim to help aspiring researchers strengthen their
                             technical and academic skills through guided projects and collaborative learning.
                         </p>
-                        <a href="./about.html"
+                        <a href="/about/"
                             class="airc-text-primary mt-6 inline-flex items-center gap-2 font-semibold hover:underline">
                             Discover AIRC <span aria-hidden="true">&rarr;</span>
                         </a>
@@ -228,7 +219,7 @@
                             Contributing to scientific knowledge through peer-reviewed journal
                             articles, conference papers, and other scholarly work.
                         </p>
-                        <a href="./journal.html" class="airc-text-primary mt-6 font-semibold hover:underline">
+                        <a href="/journal/" class="airc-text-primary mt-6 font-semibold hover:underline">
                             Explore publications &rarr;
                         </a>
                     </article>
@@ -248,7 +239,7 @@
                             Supporting emerging researchers through guided research activities,
                             technical learning, and the development of scientific and academic skills.
                         </p>
-                        <a href="./join.html" class="airc-text-primary mt-6 font-semibold hover:underline">
+                        <a href="/join/" class="airc-text-primary mt-6 font-semibold hover:underline">
                             Explore opportunities &rarr;
                         </a>
                     </article>
@@ -268,7 +259,7 @@
                             Pursuing research projects that investigate challenging problems
                             and explore new opportunities in artificial intelligence.
                         </p>
-                        <a href="./research.html" class="airc-text-primary mt-6 font-semibold hover:underline">
+                        <a href="/research/" class="airc-text-primary mt-6 font-semibold hover:underline">
                             View research areas &rarr;
                         </a>
                     </article>
@@ -288,7 +279,7 @@
                             Encouraging academic exchange, collaborative investigations,
                             and partnerships that strengthen research activities.
                         </p>
-                        <a href="./about.html" class="airc-text-primary mt-6 font-semibold hover:underline">
+                        <a href="/about/" class="airc-text-primary mt-6 font-semibold hover:underline">
                             Learn about AIRC &rarr;
                         </a>
                     </article>
@@ -347,7 +338,7 @@
                         exploration, and collaborative research. Explore opportunities to learn, contribute,
                         and grow within a research-focused environment.
                     </p>
-                    <a href="./join.html" class="btn mt-8 border-white bg-white px-8 !text-[#5C1524] hover:bg-gray-100">
+                    <a href="/join/" class="btn mt-8 border-white bg-white px-8 !text-[#5C1524] hover:bg-gray-100">
                         Explore Opportunities
                     </a>
                 </div>
@@ -359,7 +350,7 @@
             <div class="airc-container">
                 <div class="flex flex-col items-center justify-between gap-7 md:flex-row">
                     <div class="flex items-center gap-5">
-                        <img src="./assets/images/logo.png" alt="AIRC logo" class="h-14 w-auto">
+                        <img src="/assets/images/logo.png" alt="AIRC logo" class="h-14 w-auto">
                         <div>
                             <h2 class="text-xl font-bold text-white">Contact AIRC</h2>
                             <p class="mt-1 text-white/85">Applied Intelligence Research Center</p>
@@ -412,20 +403,20 @@
                 <div>
                     <h3 class="mb-4 font-semibold text-white">Explore</h3>
                     <ul class="space-y-2 text-sm">
-                        <li><a href="./about.html">About AIRC</a></li>
-                        <li><a href="./leadership.html">Leadership</a></li>
-                        <li><a href="./research.html">Research</a></li>
-                        <li><a href="./journal.html">Publications</a></li>
+                        <li><a href="/about/">About AIRC</a></li>
+                        <li><a href="/leadership/">Leadership</a></li>
+                        <li><a href="/research/">Research</a></li>
+                        <li><a href="/journal/">Publications</a></li>
                     </ul>
                 </div>
 
                 <div>
                     <h3 class="mb-4 font-semibold text-white">Get Involved</h3>
                     <ul class="space-y-2 text-sm">
-                        <li><a href="./join.html" data-auth-nav>Join AIRC</a></li>
-                        <li><a href="./register.html">Create Account</a></li>
-                        <li><a href="./login.html">Portal Login</a></li>
-                        <li><a href="./privacy-policy.html">Privacy Policy</a></li>
+                        <li><a href="/join/" data-auth-nav>Join AIRC</a></li>
+                        <li><a href="/register/">Create Account</a></li>
+                        <li><a href="/login/">Portal Login</a></li>
+                        <li><a href="/privacy-policy/">Privacy Policy</a></li>
                     </ul>
                 </div>
             </div>
@@ -442,7 +433,7 @@
         </div>
     </footer>
 
-    <script src="./assets/js/main.js" defer></script>
+    <script type="module" src="/assets/js/main.js" defer></script>
 </body>
 
 </html>

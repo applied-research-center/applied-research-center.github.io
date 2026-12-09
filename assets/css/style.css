@@ -512,3 +512,953 @@ footer {
         white-space: nowrap;
     }
 }
+
+/* AIRC academic visual system — compatible with existing Tailwind/DaisyUI classes. */
+:root {
+    --airc-background: #f8f7f4;
+    --airc-border: #e4dfe0;
+    --airc-text: #242126;
+    --airc-text-muted: #625c60;
+    --airc-radius: 8px;
+    --airc-shadow: 0 2px 8px rgba(36, 20, 26, .045);
+    --airc-shadow-hover: 0 6px 16px rgba(36, 20, 26, .07);
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.65;
+}
+
+.airc-public main h1,
+.airc-public main h2 {
+    font-family: Cambria, "Liberation Serif", "Times New Roman", serif;
+    letter-spacing: -.035em;
+    font-weight: 600;
+}
+
+.airc-public main h1 {
+    line-height: 1.12;
+}
+
+.airc-public main h2 {
+    line-height: 1.2;
+}
+
+.airc-public main p {
+    max-width: 76ch;
+}
+
+.airc-public header {
+    border-bottom: 1px solid #e4dfe0;
+}
+
+.airc-public header .navbar {
+    gap: 12px;
+}
+
+.airc-public header .navbar-start {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.airc-public header .navbar-end {
+    flex: 1 1 auto;
+    width: auto;
+}
+
+.airc-public header .navbar-start a {
+    white-space: normal;
+    line-height: 1.25;
+}
+
+.airc-public header .menu a,
+.airc-public header summary {
+    font-size: .875rem;
+}
+
+.airc-public header .menu a:hover,
+.airc-public header summary:hover {
+    background: rgba(255, 255, 255, .1);
+}
+
+.airc-public header .dropdown-content {
+    border: 1px solid #ded4d7;
+}
+
+.airc-hero {
+    background: #f8f7f6;
+    border-bottom: 1px solid var(--airc-border);
+}
+
+.airc-hero h1 {
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem) !important;
+    line-height: 1.1 !important;
+    max-width: 13em;
+}
+
+.airc-hero h1 span {
+    display: block;
+}
+
+.airc-hero-image {
+    border-radius: 3px !important;
+    box-shadow: 0 12px 32px #36141e18 !important;
+    border: 1px solid #ddd4d6;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+}
+
+.airc-principles {
+    background: #fff;
+    border-bottom: 1px solid var(--airc-border);
+}
+
+.airc-principles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.airc-principles-grid>div {
+    padding: 26px 24px;
+    border-left: 1px solid var(--airc-border);
+}
+
+.airc-principles-grid>div:last-child {
+    border-right: 1px solid var(--airc-border);
+}
+
+.airc-principles-grid span {
+    display: block;
+    color: var(--airc-primary);
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.airc-principles-grid strong {
+    display: block;
+    font-size: 1.04rem;
+}
+
+.airc-principles-grid p {
+    font-size: .9rem;
+    color: var(--airc-text-muted);
+    margin: .4rem 0 0;
+}
+
+.airc-card:hover {
+    transform: none;
+}
+
+.airc-public .card,
+.airc-public .airc-card {
+    box-shadow: none;
+}
+
+.airc-public .card:hover,
+.airc-public .airc-card:hover {
+    box-shadow: var(--airc-shadow-hover);
+}
+
+.airc-footer {
+    border-top: 1px solid #e4dfe0;
+}
+
+.airc-footer a {
+    text-underline-offset: 3px;
+}
+
+.airc-footer a:hover {
+    text-decoration: underline;
+}
+
+.airc-skip {
+    position: fixed;
+    left: 12px;
+    top: 12px;
+    z-index: 99999;
+    transform: translateY(-180%);
+    background: #fff;
+    color: #5c1524;
+    padding: 12px 18px;
+    border: 2px solid #5c1524;
+    border-radius: 4px;
+}
+
+.airc-skip:focus {
+    transform: none;
+}
+
+:focus-visible {
+    outline: 2px solid #5c1524;
+    outline-offset: 3px;
+}
+
+header :focus-visible {
+    outline-color: #ffffff;
+}
+
+.table th {
+    font-size: .72rem;
+    letter-spacing: .06em;
+}
+
+@media(max-width:1023px) {
+    .airc-public header .navbar-start {
+        flex: 1 1 auto;
+    }
+
+    .airc-public header .navbar-end {
+        flex: 0 0 auto;
+    }
+
+    .airc-hero-image {
+        aspect-ratio: 16/10;
+    }
+}
+
+@media(max-width:640px) {
+    .airc-principles-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .airc-principles-grid>div,
+    .airc-principles-grid>div:last-child {
+        border: 0;
+        border-bottom: 1px solid var(--airc-border);
+        padding: 18px 4px;
+    }
+
+    .airc-hero h1 {
+        font-size: 1.8rem !important;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* Institutional masthead: accessible native navigation, independent of UI framework. */
+.airc-institution-header {
+    background: #fff;
+    border-bottom: 0 !important;
+    position: relative;
+    z-index: 40
+}
+
+.airc-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 0
+}
+
+.airc-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #34242a;
+    min-width: 0
+}
+
+.airc-brand img {
+    width: 64px;
+    height: 64px;
+    flex: none
+}
+
+.airc-brand strong {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    letter-spacing: -.025em;
+    color: #5c1524
+}
+
+.airc-brand small {
+    display: block;
+    font-size: .76rem;
+    color: #625c60;
+    margin-top: 5px;
+    letter-spacing: .03em
+}
+
+.airc-portal-link {
+    font-size: .84rem;
+    font-weight: 650;
+    white-space: nowrap;
+    color: #5c1524
+}
+
+.airc-nav-band {
+    background: #5c1524;
+    border-bottom: 1px solid #e4dfe0;
+    color: white
+}
+
+.airc-desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 52px
+}
+
+.airc-desktop-nav>a,
+.airc-desktop-nav summary,
+.airc-mobile-nav nav>a,
+.airc-mobile-nav nav summary {
+    display: block;
+    padding: 13px 16px;
+    color: white;
+    font-size: .9rem;
+    font-weight: 550;
+    cursor: pointer;
+    line-height: 1.45
+}
+
+.airc-desktop-nav>a:hover,
+.airc-desktop-nav summary:hover,
+.airc-mobile-nav nav>a:hover,
+.airc-mobile-nav nav summary:hover {
+    color: white;
+    background: #ffffff16
+}
+
+.airc-desktop-nav a[aria-current=page],
+.airc-mobile-nav a[aria-current=page] {
+    text-decoration: underline;
+    text-underline-offset: 6px
+}
+
+.airc-desktop-nav details,
+.airc-mobile-nav details {
+    position: relative
+}
+
+.airc-desktop-nav summary,
+.airc-mobile-nav summary {
+    list-style: none;
+    cursor: pointer
+}
+
+.airc-desktop-nav summary::-webkit-details-marker,
+.airc-mobile-nav summary::-webkit-details-marker {
+    display: none
+}
+
+.airc-desktop-nav details summary:after,
+.airc-mobile-nav nav details summary:after {
+    content: ' ▾';
+    font-size: .75em
+}
+
+.airc-nav-pop {
+    min-width: 210px;
+    background: #fff;
+    border: 1px solid #ded4d7;
+    box-shadow: 0 8px 20px #29121a16;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 60;
+    padding: 6px;
+    border-radius: 0 0 5px 5px
+}
+
+.airc-nav-pop a {
+    display: block;
+    color: #5c1524;
+    padding: 10px 12px;
+    font-size: .88rem
+}
+
+.airc-nav-pop a:hover {
+    background: #f5eaed;
+    color: #42101b
+}
+
+.airc-hero .btn.airc-rounded-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    height: 38px;
+    min-height: 38px;
+    padding: 0 20px;
+
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+
+    border-radius: 999px;
+    box-sizing: border-box;
+    gap: 8px;
+}
+
+
+.airc-desktop-nav .airc-nav-cta {
+    margin-left: auto;
+    background: #fff;
+    color: #5c1524;
+    border-radius: 4px;
+    padding: 8px 16px
+}
+
+.airc-desktop-nav .airc-nav-cta:hover {
+    background: #f5eaed;
+    color: #42101b
+}
+
+.airc-mobile-nav {
+    display: none
+}
+
+.airc-kicker {
+    font-size: .76rem;
+    text-transform: uppercase;
+    letter-spacing: .13em;
+    color: #5c1524;
+    font-weight: 700;
+    margin-bottom: 10px
+}
+
+.airc-editorial-list {
+    padding-top: 38px;
+    padding-bottom: 64px;
+    display: grid;
+    gap: 18px
+}
+
+.airc-editorial-entry {
+    background: #fff;
+    border: 1px solid var(--airc-border);
+    border-left: 3px solid #5c1524;
+    padding: 26px 30px
+}
+
+.airc-editorial-entry h2 {
+    margin: 0 0 12px;
+    font-size: 1.6rem
+}
+
+.airc-editorial-entry p {
+    margin: 0 0 14px;
+    color: #625c60
+}
+
+.airc-editorial-entry a {
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px
+}
+
+@media(max-width:900px) {
+    .airc-desktop-nav {
+        display: none
+    }
+
+    .airc-mobile-nav {
+        display: block
+    }
+
+    .airc-mobile-nav>summary {
+        padding: 13px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 650
+    }
+
+    .airc-mobile-nav nav {
+        padding: 0 0 12px;
+        display: grid;
+        gap: 2px
+    }
+
+    .airc-mobile-nav .airc-nav-pop {
+        position: static;
+        background: #42101b;
+        border: 0;
+        box-shadow: none;
+        margin-left: 12px
+    }
+
+    .airc-mobile-nav .airc-nav-pop a {
+        color: #fff
+    }
+
+    .airc-mobile-nav .airc-nav-pop a:hover {
+        background: #ffffff16
+    }
+
+    .airc-mobile-nav .airc-nav-cta {
+        background: #fff;
+        color: #5c1524;
+        border-radius: 4px
+    }
+
+    .airc-portal-link {
+        display: none
+    }
+
+    .airc-brand-row {
+        padding: 14px 0
+    }
+
+    .airc-brand img {
+        width: 44px;
+        height: 44px
+    }
+}
+
+/* v1.2: restrained institutional typography and a unified masthead. */
+:root {
+    --airc-background: #f8f8f8;
+    --airc-border: #e2e2e2;
+    --airc-surface-muted: #f2f2f2;
+    --airc-radius: 6px;
+    --airc-radius-small: 5px
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.6
+}
+
+.airc-public main h1,
+.airc-public main h2,
+.airc-public main h3 {
+    font-family: Cambria, "Liberation Serif", "Times New Roman", serif;
+    letter-spacing: 0;
+    font-weight: 600;
+    color: #292629
+}
+
+.airc-public main h1 {
+    font-size: clamp(1.8rem, 2.7vw, 2.125rem) !important;
+    line-height: 1.2
+}
+
+.airc-public main h2 {
+    font-size: clamp(1.35rem, 2vw, 1.65rem) !important;
+    line-height: 1.28
+}
+
+.airc-public main h3 {
+    font-size: 1.15rem !important;
+    line-height: 1.35
+}
+
+.airc-public .airc-hero h1 {
+    font-size: clamp(1.85rem, 3vw, 2.5rem) !important;
+    line-height: 1.18;
+    max-width: 18em
+}
+
+.airc-hero h1 span {
+    display: inline
+}
+
+.airc-hero {
+    background: #f8f8f8;
+    padding-top: 48px !important;
+    padding-bottom: 48px !important
+}
+
+.airc-hero-image {
+    box-shadow: none !important;
+    border-radius: 5px !important
+}
+
+.airc-public main p.text-lg {
+    font-size: 1rem;
+    line-height: 1.65
+}
+
+.airc-public main section {
+    scroll-margin-top: 24px
+}
+
+.airc-institution-header {
+    background: #5c1524;
+    color: #fff;
+    border-bottom: 1px solid #42101b !important
+}
+
+.airc-brand-row {
+    padding: 12px 0;
+    gap: 12px
+}
+
+.airc-brand {
+    color: #fff;
+    gap: 10px;
+    flex-shrink: 0
+}
+
+.airc-brand:hover {
+    color: #fff
+}
+
+.airc-brand img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    border-radius: 4px;
+    padding: 2px
+}
+
+.airc-brand strong {
+    font: 600 16px/1.25 Arial, Helvetica, sans-serif;
+    letter-spacing: 0;
+    color: #fff;
+    max-width: 250px
+}
+
+.airc-nav-band {
+    background: transparent;
+    border: 0
+}
+
+.airc-desktop-nav {
+    min-height: 48px;
+    gap: 0;
+    justify-content: flex-end
+}
+
+.airc-desktop-nav>a,
+.airc-desktop-nav summary {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 10px;
+    white-space: nowrap
+}
+
+.airc-desktop-nav .airc-nav-cta {
+    margin-left: 8px;
+    background: transparent;
+    color: #fff;
+    border: 1px solid #ffffff80;
+    border-radius: 4px;
+    padding: 7px 11px
+}
+
+.airc-desktop-nav .airc-nav-cta:hover {
+    background: #ffffff18;
+    color: #fff
+}
+
+.airc-desktop-nav .airc-portal-link,
+.airc-mobile-nav .airc-portal-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #5c1524;
+    border: 1px solid #fff;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 12px;
+    min-height: 36px;
+    margin-left: 8px;
+    white-space: nowrap
+}
+
+.airc-desktop-nav .airc-portal-link:hover,
+.airc-mobile-nav .airc-portal-link:hover {
+    background: #f0e7e9;
+    color: #42101b
+}
+
+.airc-nav-pop {
+    border-radius: 4px;
+    box-shadow: 0 4px 12px #0002
+}
+
+.airc-public .airc-footer {
+    border-top: 1px solid #ddd
+}
+
+@media(min-width:1120px) {
+    .airc-institution-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 max(20px, calc((100% - 1180px)/2))
+    }
+
+    .airc-institution-header>.airc-brand-row {
+        width: auto;
+        margin: 0;
+        flex: 0 0 auto
+    }
+
+    .airc-institution-header>.airc-nav-band {
+        flex: 1;
+        min-width: 0
+    }
+
+    .airc-nav-band>.airc-container {
+        width: 100%;
+        margin: 0
+    }
+
+    .airc-brand strong {
+        max-width: 220px
+    }
+}
+
+@media(min-width:901px) and (max-width:1119px) {
+    .airc-brand-row {
+        padding: 12px 0 6px
+    }
+
+    .airc-desktop-nav {
+        justify-content: flex-start
+    }
+
+    .airc-nav-band {
+        border-top: 1px solid #ffffff20
+    }
+}
+
+@media(max-width:900px) {
+    .airc-institution-header {
+        border-bottom: 1px solid #42101b !important
+    }
+
+    .airc-brand-row {
+        padding: 10px 0
+    }
+
+    .airc-mobile-nav>summary {
+        padding: 9px 0
+    }
+
+    .airc-mobile-nav .airc-portal-link {
+        margin: 4px 0 0;
+        display: flex
+    }
+
+    .airc-nav-band {
+        border-top: 1px solid #ffffff20
+    }
+
+    .airc-hero {
+        padding-top: 32px !important;
+        padding-bottom: 32px !important
+    }
+}
+
+/* Keep private workspaces dense, consistent and readable. */
+body:not(.airc-public) main h1 {
+    font-size: clamp(1.5rem, 2.5vw, 1.875rem) !important;
+    letter-spacing: 0;
+    line-height: 1.25
+}
+
+body:not(.airc-public) main h2 {
+    font-size: 1.35rem !important;
+    letter-spacing: 0;
+    line-height: 1.35
+}
+
+body:not(.airc-public) main h3 {
+    font-size: 1.1rem !important;
+    letter-spacing: 0
+}
+
+.airc-admin header #logoutButton,
+.airc-admin header #signOutButton,
+.airc-admin header #signOut,
+.airc-admin header #signOutBtn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 14px !important;
+    border-radius: 5px !important;
+    border: 1px solid #ffffff80 !important;
+    background: transparent !important;
+    color: #fff !important;
+    box-shadow: none !important;
+    white-space: nowrap
+}
+
+.airc-admin header #logoutButton:hover,
+.airc-admin header #signOutButton:hover,
+.airc-admin header #signOut:hover,
+.airc-admin header #signOutBtn:hover {
+    background: #ffffff18 !important;
+    text-decoration: none
+}
+
+.airc-admin header a {
+    font-size: 14px
+}
+
+.airc-admin header a span.text-lg,
+.airc-admin header a span.text-xl {
+    font-size: 16px !important;
+    line-height: 1.25
+}
+
+body:not(.airc-public) .card-body h1 {
+    font-size: 1.75rem !important;
+    line-height: 1.25;
+    letter-spacing: 0
+}
+
+.airc-admin header a[class*="border-white"],
+.airc-admin header a[class*="bg-white"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    line-height: 20px;
+    padding: 0 14px;
+    border-radius: 5px
+}
+
+.airc-admin header a.hidden {
+    display: none
+}
+
+@media(min-width:640px) {
+    .airc-admin header a.hidden.sm\:inline-flex {
+        display: inline-flex
+    }
+}
+
+.airc-public main h1.text-white,
+.airc-public main h2.text-white,
+.airc-public main h3.text-white {
+    color: #fff
+}
+
+.airc-public main h1.airc-text-primary,
+.airc-public main h2.airc-text-primary,
+.airc-public main h3.airc-text-primary {
+    color: var(--airc-primary)
+}
+
+/* v1.3: center constrained paragraphs inside centered sections. */
+.airc-public main .text-center p {
+    margin-inline: auto;
+}
+
+.airc-public main p.uppercase.tracking-widest {
+    max-width: none;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    line-height: 1.5;
+}
+
+/* v1.4: compact, rounded calls to action. */
+.airc-desktop-nav .airc-nav-cta.airc-rounded-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 999px;
+    padding: 6px 10px;
+}
+
+.airc-rounded-cta span[aria-hidden=true] {
+    font-size: 1em;
+    line-height: 1;
+}
+
+/* v1.5: nested institutional navigation, native click/keyboard disclosures. */
+.airc-desktop-nav > details > summary,
+.airc-mobile-nav nav details > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.airc-desktop-nav details > summary::after,
+.airc-mobile-nav nav details > summary::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    margin: -3px 2px 0 2px;
+    flex-shrink: 0;
+}
+.airc-desktop-nav details[open] > summary::after,
+.airc-mobile-nav nav details[open] > summary::after {
+    transform: rotate(225deg);
+    margin-top: 3px;
+}
+.airc-desktop-nav .airc-nav-pop {
+    min-width: 220px;
+    padding: 6px;
+    border: 1px solid var(--airc-border);
+    border-radius: 5px;
+}
+.airc-desktop-nav .airc-nav-pop a,
+.airc-desktop-nav .airc-nav-pop summary {
+    color: var(--airc-text);
+    padding: 9px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    border-radius: 3px;
+    font-weight: 500;
+}
+.airc-desktop-nav .airc-nav-pop summary {
+    justify-content: space-between;
+}
+.airc-desktop-nav .airc-nav-pop a:hover,
+.airc-desktop-nav .airc-nav-pop summary:hover {
+    color: var(--airc-primary);
+    background: #f5eaed;
+}
+.airc-nav-sub {
+    position: static;
+    margin: 2px 0 6px 12px;
+    border-left: 1px solid var(--airc-border);
+    padding-left: 4px;
+}
+.airc-desktop-nav .airc-nav-sub a { font-size: 13px; }
+.airc-desktop-nav .airc-nav-active,
+.airc-mobile-nav .airc-nav-active {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+.airc-desktop-nav .airc-nav-pop :focus-visible {
+    outline-color: var(--airc-primary);
+    outline-offset: -2px;
+}
+@media (max-width: 900px) {
+    .airc-mobile-nav .airc-nav-sub { border-color: #ffffff45; }
+    .airc-mobile-nav .airc-nav-cta.airc-rounded-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 999px;
+    }
+}

@@ -1,24 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
+<head><script>if(location.pathname==="/admin/index.html")history.replaceState(history.state,'',"/admin/"+location.search+location.hash)</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | AIRC</title>
     <meta name="description" content="AIRC recruitment administration dashboard.">
-    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link rel="icon" type="image/png" href="/assets/images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+<meta name="robots" content="noindex, nofollow">
 </head>
 
-<body class="min-h-screen bg-white">
+<body class="airc-admin min-h-screen bg-white">
 
     <!-- Admin portal header -->
     <header class="airc-bg-primary text-white shadow-md">
         <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
-            <a href="../index.html" class="flex min-w-0 items-center gap-4 text-white hover:!text-white">
-                <img src="../assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto shrink-0">
+            <a href="/" class="flex min-w-0 items-center gap-4 text-white hover:!text-white">
+                <img src="/assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto shrink-0">
                 <span class="min-w-0">
                     <span class="block text-lg font-bold leading-tight text-white sm:text-xl">Applied Intelligence
                         Research Center</span>
@@ -27,7 +28,7 @@
             </a>
 
             <div class="flex items-center gap-3">
-                <a href="../index.html"
+                <a href="/"
                     class="hidden rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white sm:inline-flex">
                     Public Website
                 </a>
@@ -52,7 +53,7 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-3 sm:justify-end">
-                        <img id="adminAvatar" src="../assets/images/logo.png" alt="Account profile"
+                        <img id="adminAvatar" src="/assets/images/logo.png" alt="Account profile"
                             class="h-14 w-14 rounded-full border-2 border-[#5C1524]/20 object-cover">
 
                         <div class="text-sm text-gray-500">
@@ -135,7 +136,7 @@
                 </div>
 
                 <div class="grid gap-5 md:grid-cols-3">
-                    <a href="./application.html"
+                    <a href="/admin/application/"
                         class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
                         <span
                             class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
@@ -149,7 +150,7 @@
                         </span>
                     </a>
 
-                    <a href="./position.html"
+                    <a href="/admin/position/"
                         class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
                         <span
                             class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
@@ -163,7 +164,7 @@
                         </span>
                     </a>
 
-                    <a href="./settings.html"
+                    <a href="/admin/settings/"
                         class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
                         <span
                             class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
@@ -196,7 +197,7 @@
                 </div>
 
                 <div class="grid gap-5 md:grid-cols-3">
-                    <a href="./researcher-profile.html"
+                    <a href="/admin/researcher-profile/"
                         class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
                         <span
                             class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
@@ -216,7 +217,7 @@
                     </a>
 
 
-                    <a href="./projects.html"
+                    <a href="/admin/projects/"
                         class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
                         <span
                             class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
@@ -235,7 +236,7 @@
                         </span>
                     </a>
 
-                    <a href="./advisors.html"
+                    <a href="/admin/advisors/"
                         class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
                         <span
                             class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
@@ -255,7 +256,7 @@
                     </a>
 
 
-                    <a href="./tasks.html"
+                    <a href="/admin/tasks/"
                         class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
                         <span
                             class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
@@ -274,7 +275,7 @@
                         </span>
                     </a>
 
-                    <a href="./founders.html"
+                    <a href="/admin/founders/"
                         class="airc-card group flex items-start gap-4 p-6 transition hover:-translate-y-1">
                         <span
                             class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F5EAED] text-xl text-[#5C1524]"
@@ -307,7 +308,7 @@
                         <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Recent Applications</h2>
                         <p class="mt-2 text-gray-600">The latest applications submitted to AIRC.</p>
                     </div>
-                    <a href="./application.html" class="airc-text-primary font-semibold hover:underline">
+                    <a href="/admin/application/" class="airc-text-primary font-semibold hover:underline">
                         View all applications <span aria-hidden="true">→</span>
                     </a>
                 </div>
@@ -341,16 +342,16 @@
             <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
                 <p class="text-sm text-gray-300">© <span id="currentYear"></span> Applied Intelligence Research Center
                 </p>
-                <a href="../index.html" class="text-sm text-gray-300 hover:text-white">Back to AIRC Website</a>
+                <a href="/" class="text-sm text-gray-300 hover:text-white">Back to AIRC Website</a>
             </div>
         </div>
     </footer>
 
-    <script type="module" src="../assets/js/main.js"></script>
+    <script type="module" src="/assets/js/main.js"></script>
 
     <script type="module">
-        import { supabase } from "../assets/js/config.js";
-        import { getProfilePhoto } from "../assets/js/profile-photos.js";
+        import { supabase } from "/assets/js/config.js";
+        import { getProfilePhoto } from "/assets/js/profile-photos.js";
 
         const adminName = document.getElementById("adminName");
         const adminRole = document.getElementById("adminRole");
@@ -520,7 +521,7 @@
             const { data: authData, error: authError } = await supabase.auth.getUser();
 
             if (authError || !authData.user) {
-                window.location.replace("../login.html");
+                window.location.replace("/login/");
                 return;
             }
 
@@ -538,11 +539,11 @@
 
             if (!["founder", "recruitment_admin"].includes(profile.role)) {
                 if (profile.role === "applicant") {
-                    window.location.replace("../applicant-dashboard.html");
+                    window.location.replace("/applicant-dashboard/");
                     return;
                 }
                 await supabase.auth.signOut();
-                window.location.replace("../login.html");
+                window.location.replace("/login/");
                 return;
             }
 
@@ -550,7 +551,7 @@
 
             const profilePhoto = await getProfilePhoto(supabase, user.id);
 
-            adminAvatar.src = profilePhoto.avatar_url || "../assets/images/logo.png";
+            adminAvatar.src = profilePhoto.avatar_url || "/assets/images/logo.png";
             adminAvatar.alt = profile.full_name || "AIRC Account";
 
             if (profile.role === "founder") {
@@ -590,7 +591,7 @@
                 return;
             }
 
-            window.location.replace("../login.html");
+            window.location.replace("/login/");
         });
 
         initializeDashboard().catch(error => {

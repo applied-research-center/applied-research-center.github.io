@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Applications | AIRC</title>
+    <meta name="description" content="Review and manage AIRC research position applications.">
+    <link rel="icon" type="image/png" href="/assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/assets/css/style.css">
+<meta name="robots" content="noindex, nofollow">
+</head>
+
+<body class="airc-admin min-h-screen bg-white">
+
+    <!-- Header -->
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container flex flex-wrap items-center justify-between gap-4 py-4">
+            <a href="/admin/" class="flex min-w-0 items-center gap-4 text-white hover:!text-white">
+                <img src="/assets/images/logo.png" alt="AIRC logo" class="h-12 w-auto shrink-0">
+                <span class="min-w-0">
+                    <span class="block text-lg font-bold leading-tight sm:text-xl">
+                        Applied Intelligence Research Center
+                    </span>
+                    <span class="mt-1 block text-sm text-white/75">
+                        Recruitment Administration
+                    </span>
+                </span>
+            </a>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="/admin/"
+                    class="rounded-lg border border-white/50 px-4 py-2 text-sm text-white hover:bg-white/10 hover:!text-white">
+                    Dashboard
+                </a>
+
+                <a href="/admin/email-applicants/"
+                    class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#5C1524] hover:bg-gray-100 hover:!text-[#5C1524]">
+                    Email Applicants
+                </a>
+
+                <button id="logoutButton" type="button"
+                    class="btn border-white/70 bg-transparent text-white hover:bg-white hover:!text-[#5C1524]">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Page introduction -->
+        <section class="airc-bg-light py-10 md:py-14">
+            <div class="airc-container">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="airc-text-primary mb-3 text-sm font-bold uppercase tracking-widest">
+                            Recruitment Administration
+                        </p>
+                        <h1 class="text-3xl font-bold text-gray-900 md:text-4xl">
+                            Review Applications
+                        </h1>
+                        <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">
+                            View applicant information, review submitted CVs, and manage application progress.
+                        </p>
+                    </div>
+
+                    <p class="text-sm text-gray-500">
+                        Signed in as
+                        <span id="adminName" class="font-semibold text-gray-900">Loading...</span>
+                    </p>
+                </div>
+
+                <div id="pageMessage" class="mt-6 hidden rounded-lg border p-4 text-sm" role="status"
+                    aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- Applications list -->
+        <section class="bg-white py-10 md:py-14">
+            <div class="airc-container">
+
+                <div class="mb-6 grid gap-4 md:grid-cols-[1fr_220px_auto]">
+                    <input id="searchInput" type="search" placeholder="Search applicant, email, or position..."
+                        class="input input-bordered w-full bg-white">
+
+                    <select id="statusFilter" class="select select-bordered w-full bg-white">
+                        <option value="">All statuses</option>
+                        <option value="submitted">Submitted</option>
+                        <option value="screening">Screening</option>
+                        <option value="assessment">Assessment</option>
+                        <option value="interview">Interview</option>
+                        <option value="waitlisted">Waitlisted</option>
+                        <option value="accepted">Accepted</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+
+                    <button id="refreshButton" type="button"
+                        class="btn airc-bg-primary border-0 text-white hover:opacity-90">
+                        Refresh
+                    </button>
+                </div>
+
+                <!-- Bulk assessment -->
+                <details id="bulkAssessmentBox" class="airc-card mb-6 p-5">
+                    <summary class="cursor-pointer text-sm font-bold text-[#5C1524]">
+                        Assign one assessment to everyone in the Assessment stage
+                    </summary>
+
+                    <div class="mt-5 grid gap-4 md:grid-cols-2">
+                        <div class="md:col-span-2">
+                            <label for="bulkTitle" class="mb-2 block text-sm font-semibold text-gray-700">Title</label>
+                            <input id="bulkTitle" type="text" maxlength="150"
+                                class="input input-bordered w-full bg-white" placeholder="e.g. Literature review task">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="bulkInstructions"
+                                class="mb-2 block text-sm font-semibold text-gray-700">Instructions</label>
+                            <textarea id="bulkInstructions" rows="5" maxlength="4000"
+                                class="textarea textarea-bordered w-full bg-white"
+                                placeholder="What applicants should do, expected format, evaluation criteria..."></textarea>
+                        </div>
+
+                        <div>
+                            <label for="bulkMaterials" class="mb-2 block text-sm font-semibold text-gray-700">
+                                Materials link (optional)
+                            </label>
+                            <input id="bulkMaterials" type="url" maxlength="2000"
+                                class="input input-bordered w-full bg-white" placeholder="https://...">
+                        </div>
+
+                        <div>
+                            <label for="bulkDue" class="mb-2 block text-sm font-semibold text-gray-700">
+                                Deadline (optional)
+                            </label>
+                            <input id="bulkDue" type="datetime-local" class="input input-bordered w-full bg-white">
+                        </div>
+
+                        <div>
+                            <label for="bulkScope" class="mb-2 block text-sm font-semibold text-gray-700">
+                                Who receives it
+                            </label>
+                            <select id="bulkScope" class="select select-bordered w-full bg-white"></select>
+                        </div>
+
+                        <label class="flex items-start gap-3 self-end text-sm text-gray-700">
+                            <input id="bulkOverwrite" type="checkbox" class="checkbox checkbox-sm mt-0.5">
+                            <span>Replace the assessment for applicants who already have one
+                                (links they already submitted are kept).</span>
+                        </label>
+                    </div>
+
+                    <p id="bulkSummary" class="mt-4 text-sm text-gray-600"></p>
+
+                    <button id="bulkAssignButton" type="button"
+                        class="btn mt-3 airc-bg-primary border-0 text-white hover:opacity-90">
+                        Assign to everyone
+                    </button>
+
+                    <p id="bulkMessage" class="mt-3 text-sm" role="status" aria-live="polite"></p>
+                </details>
+
+                <!-- Rejected application bulk deletion -->
+                <div id="bulkDeleteToolbar" class="airc-card mb-6 hidden p-5">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p class="font-semibold text-gray-900">
+                                Rejected applications
+                            </p>
+                            <p class="mt-1 text-sm text-gray-600">
+                                Select rejected applications to permanently delete their application records and
+                                associated CV files.
+                                Applicant accounts and profiles will not be deleted.
+                            </p>
+                        </div>
+
+                        <label class="flex items-center gap-2 whitespace-nowrap text-sm font-medium text-gray-700">
+                            <input id="selectAllRejected" type="checkbox" class="checkbox checkbox-sm">
+                            Select all
+                        </label>
+
+                        <button id="deleteSelectedButton" type="button"
+                            class="btn border-0 bg-red-700 text-white hover:bg-red-800" disabled>
+                            Delete selected (0)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <p id="resultCount" class="text-sm text-gray-500">
+                        Loading applications...
+                    </p>
+
+                    <a href="/admin/" class="airc-text-primary text-sm font-semibold hover:underline">
+                        Back to dashboard →
+                    </a>
+                </div>
+
+                <div class="airc-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Applicant</th>
+                                    <th>Position</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Details</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="applicationsTable">
+                                <tr>
+                                    <td colspan="6" class="py-8 text-center text-gray-500">
+                                        Loading applications...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Application details -->
+        <section id="detailSection" class="airc-bg-light hidden py-10 md:py-14">
+            <div class="airc-container">
+
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">
+                            Application Details
+                        </p>
+                        <h2 id="detailHeading" class="mt-2 text-2xl font-bold text-gray-900">
+                            Applicant
+                        </h2>
+                    </div>
+
+                    <button id="closeDetailsButton" type="button"
+                        class="btn btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]">
+                        Close details
+                    </button>
+                </div>
+
+                <div class="grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">
+
+                    <!-- Left column -->
+                    <div class="space-y-6">
+
+                        <!-- Applicant profile -->
+                        <article class="airc-card flex items-center gap-5 p-6">
+                            <div
+                                class="h-20 w-20 shrink-0 overflow-hidden rounded-full border border-gray-200 bg-gray-100">
+                                <img id="applicantProfileImage" src="" alt="Applicant profile photo"
+                                    class="hidden h-full w-full object-cover">
+
+                                <div id="applicantProfilePlaceholder"
+                                    class="flex h-full w-full items-center justify-center text-2xl font-bold text-gray-400">
+                                    A
+                                </div>
+                            </div>
+
+                            <div class="min-w-0">
+                                <h3 id="applicantProfileName" class="text-lg font-bold text-gray-900">
+                                    Applicant
+                                </h3>
+                                <p id="applicantProfileEmail" class="mt-1 break-all text-sm text-gray-500"></p>
+                                <p class="mt-2 text-xs text-gray-400">
+                                    Applicant profile
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- Personal and academic information -->
+                        <article class="airc-card p-6 md:p-8">
+                            <h3 class="text-lg font-bold text-gray-900">
+                                Personal and Academic Information
+                            </h3>
+                            <dl id="personalDetails" class="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2"></dl>
+                        </article>
+
+                        <!-- Technical background -->
+                        <article class="airc-card p-6 md:p-8">
+                            <h3 class="text-lg font-bold text-gray-900">
+                                Technical Background
+                            </h3>
+
+                            <dl id="technicalDetails" class="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2"></dl>
+
+                            <div class="mt-6 border-t border-gray-100 pt-5">
+                                <h4 class="font-semibold text-gray-900">
+                                    Previous Experience
+                                </h4>
+                                <p id="experienceText"
+                                    class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-600">
+                                    —
+                                </p>
+                            </div>
+                        </article>
+
+                        <!-- Motivation -->
+                        <article class="airc-card p-6 md:p-8">
+                            <h3 class="text-lg font-bold text-gray-900">
+                                Motivation
+                            </h3>
+                            <p id="motivationText"
+                                class="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-gray-600">
+                                —
+                            </p>
+                        </article>
+
+                        <!-- Online profiles and CV -->
+                        <article class="airc-card p-6 md:p-8">
+                            <h3 class="text-lg font-bold text-gray-900">
+                                Online Profiles and CV
+                            </h3>
+
+                            <div id="profileLinks" class="mt-4 flex flex-wrap gap-3"></div>
+
+                            <div class="mt-5 border-t border-gray-100 pt-5">
+                                <p id="cvName" class="text-sm text-gray-600">
+                                    CV not available
+                                </p>
+
+                                <a id="cvLink" href="#" target="_blank" rel="noopener noreferrer"
+                                    class="btn btn-sm mt-3 hidden airc-bg-primary border-0 text-white hover:opacity-90">
+                                    Open CV
+                                </a>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <!-- Right column -->
+                    <aside class="space-y-6">
+
+                        <!-- Recruitment status -->
+                        <article class="airc-card p-6">
+                            <h3 class="text-lg font-bold text-gray-900">
+                                Recruitment Status
+                            </h3>
+
+                            <p class="mt-2 text-sm text-gray-600">
+                                Update the applicant's current stage.
+                            </p>
+
+                            <label for="statusSelect" class="mb-2 mt-5 block text-sm font-semibold text-gray-700">
+                                Application status
+                            </label>
+
+                            <select id="statusSelect" class="select select-bordered w-full bg-white">
+                                <option value="" disabled>Select a status</option>
+                                <option value="submitted">Submitted</option>
+                                <option value="screening">Screening</option>
+                                <option value="assessment">Assessment</option>
+                                <option value="interview">Interview</option>
+                                <option value="waitlisted">Waitlisted</option>
+                                <option value="accepted">Accepted</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+
+                            <p id="legacyStatusNote" class="mt-2 hidden text-xs text-amber-700">
+                                This application has a historical status that is no longer selectable.
+                                Choose a new status if you want to update it.
+                            </p>
+
+                            <button id="saveStatusButton" type="button"
+                                class="btn mt-4 w-full airc-bg-primary border-0 text-white hover:opacity-90">
+                                Save Status
+                            </button>
+
+                            <p id="statusUpdatedAt" class="mt-3 text-xs text-gray-500"></p>
+                        </article>
+
+                        <!-- Availability -->
+                        <article class="airc-card p-6">
+                            <h3 class="text-lg font-bold text-gray-900">
+                                Availability
+                            </h3>
+                            <dl id="availabilityDetails" class="mt-4 grid gap-4"></dl>
+                        </article>
+
+                        <!-- Application record -->
+                        <article class="airc-card p-6">
+                            <h3 class="text-lg font-bold text-gray-900">
+                                Application Record
+                            </h3>
+
+                            <p class="mt-3 text-xs text-gray-500">
+                                Application Reference
+                            </p>
+                            <p id="applicationId" class="mt-1 font-mono text-sm font-semibold text-gray-700">
+                                —
+                            </p>
+
+                            <p class="mt-4 text-xs text-gray-500">
+                                Submitted
+                            </p>
+                            <p id="applicationCreatedAt" class="mt-1 text-sm text-gray-700"></p>
+
+                            <p class="mt-4 text-xs text-gray-500">
+                                Privacy Consent
+                            </p>
+                            <p id="privacyConsent" class="mt-1 text-sm text-gray-700"></p>
+                        </article>
+
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="airc-footer">
+        <div class="airc-container">
+            <div class="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+                <p class="text-sm text-gray-300">© <span id="currentYear"></span> Applied Intelligence Research Center
+                </p>
+                <a href="/" class="text-sm text-gray-300 hover:text-white">Back to AIRC Website</a>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="/assets/js/main.js"></script>
+
+    <script type="module">
+        import { supabase } from "/assets/js/config.js";
+        import { getProfilePhoto } from "/assets/js/profile-photos.js";
+
+        const DOCUMENT_BUCKET = "applicant-documents";
+        const SIGNED_URL_SECONDS = 300;
+
+        const VALID_STATUSES = [
+            "submitted",
+            "screening",
+            "assessment",
+            "interview",
+            "waitlisted",
+            "accepted",
+            "rejected"
+        ];
+
+        const DETAIL_FIELDS = [
+            "application_ref",
+            "id",
+            "applicant_id",
+            "position_id",
+            "full_name",
+            "email",
+            "phone",
+            "university",
+            "department",
+            "degree_level",
+            "study_year",
+            "cgpa",
+            "programming_languages",
+            "frameworks",
+            "research_interests",
+            "previous_experience",
+            "motivation",
+            "weekly_hours",
+            "work_preference",
+            "github_url",
+            "linkedin_url",
+            "portfolio_url",
+            "google_scholar_url",
+            "document_path",
+            "document_name",
+            "status",
+            "privacy_consent",
+            "created_at",
+            "updated_at"
+        ].join(",");
+
+        // Keep the initial list small; research answers and document paths are loaded on review.
+        const LIST_FIELDS = "id,application_ref,applicant_id,position_id,full_name,email,phone,university,department,status,created_at,updated_at";
+        const photoCache = new Map();
+        function getCachedPhoto(profileId) {
+            const entry = photoCache.get(profileId);
+            if (entry && entry.expires > Date.now()) return entry.promise;
+            const promise = getProfilePhoto(supabase, profileId).catch(error => { photoCache.delete(profileId); throw error; });
+            photoCache.set(profileId, { promise, expires: Date.now() + 300000 });
+            return promise;
+        }
+
+        const pageMessage = document.getElementById("pageMessage");
+        const applicationsTable = document.getElementById("applicationsTable");
+        const searchInput = document.getElementById("searchInput");
+        const statusFilter = document.getElementById("statusFilter");
+        const detailSection = document.getElementById("detailSection");
+        const statusSelect = document.getElementById("statusSelect");
+        const saveStatusButton = document.getElementById("saveStatusButton");
+
+        const bulkDeleteToolbar = document.getElementById("bulkDeleteToolbar");
+        const deleteSelectedButton = document.getElementById("deleteSelectedButton");
+        const selectAllRejected = document.getElementById("selectAllRejected");
+
+        let allApplications = [];
+        let selectedApplication = null;
+        let isFounder = false;
+
+        // Selected rejected application IDs.
+        const selectedRejectedIds = new Set();
+
+        // --------------------------------------------------
+        // General helpers
+        // --------------------------------------------------
+
+        function showMessage(message, type = "error") {
+            pageMessage.textContent = message;
+            pageMessage.className = "mt-6 rounded-lg border p-4 text-sm";
+
+            pageMessage.classList.add(
+                ...(type === "success"
+                    ? ["border-green-200", "bg-green-50", "text-green-800"]
+                    : type === "warning"
+                        ? ["border-amber-200", "bg-amber-50", "text-amber-800"]
+                        : ["border-red-200", "bg-red-50", "text-red-700"])
+            );
+
+            pageMessage.classList.remove("hidden");
+        }
+
+        function clearMessage() {
+            pageMessage.classList.add("hidden");
+        }
+
+        function formatDate(value, includeTime = false) {
+            if (!value) return "—";
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) return "—";
+
+            return date.toLocaleString(undefined, includeTime
+                ? {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                    hour: "numeric",
+                    minute: "2-digit"
+                }
+                : {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric"
+                });
+        }
+
+        function createElement(tag, className, text) {
+            const element = document.createElement(tag);
+
+            if (className) element.className = className;
+
+            if (text !== undefined && text !== null) {
+                element.textContent = String(text);
+            }
+
+            return element;
+        }
+
+        function displayArray(value) {
+            return Array.isArray(value) && value.length
+                ? value.join(", ")
+                : "—";
+        }
+
+        // --------------------------------------------------
+        // Status badges
+        // --------------------------------------------------
+
+        function statusBadge(status) {
+            const normalized = String(status || "submitted").toLowerCase();
+
+            const classes = {
+                accepted: "badge badge-success badge-outline",
+                rejected: "badge badge-error badge-outline",
+                withdrawn: "badge badge-ghost",
+                interview: "badge badge-info badge-outline",
+                assessment: "badge badge-info badge-outline",
+                screening: "badge badge-warning badge-outline",
+                waitlisted: "badge badge-warning badge-outline"
+            };
+
+            return createElement(
+                "span",
+                classes[normalized] || "badge badge-ghost",
+                normalized.replaceAll("_", " ")
+            );
+        }
+
+        // --------------------------------------------------
+        // Rejected application selection
+        // --------------------------------------------------
+
+        function getVisibleRejectedApplications() {
+            const query = searchInput.value.trim().toLowerCase();
+            const selectedStatus = statusFilter.value;
+
+            return allApplications.filter(application => {
+                if (application.status !== "rejected") return false;
+
+                const matchesStatus =
+                    !selectedStatus || application.status === selectedStatus;
+
+                const searchable = [
+                    application.full_name,
+                    application.email,
+                    application.phone,
+                    application.position_title,
+                    application.university,
+                    application.department,
+                    application.application_ref
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+                return matchesStatus && searchable.includes(query);
+            });
+        }
+
+        function updateSelectionControls() {
+            if (!isFounder) return;
+
+            const visibleRejected = getVisibleRejectedApplications();
+
+            // Remove IDs that are no longer rejected or no longer exist.
+            const currentlyRejectedIds = new Set(
+                allApplications
+                    .filter(application => application.status === "rejected")
+                    .map(application => application.id)
+            );
+
+            for (const id of selectedRejectedIds) {
+                if (!currentlyRejectedIds.has(id)) {
+                    selectedRejectedIds.delete(id);
+                }
+            }
+
+            const selectedCount = selectedRejectedIds.size;
+
+            deleteSelectedButton.textContent =
+                `Delete selected (${selectedCount})`;
+
+            deleteSelectedButton.disabled = selectedCount === 0;
+
+            const visibleIds = visibleRejected.map(item => item.id);
+            const visibleSelectedCount = visibleIds.filter(
+                id => selectedRejectedIds.has(id)
+            ).length;
+
+            selectAllRejected.checked =
+                visibleIds.length > 0 &&
+                visibleSelectedCount === visibleIds.length;
+
+            selectAllRejected.indeterminate =
+                visibleSelectedCount > 0 &&
+                visibleSelectedCount < visibleIds.length;
+
+            selectAllRejected.disabled = visibleIds.length === 0;
+        }
+
+        function toggleRejectedSelection(applicationId, checked) {
+            const application = allApplications.find(
+                item => item.id === applicationId
+            );
+
+            if (!application || application.status !== "rejected") return;
+
+            if (checked) {
+                selectedRejectedIds.add(applicationId);
+            } else {
+                selectedRejectedIds.delete(applicationId);
+            }
+
+            updateSelectionControls();
+        }
+
+        function selectAllVisibleRejected(checked) {
+            const visibleRejected = getVisibleRejectedApplications();
+
+            for (const application of visibleRejected) {
+                if (checked) {
+                    selectedRejectedIds.add(application.id);
+                } else {
+                    selectedRejectedIds.delete(application.id);
+                }
+            }
+
+            updateSelectionControls();
+
+            // Update the visible row checkboxes without rebuilding the table.
+            applicationsTable
+                .querySelectorAll("[data-rejected-application-id]")
+                .forEach(checkbox => {
+                    checkbox.checked = selectedRejectedIds.has(
+                        checkbox.dataset.rejectedApplicationId
+                    );
+                });
+        }
+
+        // --------------------------------------------------
+        // Delete selected rejected applications
+        // --------------------------------------------------
+
+        async function deleteSelectedRejectedApplications() {
+            if (!isFounder) {
+                showMessage("Founder permission is required for this action.");
+                return;
+            }
+
+            const applicationIds = [...selectedRejectedIds];
+
+            if (!applicationIds.length) {
+                showMessage("Select at least one rejected application.");
+                return;
+            }
+
+            const confirmed = confirm(
+                `Permanently delete ${applicationIds.length} selected rejected application(s)?\n\n` +
+                "This will delete the selected application records and their associated CV files. " +
+                "Related application records will be removed through existing database relationships.\n\n" +
+                "Applicant profiles and Auth accounts will NOT be deleted.\n\n" +
+                "This action cannot be undone."
+            );
+
+            if (!confirmed) return;
+
+            deleteSelectedButton.disabled = true;
+            deleteSelectedButton.textContent = "Deleting...";
+
+            clearMessage();
+
+            try {
+                const { data, error } = await supabase.functions.invoke(
+                    "delete-rejected-applications",
+                    {
+                        body: {
+                            application_ids: applicationIds
+                        }
+                    }
+                );
+
+                if (error) {
+                    throw new Error(error.message || "The deletion request failed.");
+                }
+
+                if (!data || data.success !== true) {
+                    throw new Error(
+                        data?.error || "The server could not complete the deletion."
+                    );
+                }
+
+                const deletedIds = new Set(
+                    (data.deleted_application_ids || [])
+                );
+
+                // The current Edge Function returns deleted_count and skipped IDs.
+                // Clear the submitted selection; refresh will show what remains.
+                selectedRejectedIds.clear();
+
+                if (
+                    selectedApplication &&
+                    applicationIds.includes(selectedApplication.id) &&
+                    !data.skipped_application_ids?.includes(selectedApplication.id)
+                ) {
+                    selectedApplication = null;
+                    detailSection.classList.add("hidden");
+                }
+
+                await loadApplications();
+
+                const deletedCount = Number(data.deleted_count || 0);
+                const skippedCount = Number(data.skipped_count || 0);
+
+                let message =
+                    `${deletedCount} rejected application(s) deleted successfully.`;
+
+                if (skippedCount > 0) {
+                    message +=
+                        ` ${skippedCount} application(s) were not deleted because they were no longer rejected or could not be found.`;
+                }
+
+                if (data.file_cleanup_complete === false) {
+                    const cleanupCount =
+                        Array.isArray(data.cleanup_required)
+                            ? data.cleanup_required.length
+                            : 0;
+
+                    message +=
+                        ` Warning: ${cleanupCount} CV file(s) may need storage cleanup.`;
+
+                    if (data.storage_error) {
+                        message += ` Storage error: ${data.storage_error}`;
+                    }
+
+                    showMessage(message, "warning");
+                } else if (skippedCount > 0) {
+                    showMessage(message, "warning");
+                } else {
+                    showMessage(message, "success");
+                }
+
+            } catch (error) {
+                showMessage(
+                    `Could not delete selected applications: ${error.message}`
+                );
+
+            } finally {
+                updateSelectionControls();
+                deleteSelectedButton.textContent =
+                    `Delete selected (${selectedRejectedIds.size})`;
+                deleteSelectedButton.disabled =
+                    selectedRejectedIds.size === 0;
+            }
+        }
+
+        // --------------------------------------------------
+        // Empty table
+        // --------------------------------------------------
+
+        function renderEmpty(message) {
+            const row = document.createElement("tr");
+            const cell = createElement(
+                "td",
+                "py-8 text-center text-gray-500",
+                message
+            );
+
+            cell.colSpan = 6;
+            row.append(cell);
+
+            applicationsTable.replaceChildren(row);
+
+            document.getElementById("resultCount").textContent =
+                "0 applications";
+
+            updateSelectionControls();
+        }
+
+        // --------------------------------------------------
+        // Render application list
+        // --------------------------------------------------
+
+        function renderApplications() {
+            updateBulkAssessmentScope();
+
+            const query = searchInput.value.trim().toLowerCase();
+            const selectedStatus = statusFilter.value;
+
+            const filtered = allApplications.filter(application => {
+                const matchesStatus =
+                    !selectedStatus || application.status === selectedStatus;
+
+                const searchable = [
+                    application.full_name,
+                    application.email,
+                    application.phone,
+                    application.position_title,
+                    application.university,
+                    application.department,
+                    application.application_ref
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+                return matchesStatus && searchable.includes(query);
+            });
+
+            document.getElementById("resultCount").textContent =
+                `${filtered.length} ${filtered.length === 1 ? "application" : "applications"}`;
+
+            if (!filtered.length) {
+                renderEmpty(
+                    allApplications.length
+                        ? "No applications match the selected filters."
+                        : "No applications have been submitted yet."
+                );
+                return;
+            }
+
+            // Permanent tracking number: 1 = earliest submission, counted across ALL
+            // applications, so a number does not change when searching or filtering.
+            const numberById = new Map(
+                [...allApplications]
+                    .sort((a, b) =>
+                        new Date(a.created_at) - new Date(b.created_at) ||
+                        String(a.id).localeCompare(String(b.id))
+                    )
+                    .map((application, index) => [application.id, index + 1])
+            );
+
+            const rows = filtered.map(application => {
+                const row = document.createElement("tr");
+
+                const numberCell = createElement(
+                    "td",
+                    "whitespace-nowrap font-semibold text-gray-700",
+                    String(numberById.get(application.id))
+                );
+
+                const applicantCell = document.createElement("td");
+                const applicantInfo = document.createElement("div");
+                applicantInfo.className = "flex items-center gap-3";
+
+                if (isFounder && application.status === "rejected") {
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.className = "checkbox checkbox-sm shrink-0";
+                    checkbox.checked = selectedRejectedIds.has(application.id);
+                    checkbox.dataset.rejectedApplicationId = application.id;
+                    checkbox.setAttribute(
+                        "aria-label",
+                        `Select rejected application from ${application.full_name}`
+                    );
+
+                    checkbox.addEventListener("change", () => {
+                        toggleRejectedSelection(application.id, checkbox.checked);
+                    });
+
+                    applicantInfo.append(checkbox);
+                }
+
+                const applicantDetails = document.createElement("div");
+
+                applicantDetails.append(
+                    createElement(
+                        "p",
+                        "font-semibold text-gray-900",
+                        application.full_name || "Applicant"
+                    ),
+                    createElement(
+                        "p",
+                        "mt-1 text-xs text-gray-500",
+                        application.email || "Email unavailable"
+                    )
+                );
+
+                applicantInfo.append(applicantDetails);
+                applicantCell.append(applicantInfo);
+
+                const positionCell = createElement(
+                    "td",
+                    "whitespace-normal",
+                    application.position_title || "Position unavailable"
+                );
+
+                const dateCell = createElement(
+                    "td",
+                    "whitespace-nowrap",
+                    formatDate(application.created_at)
+                );
+
+                const statusCell = document.createElement("td");
+                statusCell.append(statusBadge(application.status));
+
+                const actionCell = createElement("td", "text-right");
+
+                const viewButton = createElement(
+                    "button",
+                    "btn btn-sm border-[#5C1524] bg-white text-[#5C1524] hover:bg-[#F5EAED]",
+                    "Review"
+                );
+
+                viewButton.type = "button";
+                viewButton.addEventListener("click", () => {
+                    openApplication(application.id);
+                });
+
+                actionCell.append(viewButton);
+
+                row.append(
+                    numberCell,
+                    applicantCell,
+                    positionCell,
+                    dateCell,
+                    statusCell,
+                    actionCell
+                );
+
+                return row;
+            });
+
+            applicationsTable.replaceChildren(...rows);
+
+            updateSelectionControls();
+        }
+
+        // --------------------------------------------------
+        // Load applications and related records
+        // --------------------------------------------------
+
+        async function loadApplications() {
+            clearMessage();
+
+            document.getElementById("resultCount").textContent =
+                "Loading applications...";
+
+            const applications = [];
+            const pageSize = 500;
+            for (let offset = 0; ; offset += pageSize) {
+                const { data, error } = await supabase.from("applications")
+                    .select(LIST_FIELDS).order("created_at", { ascending: false })
+                    .order("id", { ascending: false }).range(offset, offset + pageSize - 1);
+                if (error) { renderEmpty("Applications could not be loaded."); throw error; }
+                applications.push(...(data || []));
+                if ((data || []).length < pageSize) break;
+            }
+
+            const applicantIds = [
+                ...new Set(
+                    applications
+                        .map(item => item.applicant_id)
+                        .filter(Boolean)
+                )
+            ];
+
+            const positionIds = [
+                ...new Set(
+                    applications
+                        .map(item => item.position_id)
+                        .filter(Boolean)
+                )
+            ];
+
+            const [profilesResult, positionsResult] = await Promise.all([
+                applicantIds.length
+                    ? supabase
+                        .from("profiles")
+                        .select("id, full_name, email")
+                        .in("id", applicantIds)
+                    : Promise.resolve({ data: [], error: null }),
+
+                positionIds.length
+                    ? supabase
+                        .from("recruitment_positions")
+                        .select("id, title")
+                        .in("id", positionIds)
+                    : Promise.resolve({ data: [], error: null })
+            ]);
+
+
+            if (profilesResult.error) {
+                throw new Error(
+                    `Could not load applicant profiles: ${profilesResult.error.message}`
+                );
+            }
+
+            if (positionsResult.error) {
+                throw new Error(
+                    `Could not load position titles: ${positionsResult.error.message}`
+                );
+            }
+
+            const profiles = new Map(
+                (profilesResult.data || []).map(item => [item.id, item])
+            );
+
+            const positions = new Map(
+                (positionsResult.data || []).map(item => [item.id, item])
+            );
+
+            selectedApplication = null;
+            detailSection.classList.add("hidden");
+            allApplications = applications.map(application => {
+                const profile = profiles.get(application.applicant_id);
+                const position = positions.get(application.position_id);
+
+                return {
+                    ...application,
+
+                    full_name:
+                        profile?.full_name?.trim() ||
+                        application.full_name?.trim() ||
+                        "Applicant",
+
+                    email:
+                        application.email ||
+                        profile?.email ||
+                        "Email unavailable",
+
+                    avatar_url: "",
+
+                    position_title:
+                        position?.title || "Position unavailable",
+
+                    application_ref:
+                        application.application_ref || null
+                };
+            });
+
+            renderApplications();
+        }
+
+        // --------------------------------------------------
+        // Applicant profile photo
+        // --------------------------------------------------
+
+        function loadApplicantProfileImage(avatarUrl) {
+            const image = document.getElementById("applicantProfileImage");
+            const placeholder = document.getElementById("applicantProfilePlaceholder");
+
+            image.classList.add("hidden");
+            image.removeAttribute("src");
+            placeholder.classList.remove("hidden");
+
+            if (!avatarUrl) return;
+
+            image.onload = () => {
+                image.classList.remove("hidden");
+                placeholder.classList.add("hidden");
+            };
+
+            image.onerror = () => {
+                image.classList.add("hidden");
+                placeholder.classList.remove("hidden");
+            };
+
+            image.src = avatarUrl;
+        }
+
+        // Application detail helpers
+        function appendDetail(dl, label, value) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "min-w-0";
+
+            wrapper.append(
+                createElement(
+                    "dt",
+                    "text-xs font-semibold uppercase tracking-wide text-gray-500",
+                    label
+                )
+            );
+
+            wrapper.append(
+                createElement(
+                    "dd",
+                    "mt-1 break-words text-sm text-gray-800",
+                    value || "—"
+                )
+            );
+
+            dl.append(wrapper);
+        }
+
+        function clearLinks() {
+            document.getElementById("profileLinks").replaceChildren();
+        }
+
+        function addProfileLink(label, url) {
+            if (!url) return;
+
+            try {
+                const parsed = new URL(url);
+
+                if (!["http:", "https:"].includes(parsed.protocol)) {
+                    return;
+                }
+
+                const anchor = createElement(
+                    "a",
+                    "btn btn-sm btn-outline border-[#5C1524] text-[#5C1524] hover:bg-[#F5EAED]",
+                    label
+                );
+
+                anchor.href = parsed.toString();
+                anchor.target = "_blank";
+                anchor.rel = "noopener noreferrer";
+
+                document.getElementById("profileLinks").append(anchor);
+
+            } catch {
+                // Ignore malformed optional profile URLs.
+            }
+        }
+
+        // --------------------------------------------------
+        // Open application details
+        // --------------------------------------------------
+
+        async function openApplication(applicationId) {
+            clearMessage();
+
+            const listItem = allApplications.find(item => item.id === applicationId);
+            if (!listItem) return;
+            selectedApplication = listItem;
+            detailSection.classList.add("hidden");
+            const { data: details, error: detailError } = await supabase.from("applications")
+                .select(DETAIL_FIELDS).eq("id", applicationId).single();
+            if (selectedApplication !== listItem) return;
+            if (detailError || !details) {
+                selectedApplication = null;
+                showMessage(`Unable to load applicant details: ${detailError?.message || "Record unavailable"}`);
+                return;
+            }
+            const application = { ...details, full_name: listItem.full_name, email: listItem.email, position_title: listItem.position_title };
+            selectedApplication = application;
+            const applicantName = application.full_name || "Applicant";
+
+            document.getElementById("detailHeading").textContent =
+                applicantName;
+
+            document.getElementById("applicantProfileName").textContent =
+                applicantName;
+
+            document.getElementById("applicantProfileEmail").textContent =
+                application.email || "Email unavailable";
+
+            document.getElementById("applicantProfilePlaceholder").textContent =
+                applicantName.trim().charAt(0).toUpperCase() || "A";
+
+            loadApplicantProfileImage("");
+            if (application.applicant_id) {
+                getCachedPhoto(application.applicant_id).then(photo => {
+                    if (selectedApplication?.id === applicationId) loadApplicantProfileImage(photo.avatar_url);
+                }).catch(error => console.warn("Applicant photo unavailable", error));
+            }
+
+            // Personal and academic information
+            const personalDetails =
+                document.getElementById("personalDetails");
+
+            personalDetails.replaceChildren();
+
+            [
+                ["Email", application.email],
+                ["Phone", application.phone],
+                ["University / Institution", application.university],
+                ["Department / Program", application.department],
+                ["Degree level", application.degree_level],
+                ["Study year", application.study_year],
+                ["CGPA / GPA", application.cgpa],
+                ["Position", application.position_title]
+            ].forEach(([label, value]) => {
+                appendDetail(personalDetails, label, value);
+            });
+
+            // Technical background
+            const technicalDetails =
+                document.getElementById("technicalDetails");
+
+            technicalDetails.replaceChildren();
+
+            [
+                ["Programming languages", displayArray(application.programming_languages)],
+                ["Frameworks and tools", displayArray(application.frameworks)],
+                ["Research interests", displayArray(application.research_interests)]
+            ].forEach(([label, value]) => {
+                appendDetail(technicalDetails, label, value);
+            });
+
+            document.getElementById("experienceText").textContent =
+                application.previous_experience || "Not provided.";
+
+            document.getElementById("motivationText").textContent =
+                application.motivation || "Not provided.";
+
+            // Online profiles
+            clearLinks();
+
+            addProfileLink("GitHub", application.github_url);
+            addProfileLink("LinkedIn", application.linkedin_url);
+            addProfileLink("Portfolio", application.portfolio_url);
+            addProfileLink("Google Scholar", application.google_scholar_url);
+
+            if (!document.getElementById("profileLinks").childElementCount) {
+                document.getElementById("profileLinks").append(
+                    createElement(
+                        "p",
+                        "text-sm text-gray-500",
+                        "No profile links provided."
+                    )
+                );
+            }
+
+            // CV
+            const cvName = document.getElementById("cvName");
+            const cvLink = document.getElementById("cvLink");
+
+            cvLink.classList.add("hidden");
+            cvLink.removeAttribute("href");
+            cvLink.onclick = null;
+
+            if (application.document_path) {
+                cvName.textContent = application.document_name || "Applicant CV";
+                cvLink.href = "#";
+                cvLink.textContent = "Prepare secure CV link";
+                cvLink.classList.remove("hidden");
+                let signedUntil = 0;
+                let pending = false;
+                cvLink.onclick = async (event) => {
+                    if (signedUntil > Date.now()) return;
+                    event.preventDefault();
+                    if (pending || selectedApplication !== application) return;
+                    pending = true; cvLink.textContent = "Preparing…";
+                    try {
+                        const {data,error} = await supabase.storage.from(DOCUMENT_BUCKET)
+                            .createSignedUrl(application.document_path, SIGNED_URL_SECONDS);
+                        if (selectedApplication !== application) return;
+                        if (error || !data?.signedUrl) throw error || new Error("Secure link unavailable");
+                        cvLink.href = data.signedUrl;
+                        cvLink.textContent = "Open CV in new tab";
+                        signedUntil = Date.now() + (SIGNED_URL_SECONDS - 15) * 1000;
+                    } catch (error) {
+                        if (selectedApplication === application) {
+                            cvName.textContent = `Unable to prepare CV: ${error.message}`;
+                            cvLink.textContent = "Retry secure CV link";
+                        }
+                    } finally { pending = false; }
+                };
+
+            } else {
+                cvName.textContent =
+                    "No CV document is attached to this application.";
+            }
+
+            // Recruitment status
+            const legacyStatusNote =
+                document.getElementById("legacyStatusNote");
+
+            if (VALID_STATUSES.includes(application.status)) {
+                statusSelect.value = application.status;
+                legacyStatusNote.classList.add("hidden");
+            } else {
+                // Historical statuses such as withdrawn remain visible in the list,
+                // but are no longer selectable as a new status.
+                statusSelect.value = "";
+                legacyStatusNote.classList.remove("hidden");
+            }
+
+            document.getElementById("statusUpdatedAt").textContent =
+                `Last updated: ${formatDate(application.updated_at, true)}`;
+
+            // Application record
+            document.getElementById("applicationId").textContent =
+                application.application_ref || "Reference unavailable";
+
+            document.getElementById("applicationCreatedAt").textContent =
+                formatDate(application.created_at, true);
+
+            document.getElementById("privacyConsent").textContent =
+                application.privacy_consent ? "Provided" : "Not recorded";
+
+            // Availability
+            const availability =
+                document.getElementById("availabilityDetails");
+
+            availability.replaceChildren();
+
+            appendDetail(
+                availability,
+                "Weekly commitment",
+                application.weekly_hours
+                    ? `${application.weekly_hours} hours`
+                    : "—"
+            );
+
+            appendDetail(
+                availability,
+                "Work preference",
+                application.work_preference
+            );
+
+            detailSection.classList.remove("hidden");
+
+            detailSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+        // --------------------------------------------------
+        // Bulk assessment: one assessment for everyone currently in the Assessment stage
+        // --------------------------------------------------
+
+        const bulkTitle = document.getElementById("bulkTitle");
+        const bulkInstructions = document.getElementById("bulkInstructions");
+        const bulkMaterials = document.getElementById("bulkMaterials");
+        const bulkDue = document.getElementById("bulkDue");
+        const bulkScope = document.getElementById("bulkScope");
+        const bulkOverwrite = document.getElementById("bulkOverwrite");
+        const bulkSummary = document.getElementById("bulkSummary");
+        const bulkAssignButton = document.getElementById("bulkAssignButton");
+        const bulkMessage = document.getElementById("bulkMessage");
+
+        function setBulkMessage(text, type) {
+            bulkMessage.textContent = text || "";
+            bulkMessage.className =
+                "mt-3 text-sm " + (type === "success" ? "text-green-700" : "text-red-700");
+        }
+
+        function bulkTargets() {
+            const scope = bulkScope.value;
+            return allApplications.filter(application =>
+                application.status === "assessment" &&
+                (!scope || application.position_id === scope)
+            );
+        }
+
+        function updateBulkSummary() {
+            const count = bulkTargets().length;
+            bulkSummary.textContent = count
+                ? `${count} applicant${count === 1 ? " is" : "s are"} currently in the Assessment stage` +
+                (bulkScope.value ? " for this position." : ".")
+                : "No applicants are in the Assessment stage right now.";
+            bulkAssignButton.disabled = count === 0;
+        }
+
+        function updateBulkAssessmentScope() {
+            const previous = bulkScope.value;
+            const positions = new Map();
+
+            allApplications
+                .filter(application => application.status === "assessment")
+                .forEach(application => {
+                    positions.set(application.position_id, application.position_title || "Position");
+                });
+
+            bulkScope.replaceChildren(
+                new Option("All positions", ""),
+                ...[...positions].map(([id, title]) => new Option(title, id))
+            );
+
+            if ([...bulkScope.options].some(option => option.value === previous)) {
+                bulkScope.value = previous;
+            }
+
+            updateBulkSummary();
+        }
+
+        async function assignBulkAssessment() {
+            const targets = bulkTargets();
+            const title = bulkTitle.value.trim();
+            const instructions = bulkInstructions.value.trim();
+            const materials = bulkMaterials.value.trim();
+            const overwrite = bulkOverwrite.checked;
+
+            if (!targets.length) {
+                setBulkMessage("No applicants are in the Assessment stage.");
+                return;
+            }
+
+            if (!title) {
+                setBulkMessage("Please enter an assessment title.");
+                return;
+            }
+
+            if (materials) {
+                let parsed;
+                try { parsed = new URL(materials); } catch { parsed = null; }
+                if (!parsed || !["http:", "https:"].includes(parsed.protocol)) {
+                    setBulkMessage("The materials link must start with http:// or https://");
+                    return;
+                }
+            }
+
+            let dueIso = null;
+            if (bulkDue.value) {
+                const due = new Date(bulkDue.value);
+                if (Number.isNaN(due.getTime())) {
+                    setBulkMessage("The deadline is not a valid date.");
+                    return;
+                }
+                dueIso = due.toISOString();
+            }
+
+            const confirmed = confirm(
+                `Assign "${title}" to ${targets.length} applicant${targets.length === 1 ? "" : "s"} ` +
+                "currently in the Assessment stage?\n\n" +
+                (overwrite
+                    ? "Existing assessments will be replaced (submitted links are kept)."
+                    : "Applicants who already have an assessment will be skipped.")
+            );
+            if (!confirmed) return;
+
+            bulkAssignButton.disabled = true;
+            bulkAssignButton.textContent = "Assigning...";
+            setBulkMessage("");
+
+            try {
+                const now = new Date().toISOString();
+                const rows = targets.map(application => ({
+                    application_id: application.id,
+                    title,
+                    instructions: instructions || null,
+                    materials_url: materials || null,
+                    due_at: dueIso,
+                    updated_at: now
+                }));
+
+                const { data, error } = await supabase
+                    .from("application_assessments")
+                    .upsert(rows, overwrite
+                        ? { onConflict: "application_id" }
+                        : { onConflict: "application_id", ignoreDuplicates: true })
+                    .select("application_id");
+
+                if (error) throw error;
+
+                const written = (data || []).length;
+
+                setBulkMessage(
+                    overwrite
+                        ? `Assessment saved for ${written} applicant${written === 1 ? "" : "s"}.`
+                        : `Assigned to ${written} applicant${written === 1 ? "" : "s"}. ` +
+                        `${targets.length - written} already had an assessment and ${targets.length - written === 1 ? "was" : "were"} skipped.`,
+                    "success"
+                );
+
+            } catch (error) {
+                setBulkMessage("Could not assign the assessment: " + error.message);
+            } finally {
+                bulkAssignButton.textContent = "Assign to everyone";
+                updateBulkSummary();
+            }
+        }
+
+        bulkScope.addEventListener("change", updateBulkSummary);
+        bulkAssignButton.addEventListener("click", assignBulkAssessment);
+
+        // --------------------------------------------------
+        // Save application status
+        // --------------------------------------------------
+
+        async function saveStatus() {
+            if (!selectedApplication) return;
+
+            const targetApplication = selectedApplication;
+            const newStatus = statusSelect.value;
+
+            if (!VALID_STATUSES.includes(newStatus)) {
+                showMessage("Please select a valid application status.");
+                return;
+            }
+
+            if (newStatus === selectedApplication.status) {
+                showMessage(
+                    "The selected status is already assigned to this application.",
+                    "success"
+                );
+                return;
+            }
+
+            saveStatusButton.disabled = true;
+            saveStatusButton.textContent = "Saving...";
+
+            clearMessage();
+
+            try {
+                const { data, error } = await supabase
+                    .from("applications")
+                    .update({
+                        status: newStatus,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq("id", targetApplication.id)
+                    .select("id, status, updated_at")
+                    .single();
+
+                if (error) {
+                    throw error;
+                }
+
+                targetApplication.status = data.status;
+                targetApplication.updated_at = data.updated_at;
+
+                const index = allApplications.findIndex(
+                    item => item.id === data.id
+                );
+
+                if (index !== -1) {
+                    allApplications[index].status = data.status;
+                    allApplications[index].updated_at = data.updated_at;
+                }
+
+                renderApplications();
+                if (selectedApplication === targetApplication) {
+                    document.getElementById("legacyStatusNote").classList.add("hidden");
+                    document.getElementById("statusUpdatedAt").textContent = `Last updated: ${formatDate(data.updated_at, true)}`;
+                }
+
+                showMessage(
+                    "Application status updated successfully.",
+                    "success"
+                );
+
+            } catch (error) {
+                showMessage(
+                    `Could not update application status: ${error.message}`
+                );
+
+                if (selectedApplication === targetApplication) {
+                    statusSelect.value = VALID_STATUSES.includes(targetApplication.status) ? targetApplication.status : "";
+                }
+
+            } finally {
+                saveStatusButton.disabled = false;
+                saveStatusButton.textContent = "Save Status";
+            }
+        }
+
+        // --------------------------------------------------
+        // Admin authentication and authorization
+        // --------------------------------------------------
+
+        async function initializePage() {
+            const { data: authData, error: authError } =
+                await supabase.auth.getUser();
+
+            if (authError || !authData.user) {
+                window.location.replace("/login/");
+                return;
+            }
+
+            const { data: profile, error: profileError } = await supabase
+                .from("profiles")
+                .select("full_name, email, role")
+                .eq("id", authData.user.id)
+                .single();
+
+            if (profileError || !profile) {
+                showMessage(
+                    "We could not verify your admin profile. Please sign in again or contact AIRC."
+                );
+                return;
+            }
+
+            if (!["founder", "recruitment_admin"].includes(profile.role)) {
+                if (profile.role === "applicant") {
+                    window.location.replace("/applicant-dashboard/");
+                } else {
+                    await supabase.auth.signOut();
+                    window.location.replace("/login/");
+                }
+                return;
+            }
+
+            isFounder = profile.role === "founder";
+
+            // The bulk deletion controls are never shown to Recruitment Admins.
+            if (isFounder) {
+                bulkDeleteToolbar.classList.remove("hidden");
+            }
+
+            document.getElementById("adminName").textContent =
+                profile.full_name ||
+                profile.email ||
+                authData.user.email ||
+                "Administrator";
+
+            await loadApplications();
+        }
+
+        // --------------------------------------------------
+        // Event listeners
+        // --------------------------------------------------
+
+        let searchTimer;
+        searchInput.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderApplications, 120); });
+
+        statusFilter.addEventListener("change", renderApplications);
+
+        selectAllRejected.addEventListener("change", () => {
+            selectAllVisibleRejected(selectAllRejected.checked);
+        });
+
+        deleteSelectedButton.addEventListener(
+            "click",
+            deleteSelectedRejectedApplications
+        );
+
+        document.getElementById("refreshButton").addEventListener(
+            "click",
+            async () => {
+                const button = document.getElementById("refreshButton");
+
+                button.disabled = true;
+                button.textContent = "Refreshing...";
+
+                try {
+                    await loadApplications();
+
+                    showMessage(
+                        "Application list refreshed.",
+                        "success"
+                    );
+
+                } catch (error) {
+                    showMessage(
+                        error.message || "Could not refresh applications."
+                    );
+
+                } finally {
+                    button.disabled = false;
+                    button.textContent = "Refresh";
+                }
+            }
+        );
+
+        saveStatusButton.addEventListener("click", saveStatus);
+
+        document.getElementById("closeDetailsButton").addEventListener(
+            "click",
+            () => {
+                detailSection.classList.add("hidden");
+                selectedApplication = null;
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+            }
+        );
+
+        document.getElementById("logoutButton").addEventListener(
+            "click",
+            async () => {
+                const button = document.getElementById("logoutButton");
+
+                button.disabled = true;
+                button.textContent = "Signing out...";
+
+                const { error } = await supabase.auth.signOut();
+
+                if (error) {
+                    button.disabled = false;
+                    button.textContent = "Sign Out";
+
+                    showMessage(
+                        "Could not sign out. Please try again."
+                    );
+
+                    return;
+                }
+
+                window.location.replace("/login/");
+            }
+        );
+
+        // Initialize
+        document.getElementById("currentYear").textContent =
+            new Date().getFullYear();
+
+        initializePage().catch(error => {
+            showMessage(
+                error.message ||
+                "Something went wrong while loading applications."
+            );
+        });
+
+    </script>
+</body>
+
+</html>

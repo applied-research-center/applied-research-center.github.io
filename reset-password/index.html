@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password | Applied Intelligence Research Center</title>
+    <meta name="description" content="Reset your AIRC account password.">
+    <link rel="icon" type="image/png" href="/assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/assets/css/style.css">
+<meta name="robots" content="noindex, nofollow">
+</head>
+
+<body class="overflow-x-hidden">
+
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container">
+            <div class="navbar !min-h-[72px] !bg-transparent !border-0 !shadow-none px-0">
+                <div class="navbar-start">
+                    <a href="/" class="flex items-center gap-3 no-underline whitespace-nowrap">
+                        <img src="/assets/images/logo.png" alt="AIRC Logo" class="h-11 w-auto">
+                        <span class="font-semibold text-sm sm:text-base">Applied Intelligence Research Center</span>
+                    </a>
+                </div>
+                <div class="navbar-end">
+                    <a href="/login/"
+                        class="btn btn-sm border-white/40 bg-transparent text-white hover:bg-white/10">
+                        Back to Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="airc-bg-light py-10">
+            <div class="airc-container text-center">
+                <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">Account Recovery</p>
+                <p class="mx-auto mt-2 max-w-2xl leading-relaxed text-gray-600">
+                    Recover access to your Applied Intelligence Research Center account.
+                </p>
+            </div>
+        </section>
+
+        <section class="bg-white py-14">
+            <div class="airc-container">
+                <div class="mx-auto max-w-xl">
+                    <div class="airc-card p-7 md:p-10">
+
+                        <div class="mb-7 text-center">
+                            <h2 id="pageTitle" class="text-2xl font-bold text-gray-900">
+                                Reset Your Password
+                            </h2>
+                            <p id="pageDescription" class="mt-2 text-sm leading-relaxed text-gray-600">
+                                Enter your registered email address. We will send you a password recovery link.
+                            </p>
+                        </div>
+
+                        <!-- Request recovery email -->
+                        <form id="requestForm" class="space-y-5">
+                            <div>
+                                <label for="email" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Email Address
+                                </label>
+                                <input id="email" name="email" type="email" class="input input-bordered w-full bg-white"
+                                    placeholder="name@example.com" autocomplete="email" required>
+                            </div>
+
+                            <div id="requestMessage" class="hidden rounded-lg border p-3 text-sm" role="alert"
+                                aria-live="polite"></div>
+
+                            <button id="requestButton" type="submit"
+                                class="btn airc-bg-primary w-full border-0 text-white hover:opacity-90">
+                                Send Recovery Link
+                            </button>
+                        </form>
+
+                        <!-- Set new password -->
+                        <form id="updateForm" class="hidden space-y-5">
+                            <div>
+                                <label for="newPassword" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    New Password
+                                </label>
+                                <input id="newPassword" type="password" class="input input-bordered w-full bg-white"
+                                    placeholder="Enter your new password" autocomplete="new-password" minlength="8"
+                                    required>
+                            </div>
+
+                            <div>
+                                <label for="confirmPassword" class="mb-2 block text-sm font-semibold text-gray-700">
+                                    Confirm New Password
+                                </label>
+                                <input id="confirmPassword" type="password" class="input input-bordered w-full bg-white"
+                                    placeholder="Confirm your new password" autocomplete="new-password" minlength="8"
+                                    required>
+                            </div>
+
+                            <div id="updateMessage" class="hidden rounded-lg border p-3 text-sm" role="alert"
+                                aria-live="polite"></div>
+
+                            <button id="updateButton" type="submit"
+                                class="btn airc-bg-primary w-full border-0 text-white hover:opacity-90">
+                                Update Password
+                            </button>
+                        </form>
+
+                        <div class="my-7 border-t border-gray-200"></div>
+
+                        <p class="text-center text-sm text-gray-600">
+                            Remember your password?
+                            <a href="/login/" class="font-semibold text-[#5C1524] hover:underline">
+                                Sign In
+                            </a>
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Contact -->
+    <section class="airc-bg-primary py-12 text-white">
+        <div class="airc-container">
+            <div class="flex flex-col items-center justify-between gap-7 md:flex-row">
+                <div class="flex items-center gap-5">
+                    <img src="/assets/images/logo.png" alt="AIRC logo" class="h-14 w-auto">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Contact AIRC</h2>
+                        <p class="mt-1 text-white/85">Applied Intelligence Research Center</p>
+                        <p class="text-sm text-white/70">Independent Research Center</p>
+                    </div>
+                </div>
+
+                <div class="flex w-full flex-col items-center px-4 py-2 gap-3 sm:w-auto sm:flex-row">
+                    <button id="copyEmailButton" type="button" class="btn border-white bg-white hover:bg-gray-100"> Copy email: applied.irc@gmail.com </button>
+                </div>
+            </div>
+            <p id="copyMessage" class="mt-3 hidden text-right text-sm text-white" aria-live="polite"></p>
+        </div>
+    </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="airc-footer">
+        <div class="mt-6 airc-container">
+            <div class="grid grid-cols-1 gap-8 text-center md:grid-cols-4 md:text-left">
+
+                <!-- Brand -->
+                <div class="md:col-span-2">
+                    <h2 class="text-xl font-bold text-white">Applied Intelligence Research Center</h2>
+                    <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-300 md:mx-0">
+                        An independent, non-profit research organization advancing artificial
+                        intelligence through scientific exploration and collaborative research.
+                    </p>
+
+                    <div class="mt-4 flex items-center justify-center gap-3 md:justify-start">
+                        <a href="https://www.facebook.com/applied.irc.official" target="_blank"
+                            rel="noopener noreferrer" aria-label="AIRC on Facebook"
+                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10 hover:!text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="h-5 w-5" aria-hidden="true">
+                                <path
+                                    d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                            </svg>
+                        </a>
+
+                        <a href="https://www.linkedin.com/company/applied-irc-official/" target="_blank"
+                            rel="noopener noreferrer" aria-label="AIRC on LinkedIn"
+                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10 hover:!text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="h-5 w-5" aria-hidden="true">
+                                <path
+                                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Explore -->
+                <div>
+                    <h3 class="mb-4 font-semibold text-white">Explore</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/about/">About AIRC</a></li>
+                        <li><a href="/leadership/">Leadership</a></li>
+                        <li><a href="/research/">Research</a></li>
+                        <li><a href="/journal/">Publications</a></li>
+                    </ul>
+                </div>
+
+                <!-- Get Involved -->
+                <div>
+                    <h3 class="mb-4 font-semibold text-white">Get Involved</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/join/" data-auth-nav>Join AIRC</a></li>
+                        <li><a href="/register/">Create Account</a></li>
+                        <li><a href="/login/">Applicant Login</a></li>
+                        <li><a href="/privacy-policy/">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Copyright -->
+            <div class="mt-10 border-t border-white/15 pt-6 text-center">
+                <p class="text-sm text-gray-400">
+                    &copy; <span id="currentYear"></span> Applied Intelligence Research Center. All rights reserved.
+                    Developed by
+                    <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">
+                        Nazmul Huda Badhon
+                    </a>.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { supabase } from "/assets/js/config.js";
+
+        const requestForm = document.getElementById("requestForm");
+        const updateForm = document.getElementById("updateForm");
+        const requestMessage = document.getElementById("requestMessage");
+        const updateMessage = document.getElementById("updateMessage");
+        const requestButton = document.getElementById("requestButton");
+        const updateButton = document.getElementById("updateButton");
+
+        function showMessage(element, text, success = false) {
+            element.textContent = text;
+            element.className = success
+                ? "rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+                : "rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700";
+            element.classList.remove("hidden");
+        }
+
+        // Detect a password recovery session.
+        const params = new URLSearchParams(window.location.search);
+        const isRecovery = params.get("type") === "recovery"
+            || window.location.hash.includes("type=recovery");
+
+        if (isRecovery) {
+            document.getElementById("pageTitle").textContent = "Choose a New Password";
+            document.getElementById("pageDescription").textContent =
+                "Enter and confirm your new password below.";
+            requestForm.classList.add("hidden");
+            updateForm.classList.remove("hidden");
+        }
+
+        // Request a recovery email.
+        requestForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            requestMessage.classList.add("hidden");
+            requestButton.disabled = true;
+            requestButton.textContent = "Sending...";
+
+            const email = document.getElementById("email").value.trim();
+
+            try {
+                const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin + "/reset-password/"
+                });
+
+                if (error) throw error;
+
+                showMessage(
+                    requestMessage,
+                    "If an account exists for this email, a password recovery link has been sent. Please check your inbox and spam folder.",
+                    true
+                );
+            } catch (error) {
+                showMessage(requestMessage, error.message || "Unable to send the recovery email.");
+            } finally {
+                requestButton.disabled = false;
+                requestButton.textContent = "Send Recovery Link";
+            }
+        });
+
+        // Set the new password.
+        updateForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            updateMessage.classList.add("hidden");
+
+            const password = document.getElementById("newPassword").value;
+            const confirmation = document.getElementById("confirmPassword").value;
+
+            if (password.length < 8) {
+                showMessage(updateMessage, "Your password must contain at least 8 characters.");
+                return;
+            }
+
+            if (password !== confirmation) {
+                showMessage(updateMessage, "The passwords do not match.");
+                return;
+            }
+
+            updateButton.disabled = true;
+            updateButton.textContent = "Updating...";
+
+            try {
+                const { error } = await supabase.auth.updateUser({
+                    password: password
+                });
+
+                if (error) throw error;
+
+                showMessage(
+                    updateMessage,
+                    "Your password has been updated successfully. You can now sign in with your new password.",
+                    true
+                );
+
+                updateForm.reset();
+
+                setTimeout(() => {
+                    window.location.replace("/login/");
+                }, 2500);
+
+            } catch (error) {
+                showMessage(updateMessage, error.message || "Unable to update your password.");
+            } finally {
+                updateButton.disabled = false;
+                updateButton.textContent = "Update Password";
+            }
+        });
+    </script>
+
+    <script type="module" src="/assets/js/main.js" defer></script>
+</body>
+
+</html>

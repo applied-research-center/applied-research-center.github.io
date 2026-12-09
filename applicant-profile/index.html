@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Applied Intelligence Research Center</title>
+    <meta name="description" content="Manage your applicant profile at the Applied Intelligence Research Center.">
+    <link rel="icon" type="image/png" href="/assets/images/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/assets/css/style.css">
+<meta name="robots" content="noindex, nofollow">
+</head>
+
+<body class="overflow-x-hidden bg-white">
+    <header class="airc-bg-primary text-white shadow-md">
+        <div class="airc-container">
+            <div class="navbar !min-h-[72px] !bg-transparent !border-0 !shadow-none px-0">
+                <div class="navbar-start">
+                    <a href="/" class="flex items-center gap-3 no-underline whitespace-nowrap">
+                        <img src="/assets/images/logo.png" alt="AIRC Logo" class="h-11 w-auto">
+                        <span class="font-semibold text-sm sm:text-base">Applied Intelligence Research Center</span>
+                    </a>
+                </div>
+                <div class="navbar-end">
+                    <a href="/applicant-dashboard/"
+                        class="btn btn-ghost border border-white/40 text-white hover:bg-white/10 hover:text-white">
+                        Applicant Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="airc-bg-light min-h-screen py-10 md:py-14">
+        <div class="airc-container max-w-5xl">
+            <div class="mb-8">
+                <p class="airc-text-primary text-sm font-bold uppercase tracking-widest">Applicant Portal</p>
+                <h1 class="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">My Profile</h1>
+                <p class="mt-3 max-w-2xl leading-relaxed text-gray-600">
+                    Manage your personal and academic information. Your profile is private and can only be viewed by you
+                    and authorized AIRC administrators.
+                </p>
+            </div>
+
+            <div id="pageMessage" class="mb-5 hidden rounded-lg border p-4 text-sm" role="status" aria-live="polite">
+            </div>
+
+            <form id="profileForm" class="airc-card space-y-8 p-6 md:p-9">
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900">Profile Photo</h2>
+                    <p class="mt-1 text-sm text-gray-600">Upload a clear photo of yourself. JPG, PNG, or WebP; maximum 5
+                        MB.</p>
+
+                    <div class="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center">
+                        <div
+                            class="flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-gray-100">
+                            <img id="avatarPreview" src="" alt="Profile photo preview"
+                                class="hidden h-full w-full object-cover">
+                            <svg id="avatarPlaceholder" xmlns="http://www.w3.org/2000/svg"
+                                class="h-14 w-14 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M15 7a3 3 0 11-6 0 3 3 0 016 0zM5.5 20a6.5 6.5 0 0113 0" />
+                            </svg>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <label for="avatarFile" class="btn airc-bg-primary border-0 text-white hover:opacity-90">
+                                Choose Photo
+                            </label>
+                            <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                            <button id="removeAvatarButton" type="button"
+                                class="btn btn-outline border-gray-300 text-gray-700 hover:bg-gray-100" disabled>
+                                Remove Photo
+                            </button>
+                            <p id="avatarFileName" class="w-full text-xs text-gray-500">No new photo selected.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="border-t border-gray-200"></div>
+
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900">Personal Information</h2>
+                    <div class="mt-5 grid gap-5 md:grid-cols-2">
+                        <label class="form-control">
+                            <span class="mb-2 text-sm font-semibold text-gray-700">Full Name <span
+                                    class="text-red-600">*</span></span>
+                            <input id="fullName" type="text" required maxlength="150" autocomplete="name"
+                                class="input input-bordered w-full bg-white">
+                        </label>
+                        <label class="form-control">
+                            <span class="mb-2 text-sm font-semibold text-gray-700">Email Address</span>
+                            <input id="email" type="email" readonly
+                                class="input input-bordered w-full bg-gray-100 text-gray-500">
+                        </label>
+                    </div>
+                </section>
+
+                <div class="border-t border-gray-200"></div>
+
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900">Academic Information</h2>
+                    <div class="mt-5 grid gap-5 md:grid-cols-2">
+                        <label class="form-control">
+                            <span class="mb-2 text-sm font-semibold text-gray-700">University</span>
+                            <input id="university" type="text" maxlength="200"
+                                class="input input-bordered w-full bg-white">
+                        </label>
+                        <label class="form-control">
+                            <span class="mb-2 text-sm font-semibold text-gray-700">Department</span>
+                            <input id="department" type="text" maxlength="200"
+                                class="input input-bordered w-full bg-white">
+                        </label>
+                        <label class="form-control md:col-span-2">
+                            <span class="mb-2 text-sm font-semibold text-gray-700">Degree Level</span>
+                            <select id="degreeLevel" class="select select-bordered w-full bg-white">
+                                <option value="">Select degree level</option>
+                                <option value="Undergraduate">Undergraduate</option>
+                                <option value="Master's">Master's</option>
+                                <option value="Doctoral">Doctoral</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </label>
+                    </div>
+                </section>
+
+                <div class="border-t border-gray-200"></div>
+
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900">Research Interests</h2>
+                    <label class="form-control mt-5">
+                        <span class="mb-2 text-sm font-semibold text-gray-700">Research Areas</span>
+                        <textarea id="researchInterests" rows="3" maxlength="1000"
+                            placeholder="For example: Machine Learning, Computer Vision, Medical Image Analysis"
+                            class="textarea textarea-bordered w-full bg-white"></textarea>
+                        <span class="mt-1 text-xs text-gray-500">Separate multiple interests with commas.</span>
+                    </label>
+                </section>
+
+                <div class="border-t border-gray-200"></div>
+
+                <section>
+                    <h2 class="text-xl font-bold text-gray-900">Professional Links</h2>
+                    <div class="mt-5 grid gap-5 md:grid-cols-2">
+                        <label class="form-control">
+                            <span class="mb-2 text-sm font-semibold text-gray-700">GitHub URL</span>
+                            <input id="githubUrl" type="url" maxlength="500" placeholder="https://github.com/username"
+                                class="input input-bordered w-full bg-white">
+                        </label>
+                        <label class="form-control">
+                            <span class="mb-2 text-sm font-semibold text-gray-700">LinkedIn URL</span>
+                            <input id="linkedinUrl" type="url" maxlength="500"
+                                placeholder="https://www.linkedin.com/in/username"
+                                class="input input-bordered w-full bg-white">
+                        </label>
+                        <label class="form-control">
+                            <span class="mb-2 text-sm font-semibold text-gray-700">Google Scholar URL</span>
+                            <input id="googleScholarUrl" type="url" maxlength="500"
+                                placeholder="https://scholar.google.com/..."
+                                class="input input-bordered w-full bg-white">
+                        </label>
+                        <label class="form-control">
+                            <span class="mb-2 text-sm font-semibold text-gray-700">Personal Website / Portfolio</span>
+                            <input id="portfolioUrl" type="url" maxlength="500" placeholder="https://example.com"
+                                class="input input-bordered w-full bg-white">
+                        </label>
+                    </div>
+                </section>
+
+                <div class="border-t border-gray-200"></div>
+
+                <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <a href="/applicant-dashboard/"
+                        class="btn btn-outline border-gray-300 text-gray-700">Cancel</a>
+                    <button id="saveProfileButton" type="submit"
+                        class="btn airc-bg-primary border-0 text-white hover:opacity-90">
+                        Save Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="airc-footer">
+        <div class="mt-6 airc-container">
+            <div class="grid grid-cols-1 gap-8 text-center md:grid-cols-4 md:text-left">
+
+                <!-- Brand -->
+                <div class="md:col-span-2">
+                    <h2 class="text-xl font-bold text-white">Applied Intelligence Research Center</h2>
+                    <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-300 md:mx-0">
+                        An independent, non-profit research organization advancing artificial
+                        intelligence through scientific exploration and collaborative research.
+                    </p>
+
+                    <div class="mt-4 flex items-center justify-center gap-3 md:justify-start">
+                        <a href="https://www.facebook.com/applied.irc.official" target="_blank"
+                            rel="noopener noreferrer" aria-label="AIRC on Facebook"
+                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10 hover:!text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="h-5 w-5" aria-hidden="true">
+                                <path
+                                    d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                            </svg>
+                        </a>
+
+                        <a href="https://www.linkedin.com/company/applied-irc-official/" target="_blank"
+                            rel="noopener noreferrer" aria-label="AIRC on LinkedIn"
+                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10 hover:!text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="h-5 w-5" aria-hidden="true">
+                                <path
+                                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Explore -->
+                <div>
+                    <h3 class="mb-4 font-semibold text-white">Explore</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/about/">About AIRC</a></li>
+                        <li><a href="/leadership/">Leadership</a></li>
+                        <li><a href="/research/">Research</a></li>
+                        <li><a href="/journal/">Publications</a></li>
+                    </ul>
+                </div>
+
+                <!-- Get Involved -->
+                <div>
+                    <h3 class="mb-4 font-semibold text-white">Get Involved</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/join/" data-auth-nav>Join AIRC</a></li>
+                        <li><a href="/register/">Create Account</a></li>
+                        <li><a href="/login/">Applicant Login</a></li>
+                        <li><a href="/privacy-policy/">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Copyright -->
+            <div class="mt-10 border-t border-white/15 pt-6 text-center">
+                <p class="text-sm text-gray-400">
+                    &copy; <span id="currentYear"></span> Applied Intelligence Research Center. All rights reserved.
+                    Developed by
+                    <a href="https://nazmulhudabadhon.github.io/" class="text-white hover:underline">
+                        Nazmul Huda Badhon
+                    </a>.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+
+    <script type="module">
+        import { supabase } from "/assets/js/config.js";
+        import { getProfilePhoto, uploadProfilePhoto, removeProfilePhoto } from "/assets/js/profile-photos.js";
+
+        const form = document.getElementById("profileForm");
+        const messageBox = document.getElementById("pageMessage");
+        const avatarInput = document.getElementById("avatarFile");
+        const avatarPreview = document.getElementById("avatarPreview");
+        const avatarPlaceholder = document.getElementById("avatarPlaceholder");
+        const avatarFileName = document.getElementById("avatarFileName");
+        const removeAvatarButton = document.getElementById("removeAvatarButton");
+        const saveButton = document.getElementById("saveProfileButton");
+
+        let currentUser = null;
+        let currentAvatarPath = null;
+        let removeCurrentAvatar = false;
+        let previewObjectUrl = null;
+
+        document.getElementById("currentYear").textContent =
+            new Date().getFullYear();
+
+        function showMessage(message, type = "error") {
+            messageBox.textContent = message;
+            messageBox.className = "mb-5 rounded-lg border p-4 text-sm";
+
+            if (type === "success") {
+                messageBox.classList.add(
+                    "border-green-200",
+                    "bg-green-50",
+                    "text-green-800"
+                );
+            } else {
+                messageBox.classList.add(
+                    "border-red-200",
+                    "bg-red-50",
+                    "text-red-700"
+                );
+            }
+
+            messageBox.classList.remove("hidden");
+        }
+
+        function setAvatarPreview(url) {
+            if (url) {
+                avatarPreview.src = url;
+                avatarPreview.classList.remove("hidden");
+                avatarPlaceholder.classList.add("hidden");
+                removeAvatarButton.disabled = false;
+            } else {
+                avatarPreview.removeAttribute("src");
+                avatarPreview.classList.add("hidden");
+                avatarPlaceholder.classList.remove("hidden");
+                removeAvatarButton.disabled = true;
+            }
+        }
+
+        function setFormDisabled(disabled) {
+            form.querySelectorAll("input, textarea, select, button")
+                .forEach((element) => {
+                    if (element.id !== "avatarFile") {
+                        element.disabled = disabled;
+                    }
+                });
+
+            avatarInput.disabled = disabled;
+            saveButton.disabled = disabled;
+        }
+
+        async function loadProfile() {
+            const {
+                data: { session },
+                error: sessionError
+            } = await supabase.auth.getSession();
+
+            if (sessionError || !session) {
+                window.location.replace("/login/");
+                return;
+            }
+
+            currentUser = session.user;
+
+            const { data: profile, error } = await supabase
+                .from("profiles")
+                .select(`
+                id, email, full_name, role, avatar_path,
+                university, department, degree_level,
+                research_interests, github_url, linkedin_url,
+                google_scholar_url, portfolio_url
+            `)
+                .eq("id", currentUser.id)
+                .maybeSingle();
+
+            if (error || !profile) {
+                showMessage(
+                    "We could not load your profile. Please refresh the page or contact AIRC if the problem continues."
+                );
+
+                setFormDisabled(true);
+                console.error("Profile load error:", error);
+                return;
+            }
+
+            if (profile.role !== "applicant") {
+                window.location.replace("/admin/");
+                return;
+            }
+
+            document.getElementById("fullName").value =
+                profile.full_name || "";
+
+            document.getElementById("email").value =
+                profile.email || currentUser.email || "";
+
+            document.getElementById("university").value =
+                profile.university || "";
+
+            document.getElementById("department").value =
+                profile.department || "";
+
+            document.getElementById("degreeLevel").value =
+                profile.degree_level || "";
+
+            document.getElementById("researchInterests").value =
+                Array.isArray(profile.research_interests)
+                    ? profile.research_interests.join(", ")
+                    : "";
+
+            document.getElementById("githubUrl").value =
+                profile.github_url || "";
+
+            document.getElementById("linkedinUrl").value =
+                profile.linkedin_url || "";
+
+            document.getElementById("googleScholarUrl").value =
+                profile.google_scholar_url || "";
+
+            document.getElementById("portfolioUrl").value =
+                profile.portfolio_url || "";
+
+            currentAvatarPath = profile.avatar_path || null;
+
+            if (currentAvatarPath) {
+                try {
+                    const photo = await getProfilePhoto(supabase, currentUser.id);
+                    setAvatarPreview(photo.avatar_url || null);
+                } catch (error) {
+                    console.error("Could not load profile photo:", error);
+                    setAvatarPreview(null);
+                }
+            } else {
+                setAvatarPreview(null);
+            }
+        }
+
+        avatarInput.addEventListener("change", () => {
+            const file = avatarInput.files?.[0];
+            if (!file) return;
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                avatarInput.value = "";
+                showMessage("Please choose a JPG, PNG, or WebP image.");
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                avatarInput.value = "";
+                showMessage("The photo must be 5 MB or smaller.");
+                return;
+            }
+
+            if (previewObjectUrl) {
+                URL.revokeObjectURL(previewObjectUrl);
+            }
+
+            previewObjectUrl = URL.createObjectURL(file);
+            setAvatarPreview(previewObjectUrl);
+
+            avatarFileName.textContent = file.name;
+            removeCurrentAvatar = false;
+            messageBox.classList.add("hidden");
+        });
+
+        removeAvatarButton.addEventListener("click", () => {
+            avatarInput.value = "";
+
+            if (previewObjectUrl) {
+                URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = null;
+            }
+
+            setAvatarPreview(null);
+
+            avatarFileName.textContent =
+                "Photo will be removed when you save.";
+
+            removeCurrentAvatar = true;
+        });
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            if (!currentUser) return;
+
+            const fullName = document
+                .getElementById("fullName")
+                .value.trim();
+
+            if (!fullName) {
+                showMessage("Please enter your full name.");
+                return;
+            }
+
+            const selectedFile = avatarInput.files?.[0];
+
+            if (!selectedFile && !currentAvatarPath) {
+                showMessage(
+                    "Please upload a profile photo before saving your profile."
+                );
+                return;
+            }
+
+            if (removeCurrentAvatar && !selectedFile) {
+                showMessage(
+                    "A profile photo is required. Please choose a photo before saving."
+                );
+                return;
+            }
+
+            let newAvatarPath = currentAvatarPath;
+
+            // Diagnostic: identify the operation that fails.
+            let failedStage = "Preparing profile update";
+
+            setFormDisabled(true);
+            saveButton.textContent = "Saving...";
+
+            try {
+                // STEP 1: Store the photo through the shared profile-photo utility.
+                if (selectedFile) {
+                    failedStage = "Uploading profile photo";
+                    const photoResult = await uploadProfilePhoto(supabase, selectedFile);
+                    newAvatarPath = photoResult.avatar_path;
+                    currentAvatarPath = newAvatarPath;
+                    setAvatarPreview(photoResult.avatar_url || null);
+                    if (photoResult.cleanupWarning) console.warn(photoResult.cleanupWarning);
+                } else if (removeCurrentAvatar) {
+                    failedStage = "Removing profile photo";
+                    await removeProfilePhoto(supabase);
+                    newAvatarPath = null;
+                    currentAvatarPath = null;
+                    setAvatarPreview(null);
+                }
+
+                // STEP 2: Prepare profile information.
+                failedStage = "Preparing profile data";
+
+                const interests = document
+                    .getElementById("researchInterests")
+                    .value
+                    .split(",")
+                    .map((item) => item.trim())
+                    .filter(Boolean);
+
+                const updates = {
+                    full_name: fullName,
+
+                    university:
+                        document.getElementById("university").value.trim() || null,
+
+                    department:
+                        document.getElementById("department").value.trim() || null,
+
+                    degree_level:
+                        document.getElementById("degreeLevel").value || null,
+
+                    research_interests: interests,
+
+                    github_url:
+                        document.getElementById("githubUrl").value.trim() || null,
+
+                    linkedin_url:
+                        document.getElementById("linkedinUrl").value.trim() || null,
+
+                    google_scholar_url:
+                        document.getElementById("googleScholarUrl").value.trim() || null,
+
+                    portfolio_url:
+                        document.getElementById("portfolioUrl").value.trim() || null,
+
+                    updated_at: new Date().toISOString()
+                };
+
+                // STEP 3: Update the profiles table.
+                failedStage = "Updating applicant profile";
+
+                const { error: updateError } = await supabase
+                    .from("profiles")
+                    .update(updates)
+                    .eq("id", currentUser.id);
+
+                if (updateError) {
+                    throw updateError;
+                }
+
+                // Update local state after successful database update.
+                currentAvatarPath = newAvatarPath;
+                removeCurrentAvatar = false;
+                avatarInput.value = "";
+
+                avatarFileName.textContent = "No new photo selected.";
+
+                // STEP 5: Retrieve the saved profile photo.
+                failedStage = "Retrieving saved profile photo";
+
+                const updatedProfile = await getProfilePhoto(
+                    supabase,
+                    currentUser.id
+                );
+
+                setAvatarPreview(updatedProfile.avatar_url || null);
+
+                if (previewObjectUrl) {
+                    URL.revokeObjectURL(previewObjectUrl);
+                    previewObjectUrl = null;
+                }
+
+                showMessage(
+                    "Your profile has been saved successfully. Redirecting to your dashboard...",
+                    "success"
+                );
+
+                setTimeout(() => {
+                    window.location.replace("/applicant-dashboard/");
+                }, 1500);
+
+            } catch (error) {
+                console.error("Profile save diagnostic:", {
+                    failedStage,
+                    message: error.message,
+                    code: error.code,
+                    details: error.details,
+                    hint: error.hint,
+                    error
+                });
+
+                const errorDetails = [
+                    `Failed during: ${failedStage}`,
+                    `Message: ${error.message || "Unknown error"}`,
+                    `Code: ${error.code || "N/A"}`,
+                    `Details: ${error.details || "N/A"}`,
+                    `Hint: ${error.hint || "N/A"}`
+                ].join("\n");
+
+                showMessage(errorDetails);
+
+            } finally {
+                setFormDisabled(false);
+                saveButton.textContent = "Save Profile";
+
+                removeAvatarButton.disabled =
+                    !currentAvatarPath && !avatarInput.files?.length;
+            }
+        });
+
+        loadProfile().catch((error) => {
+            console.error("Profile initialization error:", error);
+
+            showMessage(
+                "Unable to initialize your profile. Please refresh the page."
+            );
+        });
+    </script>
+
+<script type="module" src="/assets/js/main.js"></script>
+</body>
+
+</html>
