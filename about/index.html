@@ -21,11 +21,11 @@
     <link rel="icon" type="image/png" href="/assets/images/logo.png">
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css?v=171">
     <meta name="theme-color" content="#5C1524">
 </head>
 
-<body class="airc-public overflow-x-hidden">
+<body data-airc-progressive class="airc-public overflow-x-hidden">
 
     <!-- Header and navigation -->
     <header class="airc-institution-header"><div class="airc-container airc-brand-row"><a href="/" class="airc-brand" aria-label="AIRC home"><img src="/assets/images/logo.png" width="42" height="42" alt="AIRC logo"><span><strong>Applied Intelligence Research Center</strong></span></a></div><div class="airc-nav-band"><div class="airc-container"><nav class="airc-desktop-nav" aria-label="Main navigation">
@@ -50,10 +50,10 @@
         <section class="airc-bg-primary py-16 text-white md:py-14">
             <div class="airc-container">
                 <p class="mb-10 text-sm font-bold uppercase tracking-widest text-white/70">About the Center</p>
-                <h1 class="max-w-5xl text-4xl font-bold leading-tight text-white md:text-4xl">
+                <h1 class="max-w-5xl text-4xl font-bold leading-tight text-white md:text-4xl" data-cms-copy="about-heading">
                     Independent Thinking. Rigorous Research. Meaningful AI.
                 </h1>
-                <p class="mt-8 max-w-3xl text-lg text-white/85">
+                <p class="mt-8 max-w-3xl text-lg text-white/85" data-cms-copy="about-intro">
                     The Applied Intelligence Research Center (AIRC) is an independent research organization based
                     in Bangladesh. We advance artificial intelligence through scientific investigation,
                     collaborative research, and the development of emerging researchers.
@@ -433,6 +433,7 @@
     </footer>
 
     <script type="module" src="/assets/js/main.js" defer></script>
+<script type="module" src="/assets/js/progressive-nav.js?v=180"></script>
 </body>
 
 </html>

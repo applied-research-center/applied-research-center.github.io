@@ -9,20 +9,22 @@ if (copy && message) copy.addEventListener("click", async () => {
   catch { message.textContent = `Copy this email address: ${email}`; }
   message.classList.remove("hidden");
 });
-const links = [...document.querySelectorAll("[data-auth-nav]")];
+const authLinks = () => [...document.querySelectorAll("[data-auth-nav]")];
 const base = new URL("../../", import.meta.url);
 const authKey = "sb-tuwtxghojyodqbruwttz-auth-token";
 let clientPromise;
 let subscription;
+let navigationSession = null;
 function renderNavigation(session) {
-  for (const link of links) {
+  navigationSession = session;
+  for (const link of authLinks()) {
     link.textContent = session ? "My Workspace" : "Join AIRC";
     link.href = new URL("join/", base).href;
     link.setAttribute("aria-label", session ? "Open AIRC workspace" : "Join AIRC");
   }
 }
 async function initNavigation() {
-  if (!links.length) return;
+  if (!authLinks().length) return;
   let hasSession = false;
   try { hasSession = Boolean(localStorage.getItem(authKey)); }
   catch { hasSession = true; }
@@ -36,6 +38,7 @@ async function initNavigation() {
   } catch (error) { console.warn("Navigation session unavailable", error); }
 }
 initNavigation();
+document.addEventListener("airc:pagechange", () => renderNavigation(navigationSession));
 window.addEventListener("storage", e => { if (e.key === authKey || e.key === null) initNavigation(); });
 // Escape closes open navigation disclosures; native details remain keyboard operable.
 document.addEventListener("keydown", e => {
